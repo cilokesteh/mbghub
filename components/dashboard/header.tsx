@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
+import { ThemeToggle } from "@/components/theme-toggle"
 import type { Profile, Notification } from "@/lib/types/database"
 
 interface HeaderProps {
@@ -36,7 +37,9 @@ export function Header({ user, notifications = [] }: HeaderProps) {
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2">
+        <ThemeToggle />
+
         {/* Notifications */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -69,7 +72,7 @@ export function Header({ user, notifications = [] }: HeaderProps) {
         </DropdownMenu>
 
         {/* User info for desktop */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-3 ml-2">
           <div className="text-right">
             <p className="text-sm font-medium">{user?.full_name || "User"}</p>
             <p className="text-xs text-muted-foreground capitalize">{user?.role?.replace("_", " ") || "Staff"}</p>
