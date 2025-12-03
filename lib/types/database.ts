@@ -1,0 +1,232 @@
+export type UserRole = "super_admin" | "procurement_admin" | "branch_manager" | "branch_staff" | "supplier" | "auditor"
+
+export type OrderStatus =
+  | "pending"
+  | "accepted"
+  | "preparing"
+  | "dispatched"
+  | "delivered"
+  | "received"
+  | "completed"
+  | "cancelled"
+  | "rejected"
+
+export type PurchaseRequestStatus =
+  | "draft"
+  | "open"
+  | "matched"
+  | "ordered"
+  | "partially_ordered"
+  | "dispatched"
+  | "delivered"
+  | "received"
+  | "rejected"
+  | "cancelled"
+
+export type Priority = "low" | "normal" | "high" | "urgent"
+
+export interface Profile {
+  id: string
+  email: string
+  full_name: string | null
+  role: UserRole
+  phone: string | null
+  avatar_url: string | null
+  branch_id: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface Branch {
+  id: string
+  name: string
+  address: string | null
+  city: string | null
+  province: string | null
+  country: string
+  phone: string | null
+  email: string | null
+  coords: unknown // PostGIS geography type
+  timezone: string
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface Supplier {
+  id: string
+  name: string
+  contact_name: string | null
+  contact_phone: string | null
+  email: string | null
+  address: string | null
+  city: string | null
+  province: string | null
+  country: string
+  coords: unknown
+  delivery_radius_meters: number
+  is_active: boolean
+  rating: number
+  reliability_score: number
+  total_orders: number
+  on_time_rate: number
+  spoilage_rate: number
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface Product {
+  id: string
+  sku: string | null
+  name: string
+  description: string | null
+  category: string | null
+  perishability_score: number | null
+  unit: string
+  image_url: string | null
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface SupplierProduct {
+  id: string
+  supplier_id: string
+  product_id: string
+  price: number
+  min_order_qty: number
+  max_daily_capacity: number | null
+  lead_time_hours: number
+  available: boolean
+  notes: string | null
+  created_at: string
+  updated_at: string
+  product?: Product
+  supplier?: Supplier
+}
+
+export interface PurchaseRequest {
+  id: string
+  request_number: string | null
+  branch_id: string
+  created_by: string
+  status: PurchaseRequestStatus
+  priority: Priority
+  requested_at: string
+  needed_by: string | null
+  notes: string | null
+  total_estimated_amount: number
+  created_at: string
+  updated_at: string
+  branch?: Branch
+  creator?: Profile
+  items?: PurchaseItem[]
+}
+
+export interface PurchaseItem {
+  id: string
+  purchase_request_id: string
+  product_id: string
+  qty: number
+  unit: string | null
+  preferred_supplier_id: string | null
+  estimated_price: number | null
+  notes: string | null
+  created_at: string
+  product?: Product
+}
+
+export interface Order {
+  id: string
+  order_number: string | null
+  purchase_request_id: string | null
+  supplier_id: string
+  branch_id: string
+  status: OrderStatus
+  total_amount: number
+  accepted_at: string | null
+  dispatched_at: string | null
+  delivered_at: string | null
+  received_at: string | null
+  expected_delivery: string | null
+  tracking_info: Record<string, unknown>
+  notes: string | null
+  created_at: string
+  updated_at: string
+  supplier?: Supplier
+  branch?: Branch
+  items?: OrderItem[]
+}
+
+export interface OrderItem {
+  id: string
+  order_id: string
+  product_id: string
+  supplier_product_id: string | null
+  qty: number
+  unit: string | null
+  unit_price: number
+  total_price: number
+  created_at: string
+  product?: Product
+}
+
+export interface Delivery {
+  id: string
+  order_id: string
+  driver_name: string | null
+  driver_phone: string | null
+  vehicle_plate: string | null
+  eta: string | null
+  actual_arrival: string | null
+  temperature_at_arrival: number | null
+  condition_notes: string | null
+  quality_passed: boolean | null
+  received_by: string | null
+  photos: string[]
+  created_at: string
+  updated_at: string
+}
+
+export interface Review {
+  id: string
+  order_id: string
+  supplier_id: string
+  branch_id: string
+  reviewer_id: string
+  rating: number
+  comment: string | null
+  spoilage_report: boolean
+  on_time: boolean
+  created_at: string
+}
+
+export interface Notification {
+  id: string
+  user_id: string
+  title: string
+  message: string | null
+  type: "order" | "delivery" | "review" | "system" | "alert"
+  related_entity_type: string | null
+  related_entity_id: string | null
+  is_read: boolean
+  created_at: string
+}
+
+export interface SupplierRecommendation {
+  supplier_id: string
+  supplier_name: string
+  distance_meters: number
+  within_radius: boolean
+  avg_price: number
+  lead_time_hours: number
+  rating: number
+  reliability_score: number
+  on_time_rate: number
+  spoilage_rate: number
+  products_available: number
+  total_products_requested: number
+  can_meet_deadline: boolean
+  recommendation_score: number
+}

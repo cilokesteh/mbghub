@@ -1,0 +1,265 @@
+"use client"
+
+import type React from "react"
+
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { createBrowserClient } from "@/lib/supabase/client"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { ArrowLeft, Plus, Trash2 } from "lucide-react"
+import Link from "next/link"
+
+type Branch = { id: string; name: string }
+type Product = { id: string; name: string; sku: string; unit: string }
+type RequestItem = {
+  product_id: string
+  product_name: string
+  qty: number
+  unit: string
+}
+
+export default function NewRequestPage() {
+  const router = useRouter()
+  const supabase = createBrowserClient()
+  const [branches, setBranches] = useState<Branch[]>([])
+  const [products, setProducts] = useState<Product[]>([])
+  const [loading, setLoading] = useState(false)
+
+  const [branchId, setBranchId] = useState("")
+  const [neededBy, setNeededBy] = useState("")
+  const [notes, setNotes] = useState("")
+  const [items, setItems] = useState<RequestItem[]>([])
+
+  const [selectedProduct, setSelectedProduct] = useState("")
+  const [qty, setQty] = useState("")
+
+  useEffect(() => {
+    async function fetchData() {
+      const [branchRes, productRes] = await Promise.all([
+        supabase.from("branches").select("id, name").order("name"),
+        supabase.from("products").select("id, name, sku, unit").order("name"),
+      ])
+      setBranches(branchRes.data || [])
+      setProducts(productRes.data || [])
+    }
+    fetchData()
+  }, [supabase])
+
+  function addItem() {
+    if (!selectedProduct || !qty) return
+    const product = products.find((p) => p.id === selectedProduct)
+    if (!product) return
+
+    if (items.some((i) => i.product_id === selectedProduct)) {
+      setItems(items.map((i) => (i.product_id === selectedProduct ? { ...i, qty: i.qty + Number(qty) } : i)))
+    } else {
+      setItems([
+        ...items,
+        {
+          product_id: selectedProduct,
+          product_name: product.name,
+          qty: Number(qty),
+          unit: product.unit,
+        },
+      ])
+    }
+    setSelectedProduct("")
+    setQty("")
+  }
+
+  function removeItem(productId: string) {
+    setItems(items.filter((i) => i.product_id !== productId))
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!branchId || items.length === 0) return
+
+    setLoading(true)
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    if (!user) {
+      setLoading(false)
+      return
+    }
+
+    // Create purchase request
+    const { data: request, error: requestError } = await supabase
+      .from("purchase_requests")
+      .insert({
+        branch_id: branchId,
+        created_by: user.id,
+        status: "open",
+        needed_by: neededBy || null,
+        notes: notes || null,
+      })
+      .select("id")
+      .single()
+
+    if (requestError || !request) {
+      console.error("Error creating request:", requestError)
+      setLoading(false)
+      return
+    }
+
+    // Add items
+    const itemsToInsert = items.map((item) => ({
+      purchase_request_id: request.id,
+      product_id: item.product_id,
+      qty: item.qty,
+      unit: item.unit,
+    }))
+
+    const { error: itemsError } = await supabase.from("purchase_items").insert(itemsToInsert)
+
+    if (itemsError) {
+      console.error("Error adding items:", itemsError)
+    }
+
+    setLoading(false)
+    router.push(`/requests/${request.id}`)
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center gap-4">
+        <Button variant="ghost" size="icon" asChild>
+          <Link href="/requests">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+        </Button>
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">New Purchase Request</h1>
+          <p className="text-muted-foreground">Create a new supply request for your branch</p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Request Details</CardTitle>
+            <CardDescription>Basic information about your request</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="branch">Branch *</Label>
+              <Select value={branchId} onValueChange={setBranchId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select branch" />
+                </SelectTrigger>
+                <SelectContent>
+                  {branches.map((branch) => (
+                    <SelectItem key={branch.id} value={branch.id}>
+                      {branch.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="neededBy">Needed By</Label>
+              <Input
+                id="neededBy"
+                type="datetime-local"
+                value={neededBy}
+                onChange={(e) => setNeededBy(e.target.value)}
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="notes">Notes</Label>
+              <Textarea
+                id="notes"
+                placeholder="Any special instructions or requirements..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={3}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Add Items</CardTitle>
+            <CardDescription>Select products and quantities</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex gap-2">
+              <div className="flex-1">
+                <Select value={selectedProduct} onValueChange={setSelectedProduct}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select product" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {products.map((product) => (
+                      <SelectItem key={product.id} value={product.id}>
+                        {product.name} ({product.unit})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Input
+                type="number"
+                placeholder="Qty"
+                className="w-24"
+                value={qty}
+                onChange={(e) => setQty(e.target.value)}
+                min={1}
+              />
+              <Button type="button" variant="outline" onClick={addItem}>
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+
+            {items.length > 0 && (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Product</TableHead>
+                    <TableHead>Quantity</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {items.map((item) => (
+                    <TableRow key={item.product_id}>
+                      <TableCell>{item.product_name}</TableCell>
+                      <TableCell>
+                        {item.qty} {item.unit}
+                      </TableCell>
+                      <TableCell>
+                        <Button type="button" variant="ghost" size="icon" onClick={() => removeItem(item.product_id)}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+
+        <div className="lg:col-span-2 flex justify-end gap-2">
+          <Button variant="outline" type="button" asChild>
+            <Link href="/requests">Cancel</Link>
+          </Button>
+          <Button type="submit" disabled={loading || !branchId || items.length === 0}>
+            {loading ? "Creating..." : "Create Request"}
+          </Button>
+        </div>
+      </form>
+    </div>
+  )
+}

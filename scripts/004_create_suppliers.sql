@@ -1,0 +1,93 @@
+-- Suppliers table with geospatial coordinates
+CREATE TABLE IF NOT EXISTS public.suppliers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  contact_name TEXT,
+  contact_phone TEXT,
+  email TEXT,
+  address TEXT,
+  city TEXT,
+  province TEXT,
+  country TEXT DEFAULT 'Indonesia',
+  coords GEOGRAPHY(Point, 4326) NOT NULL,
+  delivery_radius_meters INT DEFAULT 50000, -- Default 50km delivery radius
+  is_active BOOLEAN DEFAULT TRUE,
+  rating NUMERIC(3,2) DEFAULT 0,
+  reliability_score NUMERIC(5,3) DEFAULT 0,
+  total_orders INT DEFAULT 0,
+  on_time_rate NUMERIC(5,2) DEFAULT 0,
+  spoilage_rate NUMERIC(5,2) DEFAULT 0,
+  notes TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Add spatial index
+CREATE INDEX IF NOT EXISTS suppliers_coords_idx ON public.suppliers USING GIST (coords);
+CREATE INDEX IF NOT EXISTS suppliers_city_idx ON public.suppliers (city);
+CREATE INDEX IF NOT EXISTS suppliers_active_idx ON public.suppliers (is_active);
+
+-- Supplier users junction table (link suppliers to user accounts)
+CREATE TABLE IF NOT EXISTS public.supplier_users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  supplier_id UUID REFERENCES public.suppliers(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
+  role TEXT DEFAULT 'manager' CHECK (role IN ('owner', 'manager', 'staff')),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(supplier_id, user_id)
+);
+
+-- Enable RLS
+ALTER TABLE public.suppliers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.supplier_users ENABLE ROW LEVEL SECURITY;
+
+-- Supplier policies
+CREATE POLICY "Anyone can view active suppliers" ON public.suppliers
+  FOR SELECT USING (is_active = true OR EXISTS (
+    SELECT 1 FROM public.profiles 
+    WHERE id = auth.uid() 
+    AND role IN ('super_admin', 'procurement_admin')
+  ));
+
+CREATE POLICY "Admins can insert suppliers" ON public.suppliers
+  FOR INSERT WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE id = auth.uid() 
+      AND role IN ('super_admin', 'procurement_admin')
+    )
+  );
+
+CREATE POLICY "Admins and supplier owners can update suppliers" ON public.suppliers
+  FOR UPDATE USING (
+    EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE id = auth.uid() 
+      AND role IN ('super_admin', 'procurement_admin')
+    )
+    OR EXISTS (
+      SELECT 1 FROM public.supplier_users 
+      WHERE user_id = auth.uid() 
+      AND supplier_id = suppliers.id
+    )
+  );
+
+-- Supplier users policies
+CREATE POLICY "View supplier users" ON public.supplier_users
+  FOR SELECT USING (
+    user_id = auth.uid() 
+    OR EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE id = auth.uid() 
+      AND role IN ('super_admin', 'procurement_admin')
+    )
+  );
+
+CREATE POLICY "Admins can manage supplier users" ON public.supplier_users
+  FOR ALL USING (
+    EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE id = auth.uid() 
+      AND role IN ('super_admin', 'procurement_admin')
+    )
+  );
