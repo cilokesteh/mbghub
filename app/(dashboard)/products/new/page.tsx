@@ -55,7 +55,8 @@ export default function NewProductPage() {
       router.push("/products")
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create product")
+      //setError(err instanceof Error ? err.message : "Failed to create product")
+      setError(err.message)
     } finally {
       setIsLoading(false)
     }
