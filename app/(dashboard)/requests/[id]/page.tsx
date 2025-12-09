@@ -16,7 +16,7 @@ type PurchaseRequest = {
   requested_at: string
   needed_by: string | null
   notes: string | null
-  total_amount: number
+  total_estimated_amount: number | null
   branches: { id: string; name: string; address: string } | null
   users: { full_name: string; email: string } | null
 }
@@ -51,15 +51,20 @@ export default function RequestDetailPage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
 
-  const requestId = params.id as string
+  const requestId = typeof params.id === "string" ? params.id : undefined
 
   useEffect(() => {
     async function fetchData() {
+      if (!requestId) {
+        setLoading(false)
+        return
+      }
+
       const [requestRes, itemsRes, ordersRes] = await Promise.all([
         supabase
           .from("purchase_requests")
           .select(`
-            id, status, requested_at, needed_by, notes, total_amount,
+            id, status, requested_at, needed_by, notes, total_estimated_amount,
             branches (id, name, address),
             users:created_by (full_name, email)
           `)
@@ -91,6 +96,7 @@ export default function RequestDetailPage() {
   }, [requestId, supabase])
 
   async function updateStatus(newStatus: string) {
+    if (!requestId) return
     await supabase.from("purchase_requests").update({ status: newStatus }).eq("id", requestId)
     setRequest((prev) => (prev ? { ...prev, status: newStatus } : null))
   }
