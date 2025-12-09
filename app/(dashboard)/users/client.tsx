@@ -58,6 +58,7 @@ const roles = [
   { value: "super_admin", label: "Super Admin", icon: Shield },
   { value: "procurement_admin", label: "Procurement Admin", icon: Users },
   { value: "branch_manager", label: "Branch Manager", icon: Building2 },
+  { value: "branch_staff", label: "Branch Staff", icon: Building2 },
   { value: "supplier", label: "Supplier", icon: Truck },
   { value: "auditor", label: "Auditor", icon: Users },
 ]
@@ -97,6 +98,7 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
     superAdmins: users.filter((u) => u.role === "super_admin").length,
     branchManagers: users.filter((u) => u.role === "branch_manager").length,
     suppliers: users.filter((u) => u.role === "supplier").length,
+    branchStaff: users.filter((u) => u.role === "branch_staff").length,
   }
 
   const handleEditClick = (user: User) => {
@@ -176,6 +178,8 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
         return "secondary"
       case "branch_manager":
         return "outline"
+      case "branch_staff":
+        return "outline"
       case "supplier":
         return "outline"
       default:
@@ -232,6 +236,15 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.suppliers}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Branch Staff</CardTitle>
+            <Building2 className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.branchStaff}</div>
           </CardContent>
         </Card>
       </div>
