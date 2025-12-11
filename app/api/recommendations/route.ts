@@ -18,25 +18,29 @@ export async function POST(request: Request) {
       hoursUntilNeeded = Math.max(1, (neededDate.getTime() - now.getTime()) / (1000 * 60 * 60))
     }
 
-    // Call the recommend_suppliers function we created in the database
-    const { data: recommendations, error } = await supabase.rpc("recommend_suppliers", {
+    // The function may expect p_needed_by (timestamp) instead of p_hours_until_needed
+    let recommendations = null
+    let rpcError = null
+
+    // Try with p_needed_by parameter first (based on error hint)
+    const { data: rpcData, error: err1 } = await supabase.rpc("recommend_suppliers", {
       p_branch_id: branchId,
       p_product_ids: productIds,
-      p_hours_until_needed: hoursUntilNeeded,
+      p_needed_by: neededBy || new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
       p_limit: limit,
     })
 
-    if (error) {
-      console.error("Recommendation error:", error)
+    if (!err1) {
+      recommendations = rpcData
+    } else {
+      console.error("Recommendation RPC error:", err1.message)
+      rpcError = err1
+    }
 
-      // Fallback to simple distance-based query if function doesn't exist
-      const { data: branch } = await supabase.from("branches").select("coords").eq("id", branchId).single()
+    if (rpcError || !recommendations) {
+      console.log("Using fallback recommendation query")
 
-      if (!branch) {
-        return NextResponse.json({ error: "Branch not found" }, { status: 404 })
-      }
-
-      // Simple fallback query
+      // Simple fallback query without PostGIS
       const { data: suppliers } = await supabase
         .from("suppliers")
         .select(`
@@ -52,7 +56,8 @@ export async function POST(request: Request) {
             product_id,
             price,
             lead_time_hours,
-            available
+            available,
+            products (name, sku, perishability_score)
           )
         `)
         .eq("is_active", true)
@@ -65,37 +70,78 @@ export async function POST(request: Request) {
           ),
         ) || []
 
-      // Calculate simple scores
-      const scored = filteredSuppliers.map((supplier) => {
-        const relevantProducts = supplier.supplier_products.filter((sp: { product_id: string }) =>
-          productIds.includes(sp.product_id),
-        )
-        const avgPrice =
-          relevantProducts.reduce((sum: number, sp: { price: number }) => sum + sp.price, 0) / relevantProducts.length
-        const avgLeadTime =
-          relevantProducts.reduce((sum: number, sp: { lead_time_hours: number }) => sum + sp.lead_time_hours, 0) /
-          relevantProducts.length
+      const scored = await Promise.all(
+        filteredSuppliers.map(async (supplier) => {
+          const relevantProducts = supplier.supplier_products.filter(
+            (sp: { product_id: string; available: boolean }) => productIds.includes(sp.product_id) && sp.available,
+          )
 
-        return {
-          supplier_id: supplier.id,
-          supplier_name: supplier.name,
-          address: supplier.address,
-          city: supplier.city,
-          rating: supplier.rating || 0,
-          reliability_score: supplier.reliability_score || 0,
-          distance_meters: null, // Can't calculate without PostGIS
-          avg_price: avgPrice,
-          avg_lead_time_hours: avgLeadTime,
-          products_available: relevantProducts.length,
-          products_requested: productIds.length,
-          total_score: (supplier.rating || 0) * 0.3 + (supplier.reliability_score || 0) * 0.3,
-          can_meet_deadline: avgLeadTime <= hoursUntilNeeded,
-        }
-      })
+          const avgPrice =
+            relevantProducts.length > 0
+              ? relevantProducts.reduce((sum: number, sp: { price: number }) => sum + (sp.price || 0), 0) /
+                relevantProducts.length
+              : 0
+
+          const avgLeadTime =
+            relevantProducts.length > 0
+              ? relevantProducts.reduce(
+                  (sum: number, sp: { lead_time_hours: number }) => sum + (sp.lead_time_hours || 0),
+                  0,
+                ) / relevantProducts.length
+              : 24
+
+          // Get recent performance data
+          const { data: performance } = await supabase
+            .from("supplier_performance")
+            .select("on_time_deliveries, late_deliveries, spoilage_incidents, total_orders")
+            .eq("supplier_id", supplier.id)
+            .order("date", { ascending: false })
+            .limit(30)
+
+          const totalOrders = performance?.reduce((sum, p) => sum + (p.total_orders || 0), 0) || 0
+          const onTimeDeliveries = performance?.reduce((sum, p) => sum + (p.on_time_deliveries || 0), 0) || 0
+          const spoilageIncidents = performance?.reduce((sum, p) => sum + (p.spoilage_incidents || 0), 0) || 0
+
+          // Calculate composite score
+          const ratingScore = (supplier.rating || 0) / 5
+          const reliabilityScore = supplier.reliability_score || 0
+          const onTimeRate = totalOrders > 0 ? onTimeDeliveries / totalOrders : 0.5
+          const leadTimeScore = Math.max(0, 1 - avgLeadTime / 72) // Penalize long lead times
+
+          const totalScore = ratingScore * 0.25 + reliabilityScore * 0.25 + onTimeRate * 0.25 + leadTimeScore * 0.25
+
+          return {
+            supplier_id: supplier.id,
+            supplier_name: supplier.name,
+            address: supplier.address,
+            city: supplier.city,
+            rating: supplier.rating || 0,
+            reliability_score: supplier.reliability_score || 0,
+            distance_meters: null,
+            distance_km: null,
+            avg_price: avgPrice,
+            avg_lead_time_hours: avgLeadTime,
+            products_available: relevantProducts.length,
+            products_requested: productIds.length,
+            total_score: totalScore,
+            can_meet_deadline: avgLeadTime <= hoursUntilNeeded,
+            estimated_delivery_hours: avgLeadTime,
+            products: relevantProducts,
+            performance: {
+              total_orders: totalOrders,
+              on_time_rate: totalOrders > 0 ? ((onTimeDeliveries / totalOrders) * 100).toFixed(1) : null,
+              spoilage_rate: totalOrders > 0 ? ((spoilageIncidents / totalOrders) * 100).toFixed(1) : null,
+            },
+          }
+        }),
+      )
 
       return NextResponse.json({
         recommendations: scored.sort((a, b) => b.total_score - a.total_score).slice(0, limit),
         fallback: true,
+        branch_id: branchId,
+        products_requested: productIds.length,
+        hours_until_needed: hoursUntilNeeded,
       })
     }
 

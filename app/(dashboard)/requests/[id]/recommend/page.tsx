@@ -59,15 +59,15 @@ type Recommendation = {
   total_score: number
   can_meet_deadline: boolean
   estimated_delivery_hours: number
-  performance: {
+  performance?: {
     total_orders: number
     on_time_rate: string | null
     spoilage_rate: string | null
-  }
+  } | null
   products: Array<{
     price: number
     lead_time_hours: number
-    products: { name: string; sku: string; perishability_score: number } | null
+    products?: { name: string; sku: string; perishability_score: number } | null
   }>
 }
 
@@ -191,6 +191,10 @@ export default function RecommendationsPage() {
     setCreating(false)
     setConfirmOpen(false)
     router.push(`/orders/${order.id}`)
+  }
+
+  const getOnTimeRate = (rec: Recommendation): string => {
+    return rec.performance?.on_time_rate ? `${rec.performance.on_time_rate}%` : "N/A"
   }
 
   if (loading) {
@@ -333,16 +337,14 @@ export default function RecommendationsPage() {
                     <DollarSign className="h-4 w-4 text-muted-foreground" />
                     <div>
                       <p className="text-xs text-muted-foreground">Avg Price</p>
-                      <p className="text-sm font-medium">${rec.avg_price?.toFixed(2)}</p>
+                      <p className="text-sm font-medium">${rec.avg_price?.toFixed(2) || "N/A"}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <TrendingUp className="h-4 w-4 text-muted-foreground" />
                     <div>
                       <p className="text-xs text-muted-foreground">Reliability</p>
-                      <p className="text-sm font-medium">
-                        {rec.performance.on_time_rate ? `${rec.performance.on_time_rate}%` : "N/A"}
-                      </p>
+                      <p className="text-sm font-medium">{getOnTimeRate(rec)}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -406,11 +408,7 @@ export default function RecommendationsPage() {
                 </div>
                 <div>
                   <p className="text-muted-foreground">On-Time Rate</p>
-                  <p className="font-medium">
-                    {selectedSupplier.performance.on_time_rate
-                      ? `${selectedSupplier.performance.on_time_rate}%`
-                      : "N/A"}
-                  </p>
+                  <p className="font-medium">{getOnTimeRate(selectedSupplier)}</p>
                 </div>
               </div>
 
@@ -420,8 +418,8 @@ export default function RecommendationsPage() {
                   <div className="flex flex-col gap-1">
                     {selectedSupplier.products.map((p, i) => (
                       <div key={i} className="flex items-center justify-between text-sm bg-muted/50 rounded px-2 py-1">
-                        <span>{p.products?.name}</span>
-                        <span className="font-medium">${p.price?.toFixed(2)}</span>
+                        <span>{p.products?.name || "Product"}</span>
+                        <span className="font-medium">${p.price?.toFixed(2) || "N/A"}</span>
                       </div>
                     ))}
                   </div>
