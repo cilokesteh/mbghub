@@ -17,9 +17,9 @@ type PurchaseRequest = {
   requested_at: string
   needed_by: string | null
   notes: string | null
-  total_amount: number
+  total_estimated_amount: number | null
   branches: { name: string } | null
-  users: { full_name: string } | null
+  profiles: { full_name: string } | null
   purchase_items: { id: string }[]
 }
 
@@ -40,32 +40,51 @@ export default function RequestsPage() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
+  const [error, setError] = useState<string | null>(null)
   const supabase = createBrowserClient()
 
   useEffect(() => {
     async function fetchRequests() {
-      let query = supabase
-        .from("purchase_requests")
-        .select(`
-          id,
-          status,
-          requested_at,
-          needed_by,
-          notes,
-          total_amount,
-          branches (name),
-          users:created_by (full_name),
-          purchase_items (id)
-        `)
-        .order("requested_at", { ascending: false })
+      setLoading(true)
+      setError(null)
 
-      if (statusFilter !== "all") {
-        query = query.eq("status", statusFilter)
+      try {
+        let query = supabase
+          .from("purchase_requests")
+          .select(`
+            id,
+            status,
+            requested_at,
+            needed_by,
+            notes,
+            total_estimated_amount,
+            branches (name),
+            profiles:created_by (full_name),
+            purchase_items (id)
+          `)
+          .order("requested_at", { ascending: false })
+
+        if (statusFilter !== "all") {
+          query = query.eq("status", statusFilter)
+        }
+
+        const { data, error: queryError } = await query
+
+        console.log("[v0] Purchase requests query result:", { data, error: queryError })
+
+        if (queryError) {
+          console.error("[v0] Query error:", queryError)
+          setError(queryError.message)
+          setRequests([])
+        } else {
+          setRequests((data as PurchaseRequest[]) || [])
+        }
+      } catch (err) {
+        console.error("[v0] Fetch error:", err)
+        setError(err instanceof Error ? err.message : "Failed to fetch requests")
+      } finally {
+        setLoading(false)
       }
-
-      const { data } = await query
-      setRequests((data as PurchaseRequest[]) || [])
-      setLoading(false)
     }
     fetchRequests()
   }, [statusFilter, supabase])
@@ -73,7 +92,7 @@ export default function RequestsPage() {
   const filteredRequests = requests.filter(
     (r) =>
       r.branches?.name?.toLowerCase().includes(search.toLowerCase()) ||
-      r.users?.full_name?.toLowerCase().includes(search.toLowerCase()),
+      r.profiles?.full_name?.toLowerCase().includes(search.toLowerCase()),
   )
 
   const stats = {
@@ -171,6 +190,10 @@ export default function RequestsPage() {
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-8 text-muted-foreground">Loading requests...</div>
+          ) : error ? (
+            <div className="flex flex-col items-center justify-center py-8 text-destructive">
+              <p>Error loading requests: {error}</p>
+            </div>
           ) : filteredRequests.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
               <FileText className="h-12 w-12 mb-4" />
@@ -195,10 +218,10 @@ export default function RequestsPage() {
                   <TableRow key={request.id}>
                     <TableCell className="font-mono text-xs">{request.id.slice(0, 8)}...</TableCell>
                     <TableCell className="font-medium">{request.branches?.name || "—"}</TableCell>
-                    <TableCell>{request.users?.full_name || "—"}</TableCell>
+                    <TableCell>{request.profiles?.full_name || "—"}</TableCell>
                     <TableCell>{request.purchase_items?.length || 0} items</TableCell>
                     <TableCell>{request.needed_by ? new Date(request.needed_by).toLocaleDateString() : "—"}</TableCell>
-                    <TableCell>${request.total_amount?.toLocaleString() || "0"}</TableCell>
+                    <TableCell>${request.total_estimated_amount?.toLocaleString() || "0"}</TableCell>
                     <TableCell>
                       <Badge variant={statusConfig[request.status]?.variant || "default"}>
                         {statusConfig[request.status]?.label || request.status}
