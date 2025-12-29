@@ -81,7 +81,7 @@ export function Sidebar({ user }: SidebarProps) {
         <div className="flex h-16 items-center justify-between px-4 border-b border-sidebar-border">
           <Link href="/dashboard" className="flex items-center gap-2">
             <Package className="h-8 w-8 text-primary shrink-0" />
-            {!collapsed && <span className="text-lg font-bold text-sidebar-foreground">SupplyLink</span>}
+            {!collapsed && <span className="text-lg font-bold text-sidebar-foreground">MBGHub</span>}
           </Link>
           <Button
             variant="ghost"

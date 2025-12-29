@@ -12,7 +12,7 @@ export default function LandingPage() {
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center gap-2">
               <Package className="h-8 w-8 text-primary" />
-              <span className="text-xl font-bold text-foreground">SupplyLink</span>
+              <span className="text-xl font-bold text-foreground">MBGHub</span>
             </div>
             <div className="flex items-center gap-4">
               <Link href="/auth/login">
@@ -117,7 +117,7 @@ export default function LandingPage() {
             Ready to Transform Your Supply Chain?
           </h2>
           <p className="mt-4 text-lg text-primary-foreground/80">
-            Join hundreds of restaurant groups already using SupplyLink
+            Join hundreds of restaurant groups already using MBGHub
           </p>
           <div className="mt-8">
             <Link href="/auth/sign-up">
@@ -135,9 +135,9 @@ export default function LandingPage() {
           <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
             <div className="flex items-center gap-2">
               <Package className="h-6 w-6 text-primary" />
-              <span className="font-semibold text-foreground">SupplyLink</span>
+              <span className="font-semibold text-foreground">MBGHub</span>
             </div>
-            <p className="text-sm text-muted-foreground">2024 SupplyLink. All rights reserved.</p>
+            <p className="text-sm text-muted-foreground">© 2025 MBGHub. All rights reserved.</p>
           </div>
         </div>
       </footer>

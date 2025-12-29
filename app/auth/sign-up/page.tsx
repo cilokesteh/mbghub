@@ -69,13 +69,13 @@ export default function SignUpPage() {
           {/* Logo */}
           <div className="flex items-center justify-center gap-2 mb-4">
             <Package className="h-10 w-10 text-primary" />
-            <span className="text-2xl font-bold text-foreground">SupplyLink</span>
+            <span className="text-2xl font-bold text-foreground">MBGHub</span>
           </div>
 
           <Card className="border-border bg-card">
             <CardHeader className="text-center">
               <CardTitle className="text-2xl text-foreground">Create an account</CardTitle>
-              <CardDescription className="text-muted-foreground">Get started with SupplyLink today</CardDescription>
+              <CardDescription className="text-muted-foreground">Get started with MBGHub today</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSignUp}>

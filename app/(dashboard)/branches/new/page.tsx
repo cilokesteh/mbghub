@@ -126,7 +126,7 @@ export default function NewBranchPage() {
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g., SupplyLink Jakarta Central"
+                  placeholder="e.g., MBGHub Jakarta Central"
                 />
               </div>
               <div className="grid gap-2">
