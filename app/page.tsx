@@ -2,6 +2,7 @@ import type React from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Package, MapPin, BarChart3, ShieldCheck, Truck, Clock } from "lucide-react"
+import Image from "next/image"
 
 export default function LandingPage() {
   return (
@@ -9,10 +10,19 @@ export default function LandingPage() {
       {/* Header */}
       <header className="border-b border-border">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Package className="h-8 w-8 text-primary" />
-              <span className="text-xl font-bold text-foreground">MBGHub</span>
+          <div className="flex h-22 items-center justify-between">
+            <div className="flex flex-col items-start">
+              <div className="flex items-center gap-2">
+                <Package className="h-8 w-8 text-primary" />
+                <span className="text-xl font-bold text-foreground">MBGHub</span>
+              </div>
+              <Image
+                src="https://agrojabar.com/log.png"
+                alt="Agro Jabar"
+                width={100}
+                height={40}
+                className="mt-1 h-9 w-auto object-contain"
+              />
             </div>
             <div className="flex items-center gap-4">
               <Link href="/auth/login">
@@ -133,9 +143,18 @@ export default function LandingPage() {
       <footer className="border-t border-border py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-            <div className="flex items-center gap-2">
-              <Package className="h-6 w-6 text-primary" />
-              <span className="font-semibold text-foreground">MBGHub</span>
+            <div className="flex flex-col items-start gap-2">
+              <div className="flex items-center gap-2">
+                <Package className="h-6 w-6 text-primary" />
+                <span className="font-semibold text-foreground">MBGHub</span>
+              </div>
+              <Image
+                src="https://agrojabar.com/log.png"
+                alt="Agro Jabar"
+                width={80}
+                height={32}
+                className="h-8 w-auto object-contain"
+              />
             </div>
             <p className="text-sm text-muted-foreground">© 2025 MBGHub. All rights reserved.</p>
           </div>
