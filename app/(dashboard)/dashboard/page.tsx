@@ -41,7 +41,7 @@ export default async function DashboardPage() {
 
   const stats = [
     {
-      title: "Active Branches",
+      title: "Active SPPGs",
       value: branchCount || 0,
       icon: Building2,
       href: "/branches",
@@ -129,7 +129,7 @@ export default async function DashboardPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle>Recent Orders</CardTitle>
-              <CardDescription>Latest orders across all branches</CardDescription>
+              <CardDescription>Latest orders across all SPPGs</CardDescription>
             </div>
             <Link href="/orders">
               <Button variant="ghost" size="sm">
@@ -184,7 +184,7 @@ export default async function DashboardPage() {
                   </div>
                   <div>
                     <p className="font-medium text-sm">Create Purchase Request</p>
-                    <p className="text-xs text-muted-foreground">Request supplies for your branch</p>
+                    <p className="text-xs text-muted-foreground">Request supplies for your SPPG</p>
                   </div>
                 </div>
               </Link>

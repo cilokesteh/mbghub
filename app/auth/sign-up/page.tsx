@@ -117,8 +117,8 @@ export default function SignUpPage() {
                         <SelectValue placeholder="Select your role" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="branch_staff">Branch Staff</SelectItem>
-                        <SelectItem value="branch_manager">Branch Manager</SelectItem>
+                        <SelectItem value="branch_staff">SPPG Staff</SelectItem>
+                        <SelectItem value="branch_manager">SPPG Manager</SelectItem>
                         <SelectItem value="supplier">Supplier</SelectItem>
                         <SelectItem value="procurement_admin">Procurement Admin</SelectItem>
                       </SelectContent>

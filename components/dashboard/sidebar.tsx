@@ -30,7 +30,7 @@ interface SidebarProps {
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Branches", href: "/branches", icon: Building2 },
+  { name: "SPPGs", href: "/branches", icon: Building2 },
   { name: "Suppliers", href: "/suppliers", icon: Truck },
   { name: "Products", href: "/products", icon: Box },
   { name: "Requests", href: "/requests", icon: ClipboardList },

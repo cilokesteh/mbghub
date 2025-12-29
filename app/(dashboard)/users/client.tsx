@@ -57,8 +57,8 @@ interface UsersClientProps {
 const roles = [
   { value: "super_admin", label: "Super Admin", icon: Shield },
   { value: "procurement_admin", label: "Procurement Admin", icon: Users },
-  { value: "branch_manager", label: "Branch Manager", icon: Building2 },
-  { value: "branch_staff", label: "Branch Staff", icon: Building2 },
+  { value: "branch_manager", label: "SPPG Manager", icon: Building2 },
+  { value: "branch_staff", label: "SPPG Staff", icon: Building2 },
   { value: "supplier", label: "Supplier", icon: Truck },
   { value: "auditor", label: "Auditor", icon: Users },
 ]
@@ -138,13 +138,13 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
         users.map((u) =>
           u.id === selectedUser.id
             ? {
-                ...u,
-                full_name: formData.full_name || null,
-                phone: formData.phone || null,
-                role: formData.role,
-                branch_id: formData.branch_id || null,
-                branch: branches.find((b) => b.id === formData.branch_id) || null,
-              }
+              ...u,
+              full_name: formData.full_name || null,
+              phone: formData.phone || null,
+              role: formData.role,
+              branch_id: formData.branch_id || null,
+              branch: branches.find((b) => b.id === formData.branch_id) || null,
+            }
             : u,
         ),
       )
@@ -222,7 +222,7 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Branch Managers</CardTitle>
+            <CardTitle className="text-sm font-medium">SPPG Managers</CardTitle>
             <Building2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -240,7 +240,7 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Branch Staff</CardTitle>
+            <CardTitle className="text-sm font-medium">SPPG Staff</CardTitle>
             <Building2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -288,7 +288,7 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
                 <TableRow>
                   <TableHead>User</TableHead>
                   <TableHead>Role</TableHead>
-                  <TableHead>Branch</TableHead>
+                  <TableHead>SPPG</TableHead>
                   <TableHead>Phone</TableHead>
                   <TableHead>Joined</TableHead>
                   <TableHead className="w-[70px]"></TableHead>
@@ -397,16 +397,16 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="branch">Assigned Branch</Label>
+              <Label htmlFor="branch">Assigned SPPG</Label>
               <Select
                 value={formData.branch_id}
                 onValueChange={(value) => setFormData({ ...formData, branch_id: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select branch (optional)" />
+                  <SelectValue placeholder="Select SPPG (optional)" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">No branch</SelectItem>
+                  <SelectItem value="none">No SPPG</SelectItem>
                   {branches.map((branch) => (
                     <SelectItem key={branch.id} value={branch.id}>
                       {branch.name}
