@@ -41,28 +41,28 @@ export default async function DashboardPage() {
 
   const stats = [
     {
-      title: "Active SPPGs",
+      title: "SPPG Aktif",
       value: branchCount || 0,
       icon: Building2,
       href: "/branches",
       color: "text-primary",
     },
     {
-      title: "Active Suppliers",
+      title: "Pemasok Aktif",
       value: supplierCount || 0,
       icon: Truck,
       href: "/suppliers",
       color: "text-success",
     },
     {
-      title: "Pending Orders",
+      title: "Pesanan Tertunda",
       value: pendingOrderCount || 0,
       icon: ShoppingCart,
       href: "/orders",
       color: "text-warning",
     },
     {
-      title: "Open Requests",
+      title: "Permintaan Terbuka",
       value: openRequestCount || 0,
       icon: Clock,
       href: "/requests",
@@ -94,14 +94,14 @@ export default async function DashboardPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">
-            Welcome back, {profile?.data?.full_name?.split(" ")[0] || "User"}
+            Selamat datang kembali, {profile?.data?.full_name?.split(" ")[0] || "User"}
           </h1>
-          <p className="text-muted-foreground">Here&apos;s what&apos;s happening with your supply chain today.</p>
+          <p className="text-muted-foreground">Inilah yang terjadi dengan rantai pasok Anda hari ini.</p>
         </div>
         <Link href="/requests/new">
           <Button>
             <Package className="mr-2 h-4 w-4" />
-            New Request
+            Permintaan Baru
           </Button>
         </Link>
       </div>
@@ -128,12 +128,12 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Recent Orders</CardTitle>
-              <CardDescription>Latest orders across all SPPGs</CardDescription>
+              <CardTitle>Pesanan Terbaru</CardTitle>
+              <CardDescription>Pesanan terbaru di seluruh SPPG</CardDescription>
             </div>
             <Link href="/orders">
               <Button variant="ghost" size="sm">
-                View all
+                Lihat semua
               </Button>
             </Link>
           </CardHeader>
@@ -162,8 +162,8 @@ export default async function DashboardPage() {
             ) : (
               <div className="flex flex-col items-center justify-center py-8 text-center">
                 <ShoppingCart className="h-12 w-12 text-muted-foreground mb-3" />
-                <p className="text-muted-foreground">No orders yet</p>
-                <p className="text-sm text-muted-foreground">Create a purchase request to get started</p>
+                <p className="text-muted-foreground">Belum ada pesanan</p>
+                <p className="text-sm text-muted-foreground">Buat permintaan pembelian untuk memulai</p>
               </div>
             )}
           </CardContent>
@@ -172,8 +172,8 @@ export default async function DashboardPage() {
         {/* Quick Actions */}
         <Card>
           <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>Common tasks and shortcuts</CardDescription>
+            <CardTitle>Aksi Cepat</CardTitle>
+            <CardDescription>Tugas umum dan jalan pintas</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid gap-3">
@@ -183,8 +183,8 @@ export default async function DashboardPage() {
                     <Package className="h-5 w-5 text-primary" />
                   </div>
                   <div>
-                    <p className="font-medium text-sm">Create Purchase Request</p>
-                    <p className="text-xs text-muted-foreground">Request supplies for your SPPG</p>
+                    <p className="font-medium text-sm">Buat Permintaan Pembelian</p>
+                    <p className="text-xs text-muted-foreground">Minta persediaan untuk SPPG Anda</p>
                   </div>
                 </div>
               </Link>
@@ -194,8 +194,8 @@ export default async function DashboardPage() {
                     <Truck className="h-5 w-5 text-success" />
                   </div>
                   <div>
-                    <p className="font-medium text-sm">Browse Suppliers</p>
-                    <p className="text-xs text-muted-foreground">View and compare available suppliers</p>
+                    <p className="font-medium text-sm">Telusuri Pemasok</p>
+                    <p className="text-xs text-muted-foreground">Lihat dan bandingkan pemasok yang tersedia</p>
                   </div>
                 </div>
               </Link>
@@ -205,8 +205,8 @@ export default async function DashboardPage() {
                     <TrendingUp className="h-5 w-5 text-chart-5" />
                   </div>
                   <div>
-                    <p className="font-medium text-sm">View Analytics</p>
-                    <p className="text-xs text-muted-foreground">Track performance and KPIs</p>
+                    <p className="font-medium text-sm">Lihat Analisis</p>
+                    <p className="text-xs text-muted-foreground">Lacak kinerja dan KPI</p>
                   </div>
                 </div>
               </Link>
@@ -218,8 +218,8 @@ export default async function DashboardPage() {
       {/* Performance Summary */}
       <Card>
         <CardHeader>
-          <CardTitle>Performance Summary</CardTitle>
-          <CardDescription>Key metrics for the last 30 days</CardDescription>
+          <CardTitle>Ringkasan Performa</CardTitle>
+          <CardDescription>Metrik utama selama 30 hari terakhir</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 md:grid-cols-3">
@@ -229,7 +229,7 @@ export default async function DashboardPage() {
               </div>
               <div>
                 <p className="text-2xl font-bold">92%</p>
-                <p className="text-sm text-muted-foreground">On-time Delivery</p>
+                <p className="text-sm text-muted-foreground">Pengiriman Tepat Waktu</p>
               </div>
             </div>
             <div className="flex items-center gap-3 rounded-lg bg-muted p-4">
@@ -238,7 +238,7 @@ export default async function DashboardPage() {
               </div>
               <div>
                 <p className="text-2xl font-bold">2.3%</p>
-                <p className="text-sm text-muted-foreground">Spoilage Rate</p>
+                <p className="text-sm text-muted-foreground">Tingkat Kerusakan</p>
               </div>
             </div>
             <div className="flex items-center gap-3 rounded-lg bg-muted p-4">
@@ -247,7 +247,7 @@ export default async function DashboardPage() {
               </div>
               <div>
                 <p className="text-2xl font-bold">4.5</p>
-                <p className="text-sm text-muted-foreground">Avg Supplier Rating</p>
+                <p className="text-sm text-muted-foreground">Rating Pemasok Rata-rata</p>
               </div>
             </div>
           </div>

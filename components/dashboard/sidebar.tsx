@@ -30,17 +30,17 @@ interface SidebarProps {
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { name: "SPPGs", href: "/branches", icon: Building2 },
-  { name: "Suppliers", href: "/suppliers", icon: Truck },
-  { name: "Products", href: "/products", icon: Box },
-  { name: "Requests", href: "/requests", icon: ClipboardList },
-  { name: "Orders", href: "/orders", icon: ShoppingCart },
-  { name: "Analytics", href: "/analytics", icon: BarChart3 },
+  { name: "SPPG", href: "/branches", icon: Building2 },
+  { name: "Pemasok", href: "/suppliers", icon: Truck },
+  { name: "Produk", href: "/products", icon: Box },
+  { name: "Permintaan", href: "/requests", icon: ClipboardList },
+  { name: "Pesanan", href: "/orders", icon: ShoppingCart },
+  { name: "Analisis", href: "/analytics", icon: BarChart3 },
 ]
 
 const adminNavigation = [
-  { name: "Users", href: "/users", icon: Users },
-  { name: "Settings", href: "/settings", icon: Settings },
+  { name: "Pengguna", href: "/users", icon: Users },
+  { name: "Pengaturan", href: "/settings", icon: Settings },
 ]
 
 export function Sidebar({ user }: SidebarProps) {
@@ -176,7 +176,7 @@ export function Sidebar({ user }: SidebarProps) {
             onClick={handleSignOut}
           >
             <LogOut className="h-5 w-5 shrink-0" />
-            {!collapsed && <span className="ml-3">Sign out</span>}
+            {!collapsed && <span className="ml-3">Keluar</span>}
           </Button>
         </div>
       </aside>

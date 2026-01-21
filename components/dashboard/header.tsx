@@ -31,7 +31,7 @@ export function Header({ user, notifications = [] }: HeaderProps) {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
-            placeholder="Search suppliers, orders, products..."
+            placeholder="Cari pemasok, pesanan, produk..."
             className="pl-10 bg-muted border-0"
           />
         </div>
@@ -56,10 +56,10 @@ export function Header({ user, notifications = [] }: HeaderProps) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-80">
-            <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+            <DropdownMenuLabel>Notifikasi</DropdownMenuLabel>
             <DropdownMenuSeparator />
             {notifications.length === 0 ? (
-              <div className="p-4 text-center text-sm text-muted-foreground">No notifications</div>
+              <div className="p-4 text-center text-sm text-muted-foreground">Tidak ada notifikasi</div>
             ) : (
               notifications.slice(0, 5).map((notification) => (
                 <DropdownMenuItem key={notification.id} className="flex flex-col items-start gap-1 p-3">

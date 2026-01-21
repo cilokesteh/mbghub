@@ -34,7 +34,7 @@ export default function LoginPage() {
       if (error) throw error
       router.push("/dashboard")
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred")
+      setError(error instanceof Error ? error.message : "Terjadi kesalahan")
     } finally {
       setIsLoading(false)
     }
@@ -61,8 +61,8 @@ export default function LoginPage() {
 
           <Card className="border-border bg-card">
             <CardHeader className="text-center">
-              <CardTitle className="text-2xl text-foreground">Welcome back</CardTitle>
-              <CardDescription className="text-muted-foreground">Sign in to your account to continue</CardDescription>
+              <CardTitle className="text-2xl text-foreground">Selamat datang kembali</CardTitle>
+              <CardDescription className="text-muted-foreground">Masuk ke akun Anda untuk melanjutkan</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleLogin}>
@@ -84,10 +84,10 @@ export default function LoginPage() {
                   <div className="grid gap-2">
                     <div className="flex items-center justify-between">
                       <Label htmlFor="password" className="text-foreground">
-                        Password
+                        Kata sandi
                       </Label>
                       <Link href="/auth/forgot-password" className="text-sm text-primary hover:underline">
-                        Forgot password?
+                        Lupa kata sandi?
                       </Link>
                     </div>
                     <Input
@@ -104,17 +104,17 @@ export default function LoginPage() {
                     {isLoading ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Signing in...
+                        Sedang masuk...
                       </>
                     ) : (
-                      "Sign in"
+                      "Masuk"
                     )}
                   </Button>
                 </div>
                 <div className="mt-6 text-center text-sm text-muted-foreground">
-                  Don&apos;t have an account?{" "}
+                  Belum punya akun?{" "}
                   <Link href="/auth/sign-up" className="text-primary hover:underline">
-                    Sign up
+                    Daftar
                   </Link>
                 </div>
               </form>

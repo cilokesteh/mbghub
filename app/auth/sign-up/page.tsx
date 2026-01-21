@@ -31,13 +31,13 @@ export default function SignUpPage() {
     setError(null)
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match")
+      setError("Kata sandi tidak cocok")
       setIsLoading(false)
       return
     }
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters")
+      setError("Kata sandi harus minimal 6 karakter")
       setIsLoading(false)
       return
     }
@@ -57,7 +57,7 @@ export default function SignUpPage() {
       if (error) throw error
       router.push("/auth/sign-up-success")
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred")
+      setError(error instanceof Error ? error.message : "Terjadi kesalahan")
     } finally {
       setIsLoading(false)
     }
@@ -84,15 +84,15 @@ export default function SignUpPage() {
 
           <Card className="border-border bg-card">
             <CardHeader className="text-center">
-              <CardTitle className="text-2xl text-foreground">Create an account</CardTitle>
-              <CardDescription className="text-muted-foreground">Get started with MBGHub today</CardDescription>
+              <CardTitle className="text-2xl text-foreground">Buat akun</CardTitle>
+              <CardDescription className="text-muted-foreground">Mulai dengan MBGHub hari ini</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSignUp}>
                 <div className="flex flex-col gap-4">
                   <div className="grid gap-2">
                     <Label htmlFor="fullName" className="text-foreground">
-                      Full Name
+                      Nama Lengkap
                     </Label>
                     <Input
                       id="fullName"
@@ -120,23 +120,23 @@ export default function SignUpPage() {
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="role" className="text-foreground">
-                      Role
+                      Peran
                     </Label>
                     <Select value={role} onValueChange={setRole}>
                       <SelectTrigger className="bg-background border-input">
-                        <SelectValue placeholder="Select your role" />
+                        <SelectValue placeholder="Pilih peran Anda" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="branch_staff">SPPG Staff</SelectItem>
-                        <SelectItem value="branch_manager">SPPG Manager</SelectItem>
-                        <SelectItem value="supplier">Supplier</SelectItem>
-                        <SelectItem value="procurement_admin">Procurement Admin</SelectItem>
+                        <SelectItem value="branch_staff">Staf SPPG</SelectItem>
+                        <SelectItem value="branch_manager">Manajer SPPG</SelectItem>
+                        <SelectItem value="supplier">Pemasok</SelectItem>
+                        <SelectItem value="procurement_admin">Admin Pengadaan</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="password" className="text-foreground">
-                      Password
+                      Kata sandi
                     </Label>
                     <Input
                       id="password"
@@ -149,7 +149,7 @@ export default function SignUpPage() {
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="confirmPassword" className="text-foreground">
-                      Confirm Password
+                      Konfirmasi Kata sandi
                     </Label>
                     <Input
                       id="confirmPassword"
@@ -165,17 +165,17 @@ export default function SignUpPage() {
                     {isLoading ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Creating account...
+                        Membuat akun...
                       </>
                     ) : (
-                      "Create account"
+                      "Buat akun"
                     )}
                   </Button>
                 </div>
                 <div className="mt-6 text-center text-sm text-muted-foreground">
-                  Already have an account?{" "}
+                  Sudah punya akun?{" "}
                   <Link href="/auth/login" className="text-primary hover:underline">
-                    Sign in
+                    Masuk
                   </Link>
                 </div>
               </form>

@@ -26,10 +26,10 @@ export default function LandingPage() {
             </div>
             <div className="flex items-center gap-4">
               <Link href="/auth/login">
-                <Button variant="ghost">Login</Button>
+                <Button variant="ghost">Masuk</Button>
               </Link>
               <Link href="/auth/sign-up">
-                <Button>Get Started</Button>
+                <Button>Mulai</Button>
               </Link>
             </div>
           </div>
@@ -41,21 +41,21 @@ export default function LandingPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl text-balance">
-              Smart Supplier Management for <span className="text-primary">Multi-Branch Operations</span>
+              Manajemen Pemasok Cerdas untuk <span className="text-primary">Operasional Multi-Cabang</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground text-pretty">
-              Geo-aware recommendations, real-time tracking, and performance analytics. Reduce spoilage, ensure on-time
-              deliveries, and streamline procurement across all your locations.
+              Rekomendasi sadar lokasi, pelacakan real-time, dan analisis kinerja. Kurangi kerusakan, pastikan pengiriman tepat waktu,
+              dan sederhanakan pengadaan di seluruh lokasi Anda.
             </p>
             <div className="mt-10 flex items-center justify-center gap-4">
               <Link href="/auth/sign-up">
                 <Button size="lg" className="h-12 px-8">
-                  Start Free Trial
+                  Mulai Uji Coba Gratis
                 </Button>
               </Link>
               <Link href="#features">
                 <Button size="lg" variant="outline" className="h-12 px-8 bg-transparent">
-                  Learn More
+                  Pelajari Lebih Lanjut
                 </Button>
               </Link>
             </div>
@@ -67,42 +67,42 @@ export default function LandingPage() {
       <section id="features" className="py-20 bg-card">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-foreground sm:text-4xl">Everything You Need to Manage Suppliers</h2>
+            <h2 className="text-3xl font-bold text-foreground sm:text-4xl">Semua yang Anda Butuhkan untuk Mengelola Pemasok</h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Purpose-built for restaurant groups and multi-location businesses
+              Dirancang khusus untuk grup restoran dan bisnis multi-lokasi
             </p>
           </div>
 
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             <FeatureCard
               icon={<MapPin className="h-6 w-6" />}
-              title="Geo-Aware Recommendations"
-              description="Automatically match branches with the best nearby suppliers based on location, lead time, and delivery radius."
+              title="Rekomendasi Sadar Lokasi"
+              description="Cocokkan cabang secara otomatis dengan pemasok terdekat terbaik berdasarkan lokasi, waktu tunggu, dan radius pengiriman."
             />
             <FeatureCard
               icon={<BarChart3 className="h-6 w-6" />}
-              title="Performance Analytics"
-              description="Track on-time delivery rates, spoilage incidents, and supplier reliability with detailed dashboards."
+              title="Analisis Kinerja"
+              description="Lacak tingkat pengiriman tepat waktu, insiden kerusakan, dan keandalan pemasok dengan dasbor terperinci."
             />
             <FeatureCard
               icon={<ShieldCheck className="h-6 w-6" />}
-              title="Quality Assurance"
-              description="Record delivery conditions, temperature tracking, and quality checks to ensure freshness standards."
+              title="Jaminan Kualitas"
+              description="Catat kondisi pengiriman, pelacakan suhu, dan pemeriksaan kualitas untuk memastikan standar kesegaran."
             />
             <FeatureCard
               icon={<Truck className="h-6 w-6" />}
-              title="Order Tracking"
-              description="Real-time visibility into order status from creation to delivery with ETA predictions."
+              title="Pelacakan Pesanan"
+              description="Visibilitas status pesanan secara real-time dari pembuatan hingga pengiriman dengan prediksi ETA."
             />
             <FeatureCard
               icon={<Clock className="h-6 w-6" />}
-              title="Lead Time Optimization"
-              description="Smart scheduling considers perishability scores and supplier lead times to prevent spoilage."
+              title="Optimasi Waktu Tunggu"
+              description="Penjadwalan cerdas mempertimbangkan skor ketahanan dan waktu tunggu pemasok untuk mencegah kerusakan."
             />
             <FeatureCard
               icon={<Package className="h-6 w-6" />}
-              title="Centralized Catalog"
-              description="Manage products, pricing, and supplier offerings in one unified system across all branches."
+              title="Katalog Terpusat"
+              description="Kelola produk, harga, dan penawaran pemasok dalam satu sistem terpadu di seluruh cabang."
             />
           </div>
         </div>
@@ -112,10 +112,10 @@ export default function LandingPage() {
       <section className="py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 md:grid-cols-4">
-            <StatCard value="35%" label="Reduction in Spoilage" />
-            <StatCard value="92%" label="On-Time Delivery Rate" />
-            <StatCard value="2.5x" label="Faster Procurement" />
-            <StatCard value="500+" label="Active Suppliers" />
+            <StatCard value="35%" label="Pengurangan Kerusakan" />
+            <StatCard value="92%" label="Tingkat Pengiriman Tepat Waktu" />
+            <StatCard value="2.5x" label="Pengadaan Lebih Cepat" />
+            <StatCard value="500+" label="Pemasok Aktif" />
           </div>
         </div>
       </section>
@@ -124,15 +124,15 @@ export default function LandingPage() {
       <section className="py-20 bg-primary">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold text-primary-foreground sm:text-4xl">
-            Ready to Transform Your Supply Chain?
+            Siap Mengubah Rantai Pasok Anda?
           </h2>
           <p className="mt-4 text-lg text-primary-foreground/80">
-            Join hundreds of restaurant groups already using MBGHub
+            Bergabunglah dengan ratusan grup restoran yang sudah menggunakan MBGHub
           </p>
           <div className="mt-8">
             <Link href="/auth/sign-up">
               <Button size="lg" variant="secondary" className="h-12 px-8">
-                Get Started for Free
+                Mulai Gratis
               </Button>
             </Link>
           </div>
@@ -156,7 +156,7 @@ export default function LandingPage() {
                 className="h-8 w-auto object-contain"
               />
             </div>
-            <p className="text-sm text-muted-foreground">© 2025 MBGHub. All rights reserved.</p>
+            <p className="text-sm text-muted-foreground">© 2025 MBGHub. Hak cipta dilindungi undang-undang.</p>
           </div>
         </div>
       </footer>

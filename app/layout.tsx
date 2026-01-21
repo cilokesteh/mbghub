@@ -10,7 +10,7 @@ const _geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
   title: "MBGHub - Supplier Management",
-  description: "Geo-aware supplier management and recommendation platform for restaurant groups",
+  description: "Platform manajemen dan rekomendasi pemasok sadar lokasi untuk grup restoran",
   generator: "v0.app",
   icons: {
     icon: [
@@ -43,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="id">
       <body className="font-sans antialiased">
         <ThemeProvider defaultTheme="system" storageKey="supplylink-theme">
           {children}
