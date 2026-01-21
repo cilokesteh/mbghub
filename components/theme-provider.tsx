@@ -83,11 +83,7 @@ export function ThemeProvider({
 
   const value = React.useMemo(() => ({ theme, setTheme, resolvedTheme }), [theme, setTheme, resolvedTheme])
 
-  // Prevent flash by not rendering until mounted
-  if (!mounted) {
-    return <>{children}</>
-  }
-
+  // Always render the provider to ensure context is available to children
   return <ThemeProviderContext.Provider value={value}>{children}</ThemeProviderContext.Provider>
 }
 
