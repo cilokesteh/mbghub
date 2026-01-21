@@ -9,7 +9,7 @@ const _geist = Geist({ subsets: ["latin"] })
 const _geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "SupplyLink - Supplier Management",
+  title: "MBGHub - Supplier Management",
   description: "Geo-aware supplier management and recommendation platform for restaurant groups",
   generator: "v0.app",
   icons: {

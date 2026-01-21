@@ -12,6 +12,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { Package, Loader2 } from "lucide-react"
+import Image from "next/image"
 
 export default function SignUpPage() {
   const [email, setEmail] = useState("")
@@ -67,15 +68,24 @@ export default function SignUpPage() {
       <div className="w-full max-w-md">
         <div className="flex flex-col gap-6">
           {/* Logo */}
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <Package className="h-10 w-10 text-primary" />
-            <span className="text-2xl font-bold text-foreground">SupplyLink</span>
+          <div className="flex flex-col items-center justify-center gap-2 mb-4">
+            <div className="flex items-center gap-2">
+              <Package className="h-10 w-10 text-primary" />
+              <span className="text-2xl font-bold text-foreground">MBGHub</span>
+            </div>
+            <Image
+              src="https://agrojabar.com/log.png"
+              alt="Agro Jabar"
+              width={120}
+              height={48}
+              className="h-15 w-auto object-contain mt-2"
+            />
           </div>
 
           <Card className="border-border bg-card">
             <CardHeader className="text-center">
               <CardTitle className="text-2xl text-foreground">Create an account</CardTitle>
-              <CardDescription className="text-muted-foreground">Get started with SupplyLink today</CardDescription>
+              <CardDescription className="text-muted-foreground">Get started with MBGHub today</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSignUp}>
@@ -117,8 +127,8 @@ export default function SignUpPage() {
                         <SelectValue placeholder="Select your role" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="branch_staff">Branch Staff</SelectItem>
-                        <SelectItem value="branch_manager">Branch Manager</SelectItem>
+                        <SelectItem value="branch_staff">SPPG Staff</SelectItem>
+                        <SelectItem value="branch_manager">SPPG Manager</SelectItem>
                         <SelectItem value="supplier">Supplier</SelectItem>
                         <SelectItem value="procurement_admin">Procurement Admin</SelectItem>
                       </SelectContent>

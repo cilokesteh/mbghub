@@ -105,8 +105,8 @@ export default function NewBranchPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Add New Branch</h1>
-          <p className="text-muted-foreground">Create a new branch location for your business</p>
+          <h1 className="text-2xl font-bold text-foreground">Add New SPPG</h1>
+          <p className="text-muted-foreground">Create a new SPPG location for your business</p>
         </div>
       </div>
 
@@ -116,17 +116,17 @@ export default function NewBranchPage() {
           <Card>
             <CardHeader>
               <CardTitle>Basic Information</CardTitle>
-              <CardDescription>Enter the branch details</CardDescription>
+              <CardDescription>Enter the SPPG details</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-2">
-                <Label htmlFor="name">Branch Name *</Label>
+                <Label htmlFor="name">SPPG Name *</Label>
                 <Input
                   id="name"
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g., SupplyLink Jakarta Central"
+                  placeholder="e.g., MBGHub Jakarta Central"
                 />
               </div>
               <div className="grid gap-2">
@@ -233,7 +233,7 @@ export default function NewBranchPage() {
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <Label htmlFor="active">Active Status</Label>
-                  <p className="text-sm text-muted-foreground">Enable this branch for operations</p>
+                  <p className="text-sm text-muted-foreground">Enable this SPPG for operations</p>
                 </div>
                 <Switch
                   id="active"
@@ -255,7 +255,7 @@ export default function NewBranchPage() {
                 Creating...
               </>
             ) : (
-              "Create Branch"
+              "Create SPPG"
             )}
           </Button>
           <Link href="/branches">

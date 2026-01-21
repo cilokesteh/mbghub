@@ -30,7 +30,7 @@ interface SidebarProps {
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Branches", href: "/branches", icon: Building2 },
+  { name: "SPPGs", href: "/branches", icon: Building2 },
   { name: "Suppliers", href: "/suppliers", icon: Truck },
   { name: "Products", href: "/products", icon: Box },
   { name: "Requests", href: "/requests", icon: ClipboardList },
@@ -79,9 +79,18 @@ export function Sidebar({ user }: SidebarProps) {
       >
         {/* Logo */}
         <div className="flex h-16 items-center justify-between px-4 border-b border-sidebar-border">
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <Package className="h-8 w-8 text-primary shrink-0" />
-            {!collapsed && <span className="text-lg font-bold text-sidebar-foreground">SupplyLink</span>}
+          <Link href="/dashboard" className="flex flex-col gap-1 items-start py-2">
+            <div className="flex items-center gap-2">
+              <Package className="h-10 w-8 text-primary shrink-0" />
+              {!collapsed && <span className="text-lg font-bold text-sidebar-foreground">MBGHub</span>}
+            </div>
+            {!collapsed && (
+              <img
+                src="https://agrojabar.com/log.png"
+                alt="Agro Jabar"
+                className="h-10 w-auto object-contain"
+              />
+            )}
           </Link>
           <Button
             variant="ghost"

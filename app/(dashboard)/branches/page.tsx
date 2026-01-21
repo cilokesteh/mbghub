@@ -28,13 +28,13 @@ export default async function BranchesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Branches</h1>
+          <h1 className="text-2xl font-bold text-foreground">SPPGs</h1>
           <p className="text-muted-foreground">Manage your restaurant locations and their details</p>
         </div>
         <Link href="/branches/new">
           <Button>
             <Plus className="mr-2 h-4 w-4" />
-            Add Branch
+            Add SPPG
           </Button>
         </Link>
       </div>
@@ -94,12 +94,12 @@ export default async function BranchesPage() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Building2 className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-medium mb-2">No branches yet</h3>
-            <p className="text-muted-foreground text-center mb-4">Get started by adding your first branch location</p>
+            <h3 className="text-lg font-medium mb-2">No SPPGs yet</h3>
+            <p className="text-muted-foreground text-center mb-4">Get started by adding your first SPPG location</p>
             <Link href="/branches/new">
               <Button>
                 <Plus className="mr-2 h-4 w-4" />
-                Add Branch
+                Add SPPG
               </Button>
             </Link>
           </CardContent>
