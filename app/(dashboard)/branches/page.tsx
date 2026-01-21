@@ -4,13 +4,31 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Building2, Plus, MapPin, Phone, Mail, Users } from "lucide-react"
 import Link from "next/link"
+import { Pagination } from "@/components/ui/pagination"
 
-export default async function BranchesPage() {
+export default async function BranchesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>
+}) {
   const supabase = await createClient()
+  const resolvedParams = await searchParams
+  const page = Number(resolvedParams?.page) || 1
+  const pageSize = 9
+  const start = (page - 1) * pageSize
+  const end = start + pageSize - 1
 
-  const { data: branches } = await supabase.from("branches").select("*").order("name")
+  // Fetch branches with pagination
+  const { data: branches, count } = await supabase
+    .from("branches")
+    .select("*", { count: "exact" })
+    .order("name")
+    .range(start, end)
+
+  const totalPages = count ? Math.ceil(count / pageSize) : 1
 
   // Get user counts per branch
+  // Note: Optimally we should only fetch for displayed branches, but keeping simple logic for now
   const { data: userCounts } = await supabase.from("profiles").select("branch_id")
 
   const branchUserCounts =
@@ -28,78 +46,84 @@ export default async function BranchesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">SPPGs</h1>
-          <p className="text-muted-foreground">Manage your restaurant locations and their details</p>
+          <h1 className="text-2xl font-bold text-foreground">SPPG</h1>
+          <p className="text-muted-foreground">Kelola lokasi restoran dan detailnya</p>
         </div>
         <Link href="/branches/new">
           <Button>
             <Plus className="mr-2 h-4 w-4" />
-            Add SPPG
+            Tambah SPPG
           </Button>
         </Link>
       </div>
 
       {branches && branches.length > 0 ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {branches.map((branch) => (
-            <Link key={branch.id} href={`/branches/${branch.id}`}>
-              <Card className="hover:bg-card/80 transition-colors cursor-pointer h-full">
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                        <Building2 className="h-5 w-5 text-primary" />
+        <>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {branches.map((branch) => (
+              <Link key={branch.id} href={`/branches/${branch.id}`}>
+                <Card className="hover:bg-card/80 transition-colors cursor-pointer h-full">
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                          <Building2 className="h-5 w-5 text-primary" />
+                        </div>
+                        <div>
+                          <CardTitle className="text-base">{branch.name}</CardTitle>
+                          <CardDescription>
+                            {branch.city}, {branch.province}
+                          </CardDescription>
+                        </div>
                       </div>
-                      <div>
-                        <CardTitle className="text-base">{branch.name}</CardTitle>
-                        <CardDescription>
-                          {branch.city}, {branch.province}
-                        </CardDescription>
+                      <Badge variant={branch.is_active ? "default" : "secondary"}>
+                        {branch.is_active ? "Aktif" : "Tidak Aktif"}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {branch.address && (
+                      <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <MapPin className="h-4 w-4 mt-0.5 shrink-0" />
+                        <span>{branch.address}</span>
                       </div>
+                    )}
+                    {branch.phone && (
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Phone className="h-4 w-4 shrink-0" />
+                        <span>{branch.phone}</span>
+                      </div>
+                    )}
+                    {branch.email && (
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Mail className="h-4 w-4 shrink-0" />
+                        <span>{branch.email}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground pt-2 border-t border-border">
+                      <Users className="h-4 w-4 shrink-0" />
+                      <span>{branchUserCounts[branch.id] || 0} staf</span>
                     </div>
-                    <Badge variant={branch.is_active ? "default" : "secondary"}>
-                      {branch.is_active ? "Active" : "Inactive"}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {branch.address && (
-                    <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <MapPin className="h-4 w-4 mt-0.5 shrink-0" />
-                      <span>{branch.address}</span>
-                    </div>
-                  )}
-                  {branch.phone && (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Phone className="h-4 w-4 shrink-0" />
-                      <span>{branch.phone}</span>
-                    </div>
-                  )}
-                  {branch.email && (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Mail className="h-4 w-4 shrink-0" />
-                      <span>{branch.email}</span>
-                    </div>
-                  )}
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground pt-2 border-t border-border">
-                    <Users className="h-4 w-4 shrink-0" />
-                    <span>{branchUserCounts[branch.id] || 0} staff members</span>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
-        </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+
+          {totalPages > 1 && (
+            <Pagination currentPage={page} totalPages={totalPages} baseUrl="/branches" />
+          )}
+        </>
       ) : (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Building2 className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-medium mb-2">No SPPGs yet</h3>
-            <p className="text-muted-foreground text-center mb-4">Get started by adding your first SPPG location</p>
+            <h3 className="text-lg font-medium mb-2">Belum ada SPPG</h3>
+            <p className="text-muted-foreground text-center mb-4">Mulai dengan menambahkan lokasi SPPG pertama Anda</p>
             <Link href="/branches/new">
               <Button>
                 <Plus className="mr-2 h-4 w-4" />
-                Add SPPG
+                Tambah SPPG
               </Button>
             </Link>
           </CardContent>
@@ -108,3 +132,4 @@ export default async function BranchesPage() {
     </div>
   )
 }
+
