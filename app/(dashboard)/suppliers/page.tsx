@@ -105,12 +105,6 @@ export default async function SuppliersPage() {
             <Truck className="h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-lg font-medium mb-2">Belum ada pemasok</h3>
             <p className="text-muted-foreground text-center mb-4">Mulai dengan menambahkan pemasok pertama Anda</p>
-            <Link href="/suppliers/new">
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Tambah Pemasok
-              </Button>
-            </Link>
           </CardContent>
         </Card>
       )}
