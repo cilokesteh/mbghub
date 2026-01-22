@@ -42,7 +42,7 @@ export default function SettingsPage() {
         .single()
 
       if (data) {
-        setProfile(data as Profile)
+        setProfile(data as unknown as Profile)
         setFullName(data.full_name || "")
       }
       setLoading(false)
@@ -72,26 +72,26 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-6 max-w-2xl">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Settings</h1>
-        <p className="text-muted-foreground">Manage your account settings and preferences</p>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">Pengaturan</h1>
+        <p className="text-muted-foreground">Kelola pengaturan akun dan preferensi Anda</p>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <User className="h-5 w-5" />
-            Profile Information
+            Informasi Profil
           </CardTitle>
-          <CardDescription>Update your personal information</CardDescription>
+          <CardDescription>Perbarui informasi pribadi Anda</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="fullName">Full Name</Label>
+            <Label htmlFor="fullName">Nama Lengkap</Label>
             <Input
               id="fullName"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="Enter your full name"
+              placeholder="Masukkan nama lengkap"
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -103,7 +103,7 @@ export default function SettingsPage() {
           </div>
           <Button onClick={handleSave} disabled={saving} className="w-fit">
             <Save className="mr-2 h-4 w-4" />
-            {saving ? "Saving..." : "Save Changes"}
+            {saving ? "Menyimpan..." : "Simpan Perubahan"}
           </Button>
         </CardContent>
       </Card>
@@ -112,15 +112,15 @@ export default function SettingsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Shield className="h-5 w-5" />
-            Role & Permissions
+            Peran & Izin
           </CardTitle>
-          <CardDescription>Your account role and assigned branch</CardDescription>
+          <CardDescription>Peran akun dan cabang yang ditugaskan</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium">Role</p>
-              <p className="text-sm text-muted-foreground">Your system access level</p>
+              <p className="font-medium">Peran</p>
+              <p className="text-sm text-muted-foreground">Tingkat akses sistem Anda</p>
             </div>
             <Badge variant="secondary" className="capitalize">
               {profile?.role?.replace("_", " ")}
@@ -129,10 +129,10 @@ export default function SettingsPage() {
           {profile?.branch_id && (
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-medium">Assigned Branch</p>
-                <p className="text-sm text-muted-foreground">Your primary location</p>
+                <p className="font-medium">Cabang Ditugaskan</p>
+                <p className="text-sm text-muted-foreground">Lokasi utama Anda</p>
               </div>
-              <Badge variant="outline">{profile.branches?.name || "Unknown"}</Badge>
+              <Badge variant="outline">{profile.branches?.name || "Tidak Diketahui"}</Badge>
             </div>
           )}
         </CardContent>
@@ -140,19 +140,19 @@ export default function SettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-destructive">Danger Zone</CardTitle>
-          <CardDescription>Irreversible account actions</CardDescription>
+          <CardTitle className="text-destructive">Area Berbahaya</CardTitle>
+          <CardDescription>Tindakan akun yang tidak dapat dibatalkan</CardDescription>
         </CardHeader>
         <CardContent>
           <Separator className="mb-4" />
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium">Sign Out</p>
-              <p className="text-sm text-muted-foreground">Sign out of your account</p>
+              <p className="font-medium">Keluar</p>
+              <p className="text-sm text-muted-foreground">Keluar dari akun Anda</p>
             </div>
             <Button variant="destructive" onClick={handleSignOut}>
               <LogOut className="mr-2 h-4 w-4" />
-              Sign Out
+              Keluar
             </Button>
           </div>
         </CardContent>

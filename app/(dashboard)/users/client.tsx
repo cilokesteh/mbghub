@@ -56,10 +56,10 @@ interface UsersClientProps {
 
 const roles = [
   { value: "super_admin", label: "Super Admin", icon: Shield },
-  { value: "procurement_admin", label: "Procurement Admin", icon: Users },
-  { value: "branch_manager", label: "SPPG Manager", icon: Building2 },
-  { value: "branch_staff", label: "SPPG Staff", icon: Building2 },
-  { value: "supplier", label: "Supplier", icon: Truck },
+  { value: "procurement_admin", label: "Admin Pengadaan", icon: Users },
+  { value: "branch_manager", label: "Manajer SPPG", icon: Building2 },
+  { value: "branch_staff", label: "Staf SPPG", icon: Building2 },
+  { value: "supplier", label: "Pemasok", icon: Truck },
   { value: "auditor", label: "Auditor", icon: Users },
 ]
 
@@ -195,8 +195,8 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">User Management</h1>
-          <p className="text-muted-foreground">Manage user accounts and permissions</p>
+          <h1 className="text-3xl font-bold tracking-tight">Manajemen Pengguna</h1>
+          <p className="text-muted-foreground">Kelola akun pengguna dan izin</p>
         </div>
       </div>
 
@@ -204,7 +204,7 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Pengguna</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -213,7 +213,7 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Super Admins</CardTitle>
+            <CardTitle className="text-sm font-medium">Super Admin</CardTitle>
             <Shield className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -222,7 +222,7 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">SPPG Managers</CardTitle>
+            <CardTitle className="text-sm font-medium">Manajer SPPG</CardTitle>
             <Building2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -231,7 +231,7 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Suppliers</CardTitle>
+            <CardTitle className="text-sm font-medium">Pemasok</CardTitle>
             <Truck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -240,7 +240,7 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">SPPG Staff</CardTitle>
+            <CardTitle className="text-sm font-medium">Staf SPPG</CardTitle>
             <Building2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -252,15 +252,15 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
       {/* Filters */}
       <Card>
         <CardHeader>
-          <CardTitle>All Users</CardTitle>
-          <CardDescription>View and manage user accounts across the system</CardDescription>
+          <CardTitle>Semua Pengguna</CardTitle>
+          <CardDescription>Lihat dan kelola akun pengguna di seluruh sistem</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col sm:flex-row gap-4 mb-6">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search by name or email..."
+                placeholder="Cari nama atau email..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="pl-9"
@@ -268,10 +268,10 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
             </div>
             <Select value={roleFilter} onValueChange={setRoleFilter}>
               <SelectTrigger className="w-full sm:w-[180px]">
-                <SelectValue placeholder="Filter by role" />
+                <SelectValue placeholder="Filter berdasarkan peran" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Roles</SelectItem>
+                <SelectItem value="all">Semua Peran</SelectItem>
                 {roles.map((role) => (
                   <SelectItem key={role.value} value={role.value}>
                     {role.label}
@@ -286,11 +286,11 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>User</TableHead>
-                  <TableHead>Role</TableHead>
+                  <TableHead>Pengguna</TableHead>
+                  <TableHead>Peran</TableHead>
                   <TableHead>SPPG</TableHead>
-                  <TableHead>Phone</TableHead>
-                  <TableHead>Joined</TableHead>
+                  <TableHead>Telepon</TableHead>
+                  <TableHead>Bergabung</TableHead>
                   <TableHead className="w-[70px]"></TableHead>
                 </TableRow>
               </TableHeader>
@@ -298,7 +298,7 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
                 {filteredUsers.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                      No users found
+                      Tidak ada pengguna ditemukan
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -310,7 +310,7 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
                             {user.full_name?.charAt(0) || user.email.charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <p className="font-medium">{user.full_name || "No name"}</p>
+                            <p className="font-medium">{user.full_name || "Tanpa nama"}</p>
                             <p className="text-sm text-muted-foreground">{user.email}</p>
                           </div>
                         </div>
@@ -331,12 +331,12 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => handleEditClick(user)}>
                               <Pencil className="h-4 w-4 mr-2" />
-                              Edit
+                              Ubah
                             </DropdownMenuItem>
                             {currentUserRole === "super_admin" && (
                               <DropdownMenuItem onClick={() => handleDeleteClick(user)} className="text-destructive">
                                 <Trash2 className="h-4 w-4 mr-2" />
-                                Delete
+                                Hapus
                               </DropdownMenuItem>
                             )}
                           </DropdownMenuContent>
@@ -355,8 +355,8 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit User</DialogTitle>
-            <DialogDescription>Update user information and permissions</DialogDescription>
+            <DialogTitle>Ubah Pengguna</DialogTitle>
+            <DialogDescription>Perbarui informasi dan izin pengguna</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
@@ -364,28 +364,28 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
               <Input id="email" value={selectedUser?.email || ""} disabled className="bg-muted" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="full_name">Full Name</Label>
+              <Label htmlFor="full_name">Nama Lengkap</Label>
               <Input
                 id="full_name"
                 value={formData.full_name}
                 onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-                placeholder="Enter full name"
+                placeholder="Masukkan nama lengkap"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone</Label>
+              <Label htmlFor="phone">Telepon</Label>
               <Input
                 id="phone"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                placeholder="Enter phone number"
+                placeholder="Masukkan nomor telepon"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="role">Role</Label>
+              <Label htmlFor="role">Peran</Label>
               <Select value={formData.role} onValueChange={(value) => setFormData({ ...formData, role: value })}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select role" />
+                  <SelectValue placeholder="Pilih peran" />
                 </SelectTrigger>
                 <SelectContent>
                   {roles.map((role) => (
@@ -397,16 +397,16 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="branch">Assigned SPPG</Label>
+              <Label htmlFor="branch">SPPG Ditugaskan</Label>
               <Select
                 value={formData.branch_id}
                 onValueChange={(value) => setFormData({ ...formData, branch_id: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select SPPG (optional)" />
+                  <SelectValue placeholder="Pilih SPPG (opsional)" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">No SPPG</SelectItem>
+                  <SelectItem value="none">Tidak ada SPPG</SelectItem>
                   {branches.map((branch) => (
                     <SelectItem key={branch.id} value={branch.id}>
                       {branch.name}
@@ -418,10 +418,10 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button onClick={handleUpdateUser} disabled={loading}>
-              {loading ? "Saving..." : "Save Changes"}
+              {loading ? "Menyimpan..." : "Simpan Perubahan"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -431,19 +431,19 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete User</AlertDialogTitle>
+            <AlertDialogTitle>Hapus Pengguna</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete {selectedUser?.full_name || selectedUser?.email}? This action cannot be
-              undone.
+              Apakah Anda yakin ingin menghapus {selectedUser?.full_name || selectedUser?.email}? Tindakan ini tidak dapat
+              dibatalkan.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Batal</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteUser}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {loading ? "Deleting..." : "Delete"}
+              {loading ? "Menghapus..." : "Hapus"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
