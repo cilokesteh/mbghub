@@ -51,7 +51,7 @@ export default async function BranchDetailPage({
         <Link href={`/branches/${id}/edit`}>
           <Button variant="outline">
             <Edit className="mr-2 h-4 w-4" />
-            Edit Cabang
+            Ubah Cabang
           </Button>
         </Link>
       </div>
