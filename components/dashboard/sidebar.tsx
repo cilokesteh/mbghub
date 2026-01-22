@@ -158,17 +158,6 @@ export function Sidebar({ user }: SidebarProps) {
 
         {/* User section */}
         <div className="border-t border-sidebar-border p-4">
-          {!collapsed && user && (
-            <div className="mb-3 flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-medium">
-                {user.full_name?.charAt(0) || user.email.charAt(0).toUpperCase()}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="truncate text-sm font-medium text-sidebar-foreground">{user.full_name || "User"}</p>
-                <p className="truncate text-xs text-muted-foreground">{user.role.replace("_", " ")}</p>
-              </div>
-            </div>
-          )}
           <Button
             variant="ghost"
             size={collapsed ? "icon" : "default"}
