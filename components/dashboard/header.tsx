@@ -24,7 +24,7 @@ export function Header({ user, notifications = [] }: HeaderProps) {
   const unreadCount = notifications.filter((n) => !n.is_read).length
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-border bg-background px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background px-6">
       {/* Search */}
       <div className="flex-1 max-w-md">
         <div className="relative">
