@@ -59,6 +59,15 @@ type OrderTrend = {
   amount: number
 }
 
+const statusLabels: Record<string, string> = {
+  pending: "Tertunda",
+  accepted: "Diterima",
+  dispatched: "Dikirim",
+  delivered: "Terkirim",
+  cancelled: "Dibatalkan",
+  rejected: "Ditolak",
+}
+
 export default function AnalyticsPage() {
   const supabase = createBrowserClient()
   const [period, setPeriod] = useState("30")
@@ -175,26 +184,31 @@ export default function AnalyticsPage() {
       ordersData.forEach((o) => {
         statusMap.set(o.status, (statusMap.get(o.status) || 0) + 1)
       })
-      setStatusDistribution(Array.from(statusMap.entries()).map(([name, value]) => ({ name, value })))
+      setStatusDistribution(
+        Array.from(statusMap.entries()).map(([name, value]) => ({
+          name: statusLabels[name] || name,
+          value,
+        })),
+      )
 
       // Branch analytics
       const branchMap = new Map<string, BranchAnalytics>()
-      ;(branches || []).forEach((b) => {
-        branchMap.set(b.id, {
-          branch_id: b.id,
-          branch_name: b.name,
-          total_requests: 0,
-          total_orders: 0,
-          total_amount: 0,
+        ; (branches || []).forEach((b) => {
+          branchMap.set(b.id, {
+            branch_id: b.id,
+            branch_name: b.name,
+            total_requests: 0,
+            total_orders: 0,
+            total_amount: 0,
+          })
         })
-      })
-      ;(requests || []).forEach((r) => {
-        const existing = branchMap.get(r.branch_id)
-        if (existing) {
-          existing.total_requests += 1
-          existing.total_amount += r.total_amount || 0
-        }
-      })
+        ; (requests || []).forEach((r) => {
+          const existing = branchMap.get(r.branch_id)
+          if (existing) {
+            existing.total_requests += 1
+            existing.total_amount += r.total_amount || 0
+          }
+        })
       setBranchAnalytics(Array.from(branchMap.values()).sort((a, b) => b.total_requests - a.total_requests))
 
       setLoading(false)
@@ -212,24 +226,26 @@ export default function AnalyticsPage() {
   ]
 
   if (loading) {
-    return <div className="flex items-center justify-center py-12 text-muted-foreground">Loading analytics...</div>
+    return (
+      <div className="flex items-center justify-center py-12 text-muted-foreground">Memuat analisis...</div>
+    )
   }
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Analytics</h1>
-          <p className="text-muted-foreground">Performance metrics and insights for your supply chain</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Analisis</h1>
+          <p className="text-muted-foreground">Metrik kinerja dan wawasan untuk rantai pasokan Anda</p>
         </div>
         <Select value={period} onValueChange={setPeriod}>
           <SelectTrigger className="w-[140px]">
-            <SelectValue placeholder="Period" />
+            <SelectValue placeholder="Periode" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="7">Last 7 days</SelectItem>
-            <SelectItem value="30">Last 30 days</SelectItem>
-            <SelectItem value="90">Last 90 days</SelectItem>
+            <SelectItem value="7">7 hari terakhir</SelectItem>
+            <SelectItem value="30">30 hari terakhir</SelectItem>
+            <SelectItem value="90">90 hari terakhir</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -238,27 +254,27 @@ export default function AnalyticsPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Total Orders</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Pesanan</CardTitle>
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalOrders}</div>
-            <p className="text-xs text-muted-foreground">Last {period} days</p>
+            <p className="text-xs text-muted-foreground">{period} hari terakhir</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Total Spend</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Pengeluaran</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${totalAmount.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground">Last {period} days</p>
+            <div className="text-2xl font-bold">Rp {totalAmount.toLocaleString()}</div>
+            <p className="text-xs text-muted-foreground">{period} hari terakhir</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">On-Time Rate</CardTitle>
+            <CardTitle className="text-sm font-medium">Tingkat Tepat Waktu</CardTitle>
             {onTimeRate >= 90 ? (
               <TrendingUp className="h-4 w-4 text-emerald-500" />
             ) : (
@@ -272,7 +288,7 @@ export default function AnalyticsPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Spoilage Rate</CardTitle>
+            <CardTitle className="text-sm font-medium">Tingkat Kerusakan</CardTitle>
             <AlertTriangle className={`h-4 w-4 ${spoilageRate > 5 ? "text-destructive" : "text-muted-foreground"}`} />
           </CardHeader>
           <CardContent>
@@ -282,12 +298,12 @@ export default function AnalyticsPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Avg Lead Time</CardTitle>
+            <CardTitle className="text-sm font-medium">Rata-rata Waktu Tunggu</CardTitle>
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{avgLeadTime}h</div>
-            <p className="text-xs text-muted-foreground">Order to delivery</p>
+            <div className="text-2xl font-bold">{avgLeadTime} jam</div>
+            <p className="text-xs text-muted-foreground">Pemesanan hingga pengiriman</p>
           </CardContent>
         </Card>
       </div>
@@ -297,14 +313,14 @@ export default function AnalyticsPage() {
         {/* Order Trends */}
         <Card>
           <CardHeader>
-            <CardTitle>Order Trends</CardTitle>
-            <CardDescription>Orders and spend over time</CardDescription>
+            <CardTitle>Tren Pesanan</CardTitle>
+            <CardDescription>Pesanan dan pengeluaran seiring waktu</CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer
               config={{
-                orders: { label: "Orders", color: "hsl(var(--chart-1))" },
-                amount: { label: "Amount ($)", color: "hsl(var(--chart-2))" },
+                orders: { label: "Pesanan", color: "hsl(var(--chart-1))" },
+                amount: { label: "Jumlah (Rp)", color: "hsl(var(--chart-2))" },
               }}
               className="h-[300px]"
             >
@@ -314,7 +330,7 @@ export default function AnalyticsPage() {
                   <XAxis
                     dataKey="date"
                     tickFormatter={(value) =>
-                      new Date(value).toLocaleDateString("en", { month: "short", day: "numeric" })
+                      new Date(value).toLocaleDateString("id-ID", { month: "short", day: "numeric" })
                     }
                   />
                   <YAxis yAxisId="left" />
@@ -328,6 +344,7 @@ export default function AnalyticsPage() {
                     stroke="var(--color-orders)"
                     strokeWidth={2}
                     dot={false}
+                    name="Pesanan"
                   />
                   <Line
                     yAxisId="right"
@@ -336,6 +353,7 @@ export default function AnalyticsPage() {
                     stroke="var(--color-amount)"
                     strokeWidth={2}
                     dot={false}
+                    name="Jumlah (Rp)"
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -346,13 +364,13 @@ export default function AnalyticsPage() {
         {/* Status Distribution */}
         <Card>
           <CardHeader>
-            <CardTitle>Order Status Distribution</CardTitle>
-            <CardDescription>Breakdown by current status</CardDescription>
+            <CardTitle>Distribusi Status Pesanan</CardTitle>
+            <CardDescription>Rincian berdasarkan status saat ini</CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer
               config={{
-                value: { label: "Orders" },
+                value: { label: "Pesanan" },
               }}
               className="h-[300px]"
             >
@@ -385,24 +403,24 @@ export default function AnalyticsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Truck className="h-5 w-5" />
-            Supplier Performance
+            Kinerja Pemasok
           </CardTitle>
-          <CardDescription>Top suppliers ranked by order volume</CardDescription>
+          <CardDescription>Pemasok teratas berdasarkan volume pesanan</CardDescription>
         </CardHeader>
         <CardContent>
           {supplierPerformance.length === 0 ? (
-            <p className="text-center text-muted-foreground py-8">No supplier data available for this period</p>
+            <p className="text-center text-muted-foreground py-8">Tidak ada data pemasok untuk periode ini</p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Supplier</TableHead>
-                  <TableHead>Total Orders</TableHead>
-                  <TableHead>On-Time</TableHead>
-                  <TableHead>Late</TableHead>
-                  <TableHead>Spoilage</TableHead>
-                  <TableHead>On-Time Rate</TableHead>
-                  <TableHead>Rating</TableHead>
+                  <TableHead>Pemasok</TableHead>
+                  <TableHead>Total Pesanan</TableHead>
+                  <TableHead>Tepat Waktu</TableHead>
+                  <TableHead>Terlambat</TableHead>
+                  <TableHead>Rusak</TableHead>
+                  <TableHead>Tingkat Tepat Waktu</TableHead>
+                  <TableHead>Peringkat</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -442,18 +460,18 @@ export default function AnalyticsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Building2 className="h-5 w-5" />
-            Branch Analytics
+            Analisis Cabang
           </CardTitle>
-          <CardDescription>Purchase activity by branch</CardDescription>
+          <CardDescription>Aktivitas pembelian berdasarkan cabang</CardDescription>
         </CardHeader>
         <CardContent>
           {branchAnalytics.length === 0 ? (
-            <p className="text-center text-muted-foreground py-8">No branch data available</p>
+            <p className="text-center text-muted-foreground py-8">Tidak ada data cabang</p>
           ) : (
             <ChartContainer
               config={{
-                total_requests: { label: "Requests", color: "hsl(var(--chart-1))" },
-                total_amount: { label: "Amount ($)", color: "hsl(var(--chart-2))" },
+                total_requests: { label: "Permintaan", color: "hsl(var(--chart-1))" },
+                total_amount: { label: "Jumlah (Rp)", color: "hsl(var(--chart-2))" },
               }}
               className="h-[300px]"
             >
@@ -464,7 +482,7 @@ export default function AnalyticsPage() {
                   <YAxis dataKey="branch_name" type="category" width={100} />
                   <ChartTooltip content={<ChartTooltipContent />} />
                   <Legend />
-                  <Bar dataKey="total_requests" fill="var(--color-total_requests)" name="Requests" />
+                  <Bar dataKey="total_requests" fill="var(--color-total_requests)" name="Permintaan" />
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>
