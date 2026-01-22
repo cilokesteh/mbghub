@@ -98,7 +98,7 @@ export default function EditBranchPage({
       router.push(`/branches/${id}`)
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update branch")
+      setError(err instanceof Error ? err.message : "Gagal memperbarui cabang")
     } finally {
       setIsLoading(false)
     }
@@ -116,7 +116,7 @@ export default function EditBranchPage({
       router.push("/branches")
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete branch")
+      setError(err instanceof Error ? err.message : "Gagal menghapus cabang")
       setIsDeleting(false)
     }
   }
@@ -131,32 +131,31 @@ export default function EditBranchPage({
             </Button>
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Edit Branch</h1>
-            <p className="text-muted-foreground">Update branch information</p>
+            <h1 className="text-2xl font-bold text-foreground">Ubah Cabang</h1>
+            <p className="text-muted-foreground">Perbarui informasi cabang</p>
           </div>
         </div>
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="destructive" size="sm">
               <Trash2 className="mr-2 h-4 w-4" />
-              Delete
+              Hapus
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete Branch</AlertDialogTitle>
+              <AlertDialogTitle>Hapus Cabang</AlertDialogTitle>
               <AlertDialogDescription>
-                Are you sure you want to delete this branch? This action cannot be undone and will remove all associated
-                data.
+                Apakah Anda yakin ingin menghapus cabang ini? Tindakan ini tidak dapat dibatalkan dan akan menghapus semua data terkait.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>Batal</AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleDelete}
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
-                {isDeleting ? "Deleting..." : "Delete"}
+                {isDeleting ? "Menghapus..." : "Hapus"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -168,12 +167,12 @@ export default function EditBranchPage({
           {/* Basic Information */}
           <Card>
             <CardHeader>
-              <CardTitle>Basic Information</CardTitle>
-              <CardDescription>Update the branch details</CardDescription>
+              <CardTitle>Informasi Dasar</CardTitle>
+              <CardDescription>Perbarui detail cabang</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-2">
-                <Label htmlFor="name">Branch Name *</Label>
+                <Label htmlFor="name">Nama Cabang *</Label>
                 <Input
                   id="name"
                   required
@@ -182,7 +181,7 @@ export default function EditBranchPage({
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="address">Address</Label>
+                <Label htmlFor="address">Alamat</Label>
                 <Input
                   id="address"
                   value={formData.address}
@@ -191,7 +190,7 @@ export default function EditBranchPage({
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="city">City *</Label>
+                  <Label htmlFor="city">Kota *</Label>
                   <Input
                     id="city"
                     required
@@ -200,7 +199,7 @@ export default function EditBranchPage({
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="province">Province *</Label>
+                  <Label htmlFor="province">Provinsi *</Label>
                   <Input
                     id="province"
                     required
@@ -210,7 +209,7 @@ export default function EditBranchPage({
                 </div>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="country">Country</Label>
+                <Label htmlFor="country">Negara</Label>
                 <Input
                   id="country"
                   value={formData.country}
@@ -223,12 +222,12 @@ export default function EditBranchPage({
           {/* Contact & Settings */}
           <Card>
             <CardHeader>
-              <CardTitle>Contact & Settings</CardTitle>
-              <CardDescription>Contact details and preferences</CardDescription>
+              <CardTitle>Kontak & Pengaturan</CardTitle>
+              <CardDescription>Detail kontak dan preferensi</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-2">
-                <Label htmlFor="phone">Phone</Label>
+                <Label htmlFor="phone">Telepon</Label>
                 <Input
                   id="phone"
                   type="tel"
@@ -248,13 +247,13 @@ export default function EditBranchPage({
               <div className="rounded-lg border border-border p-3 bg-muted/50">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <MapPin className="h-4 w-4" />
-                  <span>Location coordinates cannot be edited directly</span>
+                  <span>Koordinat lokasi tidak dapat diubah secara langsung</span>
                 </div>
               </div>
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label htmlFor="active">Active Status</Label>
-                  <p className="text-sm text-muted-foreground">Enable this branch for operations</p>
+                  <Label htmlFor="active">Status Aktif</Label>
+                  <p className="text-sm text-muted-foreground">Aktifkan cabang ini untuk operasi</p>
                 </div>
                 <Switch
                   id="active"
@@ -273,15 +272,15 @@ export default function EditBranchPage({
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Saving...
+                Menyimpan...
               </>
             ) : (
-              "Save Changes"
+              "Simpan Perubahan"
             )}
           </Button>
           <Link href={`/branches/${id}`}>
             <Button type="button" variant="outline">
-              Cancel
+              Batal
             </Button>
           </Link>
         </div>
