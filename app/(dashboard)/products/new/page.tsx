@@ -55,17 +55,16 @@ export default function NewProductPage() {
       router.push("/products")
       router.refresh()
     } catch (err) {
-      //setError(err instanceof Error ? err.message : "Failed to create product")
-      setError(err.message)
+      setError(err instanceof Error ? err.message : "Gagal membuat produk")
     } finally {
       setIsLoading(false)
     }
   }
 
   const getPerishabilityLabel = (score: number) => {
-    if (score >= 8) return "High - Very perishable, needs fast delivery"
-    if (score >= 5) return "Medium - Moderate shelf life"
-    return "Low - Long shelf life"
+    if (score >= 8) return "Tinggi - Sangat mudah rusak, butuh pengiriman cepat"
+    if (score >= 5) return "Sedang - Daya tahan sedang"
+    return "Rendah - Daya tahan lama"
   }
 
   return (
@@ -77,8 +76,8 @@ export default function NewProductPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Add New Product</h1>
-          <p className="text-muted-foreground">Add a new product to your catalog</p>
+          <h1 className="text-2xl font-bold text-foreground">Tambah Produk Baru</h1>
+          <p className="text-muted-foreground">Tambahkan produk baru ke katalog Anda</p>
         </div>
       </div>
 
@@ -87,18 +86,18 @@ export default function NewProductPage() {
           {/* Basic Information */}
           <Card>
             <CardHeader>
-              <CardTitle>Product Information</CardTitle>
-              <CardDescription>Basic product details</CardDescription>
+              <CardTitle>Informasi Produk</CardTitle>
+              <CardDescription>Detail dasar produk</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-2">
-                <Label htmlFor="name">Product Name *</Label>
+                <Label htmlFor="name">Nama Produk *</Label>
                 <Input
                   id="name"
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g., Ayam Potong Segar"
+                  placeholder="misal: Ayam Potong Segar"
                 />
               </div>
               <div className="grid gap-2">
@@ -107,28 +106,28 @@ export default function NewProductPage() {
                   id="sku"
                   value={formData.sku}
                   onChange={(e) => setFormData({ ...formData, sku: e.target.value.toUpperCase() })}
-                  placeholder="e.g., CHKN-001"
+                  placeholder="misal: CHKN-001"
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="description">Description</Label>
+                <Label htmlFor="description">Deskripsi</Label>
                 <Textarea
                   id="description"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Product description"
+                  placeholder="Deskripsi produk"
                   rows={3}
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="category">Category</Label>
+                  <Label htmlFor="category">Kategori</Label>
                   <Select
                     value={formData.category}
                     onValueChange={(value) => setFormData({ ...formData, category: value })}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select category" />
+                      <SelectValue placeholder="Pilih kategori" />
                     </SelectTrigger>
                     <SelectContent>
                       {categories.map((cat) => (
@@ -140,10 +139,10 @@ export default function NewProductPage() {
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="unit">Unit *</Label>
+                  <Label htmlFor="unit">Satuan *</Label>
                   <Select value={formData.unit} onValueChange={(value) => setFormData({ ...formData, unit: value })}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select unit" />
+                      <SelectValue placeholder="Pilih satuan" />
                     </SelectTrigger>
                     <SelectContent>
                       {units.map((unit) => (
@@ -161,19 +160,19 @@ export default function NewProductPage() {
           {/* Perishability */}
           <Card>
             <CardHeader>
-              <CardTitle>Perishability Settings</CardTitle>
-              <CardDescription>How quickly this product spoils</CardDescription>
+              <CardTitle>Pengaturan Ketahanan</CardTitle>
+              <CardDescription>Seberapa cepat produk ini rusak</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="flex items-center gap-3 p-4 rounded-lg bg-muted">
                 <Thermometer className="h-8 w-8 text-warning" />
                 <div>
-                  <p className="font-medium">Perishability Score: {formData.perishability_score}/10</p>
+                  <p className="font-medium">Skor Ketahanan: {formData.perishability_score}/10</p>
                   <p className="text-sm text-muted-foreground">{getPerishabilityLabel(formData.perishability_score)}</p>
                 </div>
               </div>
               <div className="space-y-4">
-                <Label>Adjust Score</Label>
+                <Label>Sesuaikan Skor</Label>
                 <Slider
                   value={[formData.perishability_score]}
                   onValueChange={(value) => setFormData({ ...formData, perishability_score: value[0] })}
@@ -183,14 +182,13 @@ export default function NewProductPage() {
                   className="w-full"
                 />
                 <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>1 - Long shelf life</span>
-                  <span>10 - Very perishable</span>
+                  <span>1 - Tahan lama</span>
+                  <span>10 - Sangat mudah rusak</span>
                 </div>
               </div>
               <div className="rounded-lg border border-border p-3 bg-muted/50">
                 <p className="text-sm text-muted-foreground">
-                  <strong>Tip:</strong> Higher perishability scores will prioritize closer suppliers and faster lead
-                  times in recommendations.
+                  <strong>Tips:</strong> Skor ketahanan yang lebih tinggi akan memprioritaskan pemasok terdekat dan waktu pengiriman yang lebih cepat dalam rekomendasi.
                 </p>
               </div>
             </CardContent>
@@ -204,15 +202,15 @@ export default function NewProductPage() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Creating...
+                Membuat...
               </>
             ) : (
-              "Create Product"
+              "Buat Produk"
             )}
           </Button>
           <Link href="/products">
             <Button type="button" variant="outline">
-              Cancel
+              Batal
             </Button>
           </Link>
         </div>

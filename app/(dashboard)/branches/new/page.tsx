@@ -43,13 +43,13 @@ export default function NewBranchPage() {
     const lng = Number.parseFloat(formData.longitude)
 
     if (isNaN(lat) || isNaN(lng)) {
-      setError("Please enter valid coordinates")
+      setError("Harap masukkan koordinat yang valid")
       setIsLoading(false)
       return
     }
 
     if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-      setError("Coordinates are out of range")
+      setError("Koordinat di luar jangkauan")
       setIsLoading(false)
       return
     }
@@ -90,7 +90,7 @@ export default function NewBranchPage() {
       router.push("/branches")
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create branch")
+      setError(err instanceof Error ? err.message : "Gagal membuat SPPG")
     } finally {
       setIsLoading(false)
     }
@@ -105,8 +105,8 @@ export default function NewBranchPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Add New SPPG</h1>
-          <p className="text-muted-foreground">Create a new SPPG location for your business</p>
+          <h1 className="text-2xl font-bold text-foreground">Tambah SPPG Baru</h1>
+          <p className="text-muted-foreground">Buat lokasi SPPG baru untuk bisnis Anda</p>
         </div>
       </div>
 
@@ -115,53 +115,53 @@ export default function NewBranchPage() {
           {/* Basic Information */}
           <Card>
             <CardHeader>
-              <CardTitle>Basic Information</CardTitle>
-              <CardDescription>Enter the SPPG details</CardDescription>
+              <CardTitle>Informasi Dasar</CardTitle>
+              <CardDescription>Masukkan detail SPPG</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-2">
-                <Label htmlFor="name">SPPG Name *</Label>
+                <Label htmlFor="name">Nama SPPG *</Label>
                 <Input
                   id="name"
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g., MBGHub Jakarta Central"
+                  placeholder="misal: MBGHub Jakarta Pusat"
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="address">Address</Label>
+                <Label htmlFor="address">Alamat</Label>
                 <Input
                   id="address"
                   value={formData.address}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                  placeholder="Street address"
+                  placeholder="Alamat jalan"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="city">City *</Label>
+                  <Label htmlFor="city">Kota *</Label>
                   <Input
                     id="city"
                     required
                     value={formData.city}
                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    placeholder="e.g., Jakarta"
+                    placeholder="misal: Jakarta"
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="province">Province *</Label>
+                  <Label htmlFor="province">Provinsi *</Label>
                   <Input
                     id="province"
                     required
                     value={formData.province}
                     onChange={(e) => setFormData({ ...formData, province: e.target.value })}
-                    placeholder="e.g., DKI Jakarta"
+                    placeholder="misal: DKI Jakarta"
                   />
                 </div>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="country">Country</Label>
+                <Label htmlFor="country">Negara</Label>
                 <Input
                   id="country"
                   value={formData.country}
@@ -174,12 +174,12 @@ export default function NewBranchPage() {
           {/* Contact & Location */}
           <Card>
             <CardHeader>
-              <CardTitle>Contact & Location</CardTitle>
-              <CardDescription>Contact details and coordinates</CardDescription>
+              <CardTitle>Kontak & Lokasi</CardTitle>
+              <CardDescription>Detail kontak dan koordinat</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-2">
-                <Label htmlFor="phone">Phone</Label>
+                <Label htmlFor="phone">Telepon</Label>
                 <Input
                   id="phone"
                   type="tel"
@@ -195,7 +195,7 @@ export default function NewBranchPage() {
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="branch@company.com"
+                  placeholder="cabang@perusahaan.com"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -227,13 +227,13 @@ export default function NewBranchPage() {
               <div className="rounded-lg border border-border p-3 bg-muted/50">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <MapPin className="h-4 w-4" />
-                  <span>Tip: Use Google Maps to find coordinates</span>
+                  <span>Tips: Gunakan Google Maps untuk mencari koordinat</span>
                 </div>
               </div>
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label htmlFor="active">Active Status</Label>
-                  <p className="text-sm text-muted-foreground">Enable this SPPG for operations</p>
+                  <Label htmlFor="active">Status</Label>
+                  <p className="text-sm text-muted-foreground">Aktifkan SPPG ini untuk operasi</p>
                 </div>
                 <Switch
                   id="active"
@@ -252,15 +252,15 @@ export default function NewBranchPage() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Creating...
+                Membuat...
               </>
             ) : (
-              "Create SPPG"
+              "Buat SPPG"
             )}
           </Button>
           <Link href="/branches">
             <Button type="button" variant="outline">
-              Cancel
+              Batal
             </Button>
           </Link>
         </div>
@@ -268,3 +268,4 @@ export default function NewBranchPage() {
     </div>
   )
 }
+

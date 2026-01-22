@@ -29,12 +29,12 @@ const statusConfig: Record<
   string,
   { label: string; variant: "default" | "secondary" | "destructive" | "outline"; icon: React.ReactNode }
 > = {
-  pending: { label: "Pending", variant: "secondary", icon: <Clock className="h-3 w-3" /> },
-  accepted: { label: "Accepted", variant: "default", icon: <CheckCircle className="h-3 w-3" /> },
-  dispatched: { label: "Dispatched", variant: "default", icon: <Truck className="h-3 w-3" /> },
-  delivered: { label: "Delivered", variant: "default", icon: <Package className="h-3 w-3" /> },
-  cancelled: { label: "Cancelled", variant: "secondary", icon: <XCircle className="h-3 w-3" /> },
-  rejected: { label: "Rejected", variant: "destructive", icon: <XCircle className="h-3 w-3" /> },
+  pending: { label: "Tertunda", variant: "secondary", icon: <Clock className="h-3 w-3" /> },
+  accepted: { label: "Diterima", variant: "default", icon: <CheckCircle className="h-3 w-3" /> },
+  dispatched: { label: "Dikirim", variant: "default", icon: <Truck className="h-3 w-3" /> },
+  delivered: { label: "Terkirim", variant: "default", icon: <Package className="h-3 w-3" /> },
+  cancelled: { label: "Dibatalkan", variant: "secondary", icon: <XCircle className="h-3 w-3" /> },
+  rejected: { label: "Ditolak", variant: "destructive", icon: <XCircle className="h-3 w-3" /> },
 }
 
 export default function OrdersPage() {
@@ -66,7 +66,7 @@ export default function OrdersPage() {
       }
 
       const { data } = await query
-      setOrders((data as Order[]) || [])
+      setOrders((data as unknown as Order[]) || [])
       setLoading(false)
     }
     fetchOrders()
@@ -88,14 +88,14 @@ export default function OrdersPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Orders</h1>
-        <p className="text-muted-foreground">Track and manage supplier orders</p>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">Pesanan</h1>
+        <p className="text-muted-foreground">Lacak dan kelola pesanan pemasok</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Total Orders</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Pesanan</CardTitle>
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -104,7 +104,7 @@ export default function OrdersPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Pending</CardTitle>
+            <CardTitle className="text-sm font-medium">Tertunda</CardTitle>
             <Clock className="h-4 w-4 text-amber-500" />
           </CardHeader>
           <CardContent>
@@ -113,7 +113,7 @@ export default function OrdersPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">In Transit</CardTitle>
+            <CardTitle className="text-sm font-medium">Dalam Pengiriman</CardTitle>
             <Truck className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
@@ -122,7 +122,7 @@ export default function OrdersPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Delivered</CardTitle>
+            <CardTitle className="text-sm font-medium">Terkirim</CardTitle>
             <CheckCircle className="h-4 w-4 text-emerald-500" />
           </CardHeader>
           <CardContent>
@@ -134,12 +134,12 @@ export default function OrdersPage() {
       <Card>
         <CardHeader>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <CardTitle>All Orders</CardTitle>
+            <CardTitle>Semua Pesanan</CardTitle>
             <div className="flex gap-2">
               <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search..."
+                  placeholder="Cari..."
                   className="pl-8 w-[200px]"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -150,12 +150,12 @@ export default function OrdersPage() {
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="accepted">Accepted</SelectItem>
-                  <SelectItem value="dispatched">Dispatched</SelectItem>
-                  <SelectItem value="delivered">Delivered</SelectItem>
-                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                  <SelectItem value="all">Semua Status</SelectItem>
+                  <SelectItem value="pending">Tertunda</SelectItem>
+                  <SelectItem value="accepted">Diterima</SelectItem>
+                  <SelectItem value="dispatched">Dikirim</SelectItem>
+                  <SelectItem value="delivered">Terkirim</SelectItem>
+                  <SelectItem value="cancelled">Dibatalkan</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -163,22 +163,22 @@ export default function OrdersPage() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="flex items-center justify-center py-8 text-muted-foreground">Loading orders...</div>
+            <div className="flex items-center justify-center py-8 text-muted-foreground">Memuat pesanan...</div>
           ) : filteredOrders.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
               <Package className="h-12 w-12 mb-4" />
-              <p>No orders found</p>
+              <p>Tidak ada pesanan ditemukan</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Order ID</TableHead>
-                  <TableHead>Supplier</TableHead>
-                  <TableHead>Branch</TableHead>
-                  <TableHead>Amount</TableHead>
+                  <TableHead>ID Pesanan</TableHead>
+                  <TableHead>Pemasok</TableHead>
+                  <TableHead>Cabang</TableHead>
+                  <TableHead>Jumlah</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Created</TableHead>
+                  <TableHead>Dibuat</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
               </TableHeader>
@@ -188,7 +188,7 @@ export default function OrdersPage() {
                     <TableCell className="font-mono text-xs">{order.id.slice(0, 8)}...</TableCell>
                     <TableCell className="font-medium">{order.suppliers?.name || "—"}</TableCell>
                     <TableCell>{order.purchase_requests?.branches?.name || "—"}</TableCell>
-                    <TableCell>${order.total_amount?.toLocaleString() || "0"}</TableCell>
+                    <TableCell>Rp {order.total_amount?.toLocaleString() || "0"}</TableCell>
                     <TableCell>
                       <Badge
                         variant={statusConfig[order.status]?.variant || "default"}
@@ -201,7 +201,7 @@ export default function OrdersPage() {
                     <TableCell>{new Date(order.created_at).toLocaleDateString()}</TableCell>
                     <TableCell>
                       <Button variant="ghost" size="sm" asChild>
-                        <Link href={`/orders/${order.id}`}>View</Link>
+                        <Link href={`/orders/${order.id}`}>Lihat</Link>
                       </Button>
                     </TableCell>
                   </TableRow>

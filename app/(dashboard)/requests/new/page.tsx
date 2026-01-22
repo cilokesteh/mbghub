@@ -137,23 +137,23 @@ export default function NewRequestPage() {
           </Link>
         </Button>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">New Purchase Request</h1>
-          <p className="text-muted-foreground">Create a new supply request for your branch</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Permintaan Pembelian Baru</h1>
+          <p className="text-muted-foreground">Buat permintaan pasokan baru untuk cabang Anda</p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Request Details</CardTitle>
-            <CardDescription>Basic information about your request</CardDescription>
+            <CardTitle>Detail Permintaan</CardTitle>
+            <CardDescription>Informasi dasar tentang permintaan Anda</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="branch">Branch *</Label>
+              <Label htmlFor="branch">Cabang *</Label>
               <Select value={branchId} onValueChange={setBranchId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select branch" />
+                  <SelectValue placeholder="Pilih cabang" />
                 </SelectTrigger>
                 <SelectContent>
                   {branches.map((branch) => (
@@ -166,7 +166,7 @@ export default function NewRequestPage() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="neededBy">Needed By</Label>
+              <Label htmlFor="neededBy">Dibutuhkan Pada</Label>
               <Input
                 id="neededBy"
                 type="datetime-local"
@@ -176,10 +176,10 @@ export default function NewRequestPage() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="notes">Notes</Label>
+              <Label htmlFor="notes">Catatan</Label>
               <Textarea
                 id="notes"
-                placeholder="Any special instructions or requirements..."
+                placeholder="Instruksi atau persyaratan khusus..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={3}
@@ -190,15 +190,15 @@ export default function NewRequestPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Add Items</CardTitle>
-            <CardDescription>Select products and quantities</CardDescription>
+            <CardTitle>Tambah Item</CardTitle>
+            <CardDescription>Pilih produk dan jumlah</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <div className="flex gap-2">
               <div className="flex-1">
                 <Select value={selectedProduct} onValueChange={setSelectedProduct}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select product" />
+                    <SelectValue placeholder="Pilih produk" />
                   </SelectTrigger>
                   <SelectContent>
                     {products.map((product) => (
@@ -211,7 +211,7 @@ export default function NewRequestPage() {
               </div>
               <Input
                 type="number"
-                placeholder="Qty"
+                placeholder="Jml"
                 className="w-24"
                 value={qty}
                 onChange={(e) => setQty(e.target.value)}
@@ -226,8 +226,8 @@ export default function NewRequestPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Product</TableHead>
-                    <TableHead>Quantity</TableHead>
+                    <TableHead>Produk</TableHead>
+                    <TableHead>Jumlah</TableHead>
                     <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -253,13 +253,14 @@ export default function NewRequestPage() {
 
         <div className="lg:col-span-2 flex justify-end gap-2">
           <Button variant="outline" type="button" asChild>
-            <Link href="/requests">Cancel</Link>
+            <Link href="/requests">Batal</Link>
           </Button>
           <Button type="submit" disabled={loading || !branchId || items.length === 0}>
-            {loading ? "Creating..." : "Create Request"}
+            {loading ? "Membuat..." : "Buat Permintaan"}
           </Button>
         </div>
       </form>
     </div>
   )
 }
+

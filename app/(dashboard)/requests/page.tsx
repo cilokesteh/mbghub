@@ -24,15 +24,15 @@ type PurchaseRequest = {
 }
 
 const statusConfig: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
-  draft: { label: "Draft", variant: "secondary" },
-  open: { label: "Open", variant: "default" },
-  matched: { label: "Matched", variant: "outline" },
-  ordered: { label: "Ordered", variant: "default" },
-  dispatched: { label: "Dispatched", variant: "default" },
-  delivered: { label: "Delivered", variant: "default" },
-  received: { label: "Received", variant: "default" },
-  rejected: { label: "Rejected", variant: "destructive" },
-  cancelled: { label: "Cancelled", variant: "secondary" },
+  draft: { label: "Draf", variant: "secondary" },
+  open: { label: "Terbuka", variant: "default" },
+  matched: { label: "Dicocokkan", variant: "outline" },
+  ordered: { label: "Dipesan", variant: "default" },
+  dispatched: { label: "Dikirim", variant: "default" },
+  delivered: { label: "Terkirim", variant: "default" },
+  received: { label: "Diterima", variant: "default" },
+  rejected: { label: "Ditolak", variant: "destructive" },
+  cancelled: { label: "Dibatalkan", variant: "secondary" },
 }
 
 export default function RequestsPage() {
@@ -77,11 +77,11 @@ export default function RequestsPage() {
           setError(queryError.message)
           setRequests([])
         } else {
-          setRequests((data as PurchaseRequest[]) || [])
+          setRequests((data as unknown as PurchaseRequest[]) || [])
         }
       } catch (err) {
         console.error("[v0] Fetch error:", err)
-        setError(err instanceof Error ? err.message : "Failed to fetch requests")
+        setError(err instanceof Error ? err.message : "Gagal mengambil permintaan")
       } finally {
         setLoading(false)
       }
@@ -106,13 +106,13 @@ export default function RequestsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Purchase Requests</h1>
-          <p className="text-muted-foreground">Manage and track all purchase requests</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Permintaan Pembelian</h1>
+          <p className="text-muted-foreground">Kelola dan lacak semua permintaan pembelian</p>
         </div>
         <Button asChild>
           <Link href="/requests/new">
             <Plus className="mr-2 h-4 w-4" />
-            New Request
+            Permintaan Baru
           </Link>
         </Button>
       </div>
@@ -120,7 +120,7 @@ export default function RequestsPage() {
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Total Requests</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Permintaan</CardTitle>
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -129,7 +129,7 @@ export default function RequestsPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Open</CardTitle>
+            <CardTitle className="text-sm font-medium">Terbuka</CardTitle>
             <Clock className="h-4 w-4 text-amber-500" />
           </CardHeader>
           <CardContent>
@@ -138,7 +138,7 @@ export default function RequestsPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">In Progress</CardTitle>
+            <CardTitle className="text-sm font-medium">Sedang Berjalan</CardTitle>
             <Package className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
@@ -147,7 +147,7 @@ export default function RequestsPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Completed</CardTitle>
+            <CardTitle className="text-sm font-medium">Selesai</CardTitle>
             <CheckCircle className="h-4 w-4 text-emerald-500" />
           </CardHeader>
           <CardContent>
@@ -159,12 +159,12 @@ export default function RequestsPage() {
       <Card>
         <CardHeader>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <CardTitle>All Requests</CardTitle>
+            <CardTitle>Semua Permintaan</CardTitle>
             <div className="flex gap-2">
               <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search..."
+                  placeholder="Cari..."
                   className="pl-8 w-[200px]"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -175,13 +175,13 @@ export default function RequestsPage() {
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="open">Open</SelectItem>
-                  <SelectItem value="matched">Matched</SelectItem>
-                  <SelectItem value="ordered">Ordered</SelectItem>
-                  <SelectItem value="dispatched">Dispatched</SelectItem>
-                  <SelectItem value="delivered">Delivered</SelectItem>
-                  <SelectItem value="received">Received</SelectItem>
+                  <SelectItem value="all">Semua Status</SelectItem>
+                  <SelectItem value="open">Terbuka</SelectItem>
+                  <SelectItem value="matched">Dicocokkan</SelectItem>
+                  <SelectItem value="ordered">Dipesan</SelectItem>
+                  <SelectItem value="dispatched">Dikirim</SelectItem>
+                  <SelectItem value="delivered">Terkirim</SelectItem>
+                  <SelectItem value="received">Diterima</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -189,26 +189,26 @@ export default function RequestsPage() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="flex items-center justify-center py-8 text-muted-foreground">Loading requests...</div>
+            <div className="flex items-center justify-center py-8 text-muted-foreground">Memuat permintaan...</div>
           ) : error ? (
             <div className="flex flex-col items-center justify-center py-8 text-destructive">
-              <p>Error loading requests: {error}</p>
+              <p>Gagal memuat permintaan: {error}</p>
             </div>
           ) : filteredRequests.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
               <FileText className="h-12 w-12 mb-4" />
-              <p>No purchase requests found</p>
+              <p>Tidak ada permintaan pembelian ditemukan</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Request ID</TableHead>
-                  <TableHead>Branch</TableHead>
-                  <TableHead>Created By</TableHead>
-                  <TableHead>Items</TableHead>
-                  <TableHead>Needed By</TableHead>
-                  <TableHead>Amount</TableHead>
+                  <TableHead>ID Permintaan</TableHead>
+                  <TableHead>Cabang</TableHead>
+                  <TableHead>Dibuat Oleh</TableHead>
+                  <TableHead>Item</TableHead>
+                  <TableHead>Dibutuhkan Pada</TableHead>
+                  <TableHead>Jumlah</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
@@ -219,9 +219,9 @@ export default function RequestsPage() {
                     <TableCell className="font-mono text-xs">{request.id.slice(0, 8)}...</TableCell>
                     <TableCell className="font-medium">{request.branches?.name || "—"}</TableCell>
                     <TableCell>{request.profiles?.full_name || "—"}</TableCell>
-                    <TableCell>{request.purchase_items?.length || 0} items</TableCell>
+                    <TableCell>{request.purchase_items?.length || 0} item</TableCell>
                     <TableCell>{request.needed_by ? new Date(request.needed_by).toLocaleDateString() : "—"}</TableCell>
-                    <TableCell>${request.total_estimated_amount?.toLocaleString() || "0"}</TableCell>
+                    <TableCell>Rp {request.total_estimated_amount?.toLocaleString() || "0"}</TableCell>
                     <TableCell>
                       <Badge variant={statusConfig[request.status]?.variant || "default"}>
                         {statusConfig[request.status]?.label || request.status}
@@ -229,7 +229,7 @@ export default function RequestsPage() {
                     </TableCell>
                     <TableCell>
                       <Button variant="ghost" size="sm" asChild>
-                        <Link href={`/requests/${request.id}`}>View</Link>
+                        <Link href={`/requests/${request.id}`}>Lihat</Link>
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -242,3 +242,4 @@ export default function RequestsPage() {
     </div>
   )
 }
+

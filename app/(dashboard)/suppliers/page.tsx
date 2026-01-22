@@ -21,13 +21,13 @@ export default async function SuppliersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Suppliers</h1>
-          <p className="text-muted-foreground">Manage your supplier network and their offerings</p>
+          <h1 className="text-2xl font-bold text-foreground">Pemasok</h1>
+          <p className="text-muted-foreground">Kelola jaringan pemasok dan penawaran mereka</p>
         </div>
         <Link href="/suppliers/new">
           <Button>
             <Plus className="mr-2 h-4 w-4" />
-            Add Supplier
+            Tambah Pemasok
           </Button>
         </Link>
       </div>
@@ -35,7 +35,7 @@ export default async function SuppliersPage() {
       {/* Search and filters */}
       <div className="flex items-center gap-4">
         <div className="relative flex-1 max-w-sm">
-          <Input type="search" placeholder="Search suppliers..." className="pl-10" />
+          <Input type="search" placeholder="Cari pemasok..." className="pl-10" />
         </div>
       </div>
 
@@ -58,7 +58,7 @@ export default async function SuppliersPage() {
                       </div>
                     </div>
                     <Badge variant={supplier.is_active ? "default" : "secondary"}>
-                      {supplier.is_active ? "Active" : "Inactive"}
+                      {supplier.is_active ? "Aktif" : "Tidak Aktif"}
                     </Badge>
                   </div>
                 </CardHeader>
@@ -71,7 +71,7 @@ export default async function SuppliersPage() {
                     </div>
                     <div className="flex items-center gap-1 text-sm text-muted-foreground">
                       <TrendingUp className="h-4 w-4" />
-                      <span>{supplier.on_time_rate?.toFixed(0) || 0}% on-time</span>
+                      <span>{supplier.on_time_rate?.toFixed(0) || 0}% tepat waktu</span>
                     </div>
                   </div>
 
@@ -86,13 +86,13 @@ export default async function SuppliersPage() {
                   {/* Delivery info */}
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <MapPin className="h-4 w-4 shrink-0" />
-                    <span>{(supplier.delivery_radius_meters / 1000).toFixed(0)} km delivery radius</span>
+                    <span>{(supplier.delivery_radius_meters / 1000).toFixed(0)} km radius pengiriman</span>
                   </div>
 
                   {/* Product count */}
                   <div className="flex items-center gap-2 text-sm text-muted-foreground pt-2 border-t border-border">
                     <Package className="h-4 w-4 shrink-0" />
-                    <span>{supplier.supplier_products?.[0]?.count || 0} products</span>
+                    <span>{supplier.supplier_products?.[0]?.count || 0} produk</span>
                   </div>
                 </CardContent>
               </Card>
@@ -103,12 +103,12 @@ export default async function SuppliersPage() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Truck className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-medium mb-2">No suppliers yet</h3>
-            <p className="text-muted-foreground text-center mb-4">Get started by adding your first supplier</p>
+            <h3 className="text-lg font-medium mb-2">Belum ada pemasok</h3>
+            <p className="text-muted-foreground text-center mb-4">Mulai dengan menambahkan pemasok pertama Anda</p>
             <Link href="/suppliers/new">
               <Button>
                 <Plus className="mr-2 h-4 w-4" />
-                Add Supplier
+                Tambah Pemasok
               </Button>
             </Link>
           </CardContent>
@@ -117,3 +117,4 @@ export default async function SuppliersPage() {
     </div>
   )
 }
+

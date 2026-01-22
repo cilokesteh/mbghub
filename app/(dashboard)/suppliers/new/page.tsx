@@ -45,7 +45,7 @@ export default function NewSupplierPage() {
     const lng = Number.parseFloat(formData.longitude)
 
     if (isNaN(lat) || isNaN(lng)) {
-      setError("Please enter valid coordinates")
+      setError("Harap masukkan koordinat yang valid")
       setIsLoading(false)
       return
     }
@@ -71,7 +71,7 @@ export default function NewSupplierPage() {
       router.push("/suppliers")
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create supplier")
+      setError(err instanceof Error ? err.message : "Gagal membuat pemasok")
     } finally {
       setIsLoading(false)
     }
@@ -86,8 +86,8 @@ export default function NewSupplierPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Add New Supplier</h1>
-          <p className="text-muted-foreground">Register a new supplier in your network</p>
+          <h1 className="text-2xl font-bold text-foreground">Tambah Pemasok Baru</h1>
+          <p className="text-muted-foreground">Daftarkan pemasok baru di jaringan Anda</p>
         </div>
       </div>
 
@@ -96,32 +96,32 @@ export default function NewSupplierPage() {
           {/* Basic Information */}
           <Card>
             <CardHeader>
-              <CardTitle>Basic Information</CardTitle>
-              <CardDescription>Supplier company details</CardDescription>
+              <CardTitle>Informasi Dasar</CardTitle>
+              <CardDescription>Detail perusahaan pemasok</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-2">
-                <Label htmlFor="name">Company Name *</Label>
+                <Label htmlFor="name">Nama Perusahaan *</Label>
                 <Input
                   id="name"
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g., Fresh Farms Indonesia"
+                  placeholder="misal: Fresh Farms Indonesia"
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="contact_name">Contact Person</Label>
+                <Label htmlFor="contact_name">Kontak Person</Label>
                 <Input
                   id="contact_name"
                   value={formData.contact_name}
                   onChange={(e) => setFormData({ ...formData, contact_name: e.target.value })}
-                  placeholder="Primary contact name"
+                  placeholder="Nama kontak utama"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="contact_phone">Phone</Label>
+                  <Label htmlFor="contact_phone">Telepon</Label>
                   <Input
                     id="contact_phone"
                     type="tel"
@@ -137,17 +137,17 @@ export default function NewSupplierPage() {
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="contact@supplier.com"
+                    placeholder="kontak@pemasok.com"
                   />
                 </div>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="notes">Notes</Label>
+                <Label htmlFor="notes">Catatan</Label>
                 <Textarea
                   id="notes"
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                  placeholder="Additional information about this supplier"
+                  placeholder="Informasi tambahan tentang pemasok ini"
                   rows={3}
                 />
               </div>
@@ -157,38 +157,38 @@ export default function NewSupplierPage() {
           {/* Location & Delivery */}
           <Card>
             <CardHeader>
-              <CardTitle>Location & Delivery</CardTitle>
-              <CardDescription>Address and delivery settings</CardDescription>
+              <CardTitle>Lokasi & Pengiriman</CardTitle>
+              <CardDescription>Alamat dan pengaturan pengiriman</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-2">
-                <Label htmlFor="address">Address</Label>
+                <Label htmlFor="address">Alamat</Label>
                 <Input
                   id="address"
                   value={formData.address}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                  placeholder="Street address"
+                  placeholder="Alamat jalan"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="city">City *</Label>
+                  <Label htmlFor="city">Kota *</Label>
                   <Input
                     id="city"
                     required
                     value={formData.city}
                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    placeholder="e.g., Jakarta"
+                    placeholder="misal: Jakarta"
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="province">Province *</Label>
+                  <Label htmlFor="province">Provinsi *</Label>
                   <Input
                     id="province"
                     required
                     value={formData.province}
                     onChange={(e) => setFormData({ ...formData, province: e.target.value })}
-                    placeholder="e.g., DKI Jakarta"
+                    placeholder="misal: DKI Jakarta"
                   />
                 </div>
               </div>
@@ -221,11 +221,11 @@ export default function NewSupplierPage() {
               <div className="rounded-lg border border-border p-3 bg-muted/50">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <MapPin className="h-4 w-4" />
-                  <span>Tip: Use Google Maps to find coordinates</span>
+                  <span>Tips: Gunakan Google Maps untuk mencari koordinat</span>
                 </div>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="delivery_radius">Delivery Radius (km)</Label>
+                <Label htmlFor="delivery_radius">Radius Pengiriman (km)</Label>
                 <Input
                   id="delivery_radius"
                   type="number"
@@ -236,8 +236,8 @@ export default function NewSupplierPage() {
               </div>
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label htmlFor="active">Active Status</Label>
-                  <p className="text-sm text-muted-foreground">Enable this supplier for orders</p>
+                  <Label htmlFor="active">Status</Label>
+                  <p className="text-sm text-muted-foreground">Aktifkan pemasok ini untuk pemesanan</p>
                 </div>
                 <Switch
                   id="active"
@@ -256,15 +256,15 @@ export default function NewSupplierPage() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Creating...
+                Membuat...
               </>
             ) : (
-              "Create Supplier"
+              "Buat Pemasok"
             )}
           </Button>
           <Link href="/suppliers">
             <Button type="button" variant="outline">
-              Cancel
+              Batal
             </Button>
           </Link>
         </div>
@@ -272,3 +272,4 @@ export default function NewSupplierPage() {
     </div>
   )
 }
+

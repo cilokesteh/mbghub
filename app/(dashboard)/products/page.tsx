@@ -28,22 +28,22 @@ export default async function ProductsPage() {
 
   const getPerishabilityLabel = (score: number | null) => {
     if (!score) return "N/A"
-    if (score >= 8) return "High"
-    if (score >= 5) return "Medium"
-    return "Low"
+    if (score >= 8) return "Tinggi"
+    if (score >= 5) return "Sedang"
+    return "Rendah"
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Products</h1>
-          <p className="text-muted-foreground">Manage your product catalog</p>
+          <h1 className="text-2xl font-bold text-foreground">Produk</h1>
+          <p className="text-muted-foreground">Kelola katalog produk Anda</p>
         </div>
         <Link href="/products/new">
           <Button>
             <Plus className="mr-2 h-4 w-4" />
-            Add Product
+            Tambah Produk
           </Button>
         </Link>
       </div>
@@ -52,7 +52,7 @@ export default async function ProductsPage() {
       <div className="flex items-center gap-4">
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input type="search" placeholder="Search products..." className="pl-10" />
+          <Input type="search" placeholder="Cari produk..." className="pl-10" />
         </div>
       </div>
 
@@ -62,12 +62,12 @@ export default async function ProductsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Product</TableHead>
+                  <TableHead>Produk</TableHead>
                   <TableHead>SKU</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Unit</TableHead>
-                  <TableHead>Perishability</TableHead>
-                  <TableHead>Suppliers</TableHead>
+                  <TableHead>Kategori</TableHead>
+                  <TableHead>Satuan</TableHead>
+                  <TableHead>Ketahanan</TableHead>
+                  <TableHead>Pemasok</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -106,7 +106,7 @@ export default async function ProductsPage() {
                     </TableCell>
                     <TableCell>
                       <span className="text-muted-foreground">
-                        {product.supplier_products?.[0]?.count || 0} suppliers
+                        {product.supplier_products?.[0]?.count || 0} pemasok
                       </span>
                     </TableCell>
                   </TableRow>
@@ -119,12 +119,12 @@ export default async function ProductsPage() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Box className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-medium mb-2">No products yet</h3>
-            <p className="text-muted-foreground text-center mb-4">Get started by adding products to your catalog</p>
+            <h3 className="text-lg font-medium mb-2">Belum ada produk</h3>
+            <p className="text-muted-foreground text-center mb-4">Mulai dengan menambahkan produk ke katalog Anda</p>
             <Link href="/products/new">
               <Button>
                 <Plus className="mr-2 h-4 w-4" />
-                Add Product
+                Tambah Produk
               </Button>
             </Link>
           </CardContent>
@@ -133,3 +133,4 @@ export default async function ProductsPage() {
     </div>
   )
 }
+
