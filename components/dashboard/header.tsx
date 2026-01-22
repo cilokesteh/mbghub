@@ -74,7 +74,7 @@ export function Header({ user, notifications = [] }: HeaderProps) {
         {/* User info for desktop */}
         <div className="hidden md:flex items-center gap-3 ml-2">
           <div className="text-right">
-            <p className="text-sm font-medium">{user?.full_name || "User"}</p>
+            <p className="text-sm font-medium">{user?.full_name || user?.email || "User"}</p>
             <p className="text-xs text-muted-foreground capitalize">{user?.role?.replace("_", " ") || "Staff"}</p>
           </div>
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-medium">
