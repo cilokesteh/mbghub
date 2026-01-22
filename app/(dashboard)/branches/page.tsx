@@ -22,7 +22,7 @@ export default async function BranchesPage({
   const { data: branches, count } = await supabase
     .from("branches")
     .select("*", { count: "exact" })
-    .order("name")
+    .order("created_at", { ascending: false })
     .range(start, end)
 
   const totalPages = count ? Math.ceil(count / pageSize) : 1
