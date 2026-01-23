@@ -59,10 +59,12 @@ export default function NewRequestPage() {
     fetchData()
   }, [supabase])
 
-  const filteredProducts = products.filter((product) =>
-    product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (product.sku && product.sku.toLowerCase().includes(searchQuery.toLowerCase()))
-  )
+  const filteredProducts = products
+    .filter((product) =>
+      product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (product.sku && product.sku.toLowerCase().includes(searchQuery.toLowerCase()))
+    )
+    .slice(0, 10)
 
   function addItem() {
     if (!selectedProduct || !qty) return
