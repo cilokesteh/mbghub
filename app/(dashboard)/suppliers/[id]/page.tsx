@@ -92,7 +92,7 @@ export default async function SupplierDetailPage({
             <div className="flex items-center gap-3">
               <h1 className="text-2xl font-bold text-foreground">{supplier.name}</h1>
               <Badge variant={supplier.is_active ? "default" : "secondary"}>
-                {supplier.is_active ? "Active" : "Inactive"}
+                {supplier.is_active ? "Aktif" : "Tidak Aktif"}
               </Badge>
             </div>
             <p className="text-muted-foreground">
@@ -103,7 +103,7 @@ export default async function SupplierDetailPage({
         <Link href={`/suppliers/${id}/edit`}>
           <Button variant="outline">
             <Edit className="mr-2 h-4 w-4" />
-            Edit Supplier
+            Ubah Pemasok
           </Button>
         </Link>
       </div>
@@ -112,42 +112,42 @@ export default async function SupplierDetailPage({
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Rating</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Peringkat</CardTitle>
             <Star className="h-5 w-5 text-warning fill-warning" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{supplier.rating?.toFixed(1) || "N/A"}</div>
-            <p className="text-xs text-muted-foreground">{reviewCount || 0} reviews</p>
+            <p className="text-xs text-muted-foreground">{reviewCount || 0} ulasan</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">On-time Rate</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Tingkat Ketepatan Waktu</CardTitle>
             <TrendingUp className="h-5 w-5 text-success" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{supplier.on_time_rate?.toFixed(0) || 0}%</div>
-            <p className="text-xs text-muted-foreground">{orderCount || 0} total orders</p>
+            <p className="text-xs text-muted-foreground">{orderCount || 0} total pesanan</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Spoilage Rate</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Tingkat Kerusakan</CardTitle>
             <AlertTriangle className="h-5 w-5 text-warning" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{supplier.spoilage_rate?.toFixed(1) || 0}%</div>
-            <p className="text-xs text-muted-foreground">incidents reported</p>
+            <p className="text-xs text-muted-foreground">insiden dilaporkan</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Products</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Produk</CardTitle>
             <Package className="h-5 w-5 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{supplierProducts?.length || 0}</div>
-            <p className="text-xs text-muted-foreground">items offered</p>
+            <p className="text-xs text-muted-foreground">barang ditawarkan</p>
           </CardContent>
         </Card>
       </div>
@@ -156,14 +156,14 @@ export default async function SupplierDetailPage({
         {/* Supplier Details */}
         <Card>
           <CardHeader>
-            <CardTitle>Supplier Details</CardTitle>
-            <CardDescription>Contact and delivery information</CardDescription>
+            <CardTitle>Detail Pemasok</CardTitle>
+            <CardDescription>Informasi kontak dan pengiriman</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-start gap-3">
               <Truck className="h-5 w-5 text-muted-foreground mt-0.5" />
               <div>
-                <p className="font-medium">{supplier.contact_name || "Contact"}</p>
+                <p className="font-medium">{supplier.contact_name || "Kontak"}</p>
                 <p className="text-sm text-muted-foreground">{supplier.name}</p>
               </div>
             </div>
@@ -171,7 +171,7 @@ export default async function SupplierDetailPage({
               <div className="flex items-start gap-3">
                 <MapPin className="h-5 w-5 text-muted-foreground mt-0.5" />
                 <div>
-                  <p className="font-medium">Address</p>
+                  <p className="font-medium">Alamat</p>
                   <p className="text-sm text-muted-foreground">{supplier.address}</p>
                   <p className="text-sm text-muted-foreground">
                     {supplier.city}, {supplier.province}
@@ -183,7 +183,7 @@ export default async function SupplierDetailPage({
               <div className="flex items-start gap-3">
                 <Phone className="h-5 w-5 text-muted-foreground mt-0.5" />
                 <div>
-                  <p className="font-medium">Phone</p>
+                  <p className="font-medium">Telepon</p>
                   <p className="text-sm text-muted-foreground">{supplier.contact_phone}</p>
                 </div>
               </div>
@@ -200,7 +200,7 @@ export default async function SupplierDetailPage({
             <div className="flex items-start gap-3">
               <Clock className="h-5 w-5 text-muted-foreground mt-0.5" />
               <div>
-                <p className="font-medium">Delivery Radius</p>
+                <p className="font-medium">Radius Pengiriman</p>
                 <p className="text-sm text-muted-foreground">
                   {(supplier.delivery_radius_meters / 1000).toFixed(0)} km
                 </p>
@@ -212,8 +212,8 @@ export default async function SupplierDetailPage({
         {/* Recent Reviews */}
         <Card>
           <CardHeader>
-            <CardTitle>Recent Reviews</CardTitle>
-            <CardDescription>Latest feedback from branches</CardDescription>
+            <CardTitle>Ulasan Terbaru</CardTitle>
+            <CardDescription>Umpan balik terbaru dari cabang</CardDescription>
           </CardHeader>
           <CardContent>
             {reviews && reviews.length > 0 ? (
@@ -235,12 +235,12 @@ export default async function SupplierDetailPage({
                     <div className="flex items-center gap-2 mt-2">
                       {review.on_time && (
                         <Badge variant="secondary" className="text-xs">
-                          On-time
+                          Tepat Waktu
                         </Badge>
                       )}
                       {review.spoilage_report && (
                         <Badge variant="destructive" className="text-xs">
-                          Spoilage
+                          Barang Rusak
                         </Badge>
                       )}
                     </div>
@@ -250,7 +250,7 @@ export default async function SupplierDetailPage({
             ) : (
               <div className="text-center py-6">
                 <Star className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
-                <p className="text-sm text-muted-foreground">No reviews yet</p>
+                <p className="text-sm text-muted-foreground">Belum ada ulasan</p>
               </div>
             )}
           </CardContent>
@@ -261,12 +261,12 @@ export default async function SupplierDetailPage({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>Product Catalog</CardTitle>
-            <CardDescription>Products offered by this supplier</CardDescription>
+            <CardTitle>Katalog Produk</CardTitle>
+            <CardDescription>Produk yang ditawarkan oleh pemasok ini</CardDescription>
           </div>
           <Link href={`/suppliers/${id}/products`}>
             <Button variant="outline" size="sm">
-              Manage Products
+              Kelola Produk
             </Button>
           </Link>
         </CardHeader>
@@ -275,10 +275,10 @@ export default async function SupplierDetailPage({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Product</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Price</TableHead>
-                  <TableHead>Lead Time</TableHead>
+                  <TableHead>Produk</TableHead>
+                  <TableHead>Kategori</TableHead>
+                  <TableHead>Harga</TableHead>
+                  <TableHead>Waktu Tunggu</TableHead>
                   <TableHead>Status</TableHead>
                 </TableRow>
               </TableHeader>
@@ -300,7 +300,7 @@ export default async function SupplierDetailPage({
                     <TableCell>{sp.lead_time_hours}h</TableCell>
                     <TableCell>
                       <Badge variant={sp.available ? "default" : "secondary"}>
-                        {sp.available ? "Available" : "Unavailable"}
+                        {sp.available ? "Tersedia" : "Tidak Tersedia"}
                       </Badge>
                     </TableCell>
                   </TableRow>
@@ -310,7 +310,7 @@ export default async function SupplierDetailPage({
           ) : (
             <div className="text-center py-6">
               <Package className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
-              <p className="text-sm text-muted-foreground">No products added</p>
+              <p className="text-sm text-muted-foreground">Belum ada produk ditambahkan</p>
             </div>
           )}
         </CardContent>
