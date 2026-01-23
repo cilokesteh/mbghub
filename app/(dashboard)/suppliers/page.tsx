@@ -28,7 +28,7 @@ export default async function SuppliersPage({
     `,
       { count: "exact" },
     )
-    .order("name")
+    .order("created_at", { ascending: false })
     .range(from, to)
 
   const totalPages = count ? Math.ceil(count / limit) : 1
