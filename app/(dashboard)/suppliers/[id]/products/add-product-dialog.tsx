@@ -14,11 +14,17 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
-import { Loader2, Plus } from "lucide-react"
+import { Loader2, Plus, Check, ChevronsUpDown } from "lucide-react"
 import { useRouter } from "next/navigation"
+// Command imports removed
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover"
+import { cn } from "@/lib/utils"
 
 interface Product {
     id: string
@@ -35,6 +41,7 @@ export function AddProductDialog({
     availableProducts: Product[]
 }) {
     const [open, setOpen] = useState(false)
+    const [openCombobox, setOpenCombobox] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const router = useRouter()
@@ -49,8 +56,15 @@ export function AddProductDialog({
         notes: "",
     })
 
+    const [searchQuery, setSearchQuery] = useState("")
+
     // Filter out empty options or handle search in future
     const products = availableProducts
+
+    const filteredProducts = products.filter((product) =>
+        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (product.sku && product.sku.toLowerCase().includes(searchQuery.toLowerCase()))
+    )
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -89,6 +103,7 @@ export function AddProductDialog({
                 isAvailable: true,
                 notes: "",
             })
+            setSearchQuery("")
             router.refresh()
         } catch (err) {
             setError(err instanceof Error ? err.message : "Gagal menambahkan produk")
@@ -115,27 +130,79 @@ export function AddProductDialog({
                 <form onSubmit={handleSubmit} className="grid gap-4 py-4">
                     <div className="grid gap-2">
                         <Label htmlFor="product">Produk</Label>
-                        <Select
-                            value={formData.productId}
-                            onValueChange={(value) => setFormData({ ...formData, productId: value })}
-                        >
-                            <SelectTrigger>
-                                <SelectValue placeholder="Pilih produk..." />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {products.length > 0 ? (
-                                    products.map((product) => (
-                                        <SelectItem key={product.id} value={product.id}>
-                                            {product.name} ({product.unit})
-                                        </SelectItem>
-                                    ))
-                                ) : (
-                                    <div className="p-2 text-sm text-muted-foreground text-center">
-                                        Semua produk sudah ditambahkan
+                        <Popover open={openCombobox} onOpenChange={setOpenCombobox} modal={true}>
+                            <PopoverTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    aria-expanded={openCombobox}
+                                    className="w-full justify-between"
+                                >
+                                    {formData.productId
+                                        ? products.find((product) => product.id === formData.productId)?.name
+                                        : "Pilih produk..."}
+                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[300px] p-0" align="start" disablePortal={true}>
+                                <div className="flex flex-col">
+                                    <div className="flex items-center border-b px-3">
+                                        <div className="mr-2 h-4 w-4 shrink-0 opacity-50">
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                width="24"
+                                                height="24"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                className="h-4 w-4"
+                                            >
+                                                <circle cx="11" cy="11" r="8" />
+                                                <path d="m21 21-4.3-4.3" />
+                                            </svg>
+                                        </div>
+                                        <input
+                                            className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                                            placeholder="Cari produk..."
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            autoFocus
+                                        />
                                     </div>
-                                )}
-                            </SelectContent>
-                        </Select>
+                                    <div className="max-h-[300px] overflow-y-auto p-1">
+                                        {filteredProducts.length === 0 && (
+                                            <div className="py-6 text-center text-sm text-muted-foreground">
+                                                Produk tidak ditemukan.
+                                            </div>
+                                        )}
+                                        {filteredProducts.map((product) => (
+                                            <div
+                                                key={product.id}
+                                                className={cn(
+                                                    "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground",
+                                                    formData.productId === product.id ? "bg-accent text-accent-foreground" : ""
+                                                )}
+                                                onClick={() => {
+                                                    setFormData({ ...formData, productId: product.id === formData.productId ? "" : product.id })
+                                                    setOpenCombobox(false)
+                                                }}
+                                            >
+                                                <Check
+                                                    className={cn(
+                                                        "mr-2 h-4 w-4",
+                                                        formData.productId === product.id ? "opacity-100" : "opacity-0"
+                                                    )}
+                                                />
+                                                {product.name} ({product.unit})
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </PopoverContent>
+                        </Popover>
                     </div>
                     <div className="grid gap-2">
                         <Label htmlFor="price">Harga Satuan (IDR)</Label>
