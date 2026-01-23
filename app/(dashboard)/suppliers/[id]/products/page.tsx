@@ -83,6 +83,8 @@ export default async function SupplierProductsPage({
                                 <TableHead>Produk</TableHead>
                                 <TableHead>Kategori</TableHead>
                                 <TableHead>Harga Satuan</TableHead>
+                                <TableHead>Min. Order</TableHead>
+                                <TableHead>Kaps. Harian</TableHead>
                                 <TableHead>Waktu Tunggu</TableHead>
                                 <TableHead>Status</TableHead>
                                 <TableHead className="w-[100px]">Aksi</TableHead>
@@ -102,6 +104,12 @@ export default async function SupplierProductsPage({
                                             <Badge variant="secondary">{sp.product?.category || "N/A"}</Badge>
                                         </TableCell>
                                         <TableCell>{formatCurrency(sp.price)}</TableCell>
+                                        <TableCell>{sp.min_order_qty} {sp.product?.unit}</TableCell>
+                                        <TableCell>
+                                            {sp.max_daily_capacity
+                                                ? `${sp.max_daily_capacity} ${sp.product?.unit}`
+                                                : "∞"}
+                                        </TableCell>
                                         <TableCell>{sp.lead_time_hours} Jam</TableCell>
                                         <TableCell>
                                             <Badge variant={sp.available ? "default" : "secondary"}>
@@ -122,7 +130,7 @@ export default async function SupplierProductsPage({
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={6} className="h-24 text-center">
+                                    <TableCell colSpan={8} className="h-24 text-center">
                                         <div className="flex flex-col items-center justify-center text-muted-foreground">
                                             <Package className="h-8 w-8 mb-2" />
                                             <p>Belum ada produk yang ditambahkan</p>
