@@ -12,8 +12,14 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ArrowLeft, Plus, Trash2 } from "lucide-react"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { ArrowLeft, Plus, Trash2, Check, ChevronsUpDown } from "lucide-react"
 import Link from "next/link"
+import { cn } from "@/lib/utils"
 
 type Branch = { id: string; name: string }
 type Product = { id: string; name: string; sku: string; unit: string }
@@ -38,6 +44,8 @@ export default function NewRequestPage() {
 
   const [selectedProduct, setSelectedProduct] = useState("")
   const [qty, setQty] = useState("")
+  const [openCombobox, setOpenCombobox] = useState(false)
+  const [searchQuery, setSearchQuery] = useState("")
 
   useEffect(() => {
     async function fetchData() {
@@ -50,6 +58,11 @@ export default function NewRequestPage() {
     }
     fetchData()
   }, [supabase])
+
+  const filteredProducts = products.filter((product) =>
+    product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (product.sku && product.sku.toLowerCase().includes(searchQuery.toLowerCase()))
+  )
 
   function addItem() {
     if (!selectedProduct || !qty) return
@@ -71,6 +84,7 @@ export default function NewRequestPage() {
     }
     setSelectedProduct("")
     setQty("")
+    setSearchQuery("")
   }
 
   function removeItem(productId: string) {
@@ -196,18 +210,79 @@ export default function NewRequestPage() {
           <CardContent className="flex flex-col gap-4">
             <div className="flex gap-2">
               <div className="flex-1">
-                <Select value={selectedProduct} onValueChange={setSelectedProduct}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Pilih produk" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {products.map((product) => (
-                      <SelectItem key={product.id} value={product.id}>
-                        {product.name} ({product.unit})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Popover open={openCombobox} onOpenChange={setOpenCombobox} modal={true}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={openCombobox}
+                      className="w-full justify-between"
+                    >
+                      {selectedProduct
+                        ? products.find((product) => product.id === selectedProduct)?.name
+                        : "Pilih produk..."}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[300px] p-0" align="start" disablePortal={true}>
+                    <div className="flex flex-col">
+                      <div className="flex items-center border-b px-3">
+                        <div className="mr-2 h-4 w-4 shrink-0 opacity-50">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="h-4 w-4"
+                          >
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.3-4.3" />
+                          </svg>
+                        </div>
+                        <input
+                          className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                          placeholder="Cari produk..."
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          autoFocus
+                        />
+                      </div>
+                      <div className="max-h-[300px] overflow-y-auto p-1">
+                        {filteredProducts.length === 0 && (
+                          <div className="py-6 text-center text-sm text-muted-foreground">
+                            Produk tidak ditemukan.
+                          </div>
+                        )}
+                        {filteredProducts.map((product) => (
+                          <div
+                            key={product.id}
+                            className={cn(
+                              "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground",
+                              selectedProduct === product.id ? "bg-accent text-accent-foreground" : ""
+                            )}
+                            onClick={() => {
+                              setSelectedProduct(product.id === selectedProduct ? "" : product.id)
+                              setOpenCombobox(false)
+                            }}
+                          >
+                            <Check
+                              className={cn(
+                                "mr-2 h-4 w-4",
+                                selectedProduct === product.id ? "opacity-100" : "opacity-0"
+                              )}
+                            />
+                            {product.name} ({product.unit})
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </PopoverContent>
+                </Popover>
               </div>
               <Input
                 type="number"
@@ -263,4 +338,3 @@ export default function NewRequestPage() {
     </div>
   )
 }
-
