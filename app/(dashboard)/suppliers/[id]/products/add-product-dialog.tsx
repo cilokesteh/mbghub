@@ -61,10 +61,12 @@ export function AddProductDialog({
     // Filter out empty options or handle search in future
     const products = availableProducts
 
-    const filteredProducts = products.filter((product) =>
-        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (product.sku && product.sku.toLowerCase().includes(searchQuery.toLowerCase()))
-    )
+    const filteredProducts = products
+        .filter((product) =>
+            product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (product.sku && product.sku.toLowerCase().includes(searchQuery.toLowerCase()))
+        )
+        .slice(0, 10)
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
