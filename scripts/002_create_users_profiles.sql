@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT NOT NULL,
   full_name TEXT,
-  role TEXT NOT NULL CHECK (role IN ('super_admin', 'procurement_admin', 'branch_manager', 'branch_staff', 'supplier', 'auditor')) DEFAULT 'branch_staff',
+  role TEXT NOT NULL CHECK (role IN ('admin', 'organization', 'head_branch', 'nutritionist_branch', 'accountant_branch', 'supplier', 'school', 'central_supervisor', 'regional_supervisor')) DEFAULT 'supplier',
   phone TEXT,
   avatar_url TEXT,
   branch_id UUID, -- Will add FK after branches table
@@ -37,7 +37,7 @@ BEGIN
     NEW.id,
     NEW.email,
     COALESCE(NEW.raw_user_meta_data ->> 'full_name', NULL),
-    COALESCE(NEW.raw_user_meta_data ->> 'role', 'branch_staff')
+    COALESCE(NEW.raw_user_meta_data ->> 'role', 'supplier')
   )
   ON CONFLICT (id) DO NOTHING;
   RETURN NEW;

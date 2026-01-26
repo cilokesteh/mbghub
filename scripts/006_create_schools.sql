@@ -1,0 +1,97 @@
+-- Schools table with geospatial coordinates
+CREATE TABLE IF NOT EXISTS public.schools (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  subdistrict_id UUID REFERENCES public.subdistricts(id),
+  district_id UUID REFERENCES public.districts(id),
+  city_id UUID REFERENCES public.cities(id),
+  province_id UUID REFERENCES public.provinces(id),
+  code TEXT,
+  name TEXT NOT NULL,
+  npsn TEXT,
+  accreditation TEXT,
+  education_type TEXT,
+  contact_name TEXT,
+  contact_phone TEXT,
+  email TEXT,
+  post_code TEXT,
+  address TEXT,
+  subdistrict TEXT,
+  district TEXT,
+  city TEXT,
+  province TEXT,
+  country TEXT DEFAULT 'Indonesia',
+  coords GEOGRAPHY(Point, 4326) NOT NULL,
+  total_students INT DEFAULT 0,
+  total_female_students INT DEFAULT 0,
+  total_male_students INT DEFAULT 0,
+  status CHAR(1) DEFAULT 'A' CHECK (status IN ('A', 'S'),
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Add spatial index
+CREATE INDEX IF NOT EXISTS schools_coords_idx ON public.schools USING GIST (coords);
+CREATE INDEX IF NOT EXISTS schools_city_idx ON public.schools (city);
+CREATE INDEX IF NOT EXISTS schools_active_idx ON public.schools (is_active);
+
+-- School users junction table (link schools to user accounts)
+CREATE TABLE IF NOT EXISTS public.school_users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  school_id UUID REFERENCES public.schools(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
+  role TEXT DEFAULT 'manager' CHECK (role IN ('owner', 'manager', 'staff')),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(school_id, user_id)
+);
+
+-- Enable RLS
+ALTER TABLE public.schools ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.school_users ENABLE ROW LEVEL SECURITY;
+
+-- School policies
+CREATE POLICY "Admins and head branches can view active schools" ON public.schools
+  FOR SELECT USING (is_active = true OR EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE id = auth.uid() 
+    AND role IN ('admin', 'head_branch')
+  ));
+
+CREATE POLICY "Admins can insert schools" ON public.schools
+  FOR INSERT WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE id = auth.uid() 
+      AND role = 'admin'
+    )
+  );
+
+CREATE POLICY "Admins and school owners can update schools" ON public.schools
+  FOR UPDATE USING (
+    EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE id = auth.uid() 
+      AND role = 'admin'
+    )
+    OR (id = auth.uid())
+  );
+
+-- School users policies
+CREATE POLICY "Admins and school owners can view school users" ON public.school_users
+  FOR SELECT USING (
+    user_id = auth.uid()
+    OR EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE id = auth.uid() 
+      AND role = 'admin'
+    )
+  );
+
+CREATE POLICY "Admins can manage school users" ON public.school_users
+  FOR ALL USING (
+    EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE id = auth.uid() 
+      AND role = 'admin'
+    )
+  );

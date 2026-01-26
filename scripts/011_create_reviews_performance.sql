@@ -54,12 +54,12 @@ CREATE POLICY "Branch staff can create reviews" ON public.reviews
 CREATE POLICY "Anyone can view performance" ON public.supplier_performance
   FOR SELECT USING (true);
 
-CREATE POLICY "System can manage performance" ON public.supplier_performance
+CREATE POLICY "Admins can manage performance" ON public.supplier_performance
   FOR ALL USING (
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role = 'super_admin'
+      AND role = 'admin'
     )
   );
 

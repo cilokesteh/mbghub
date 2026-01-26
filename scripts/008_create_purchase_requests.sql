@@ -1,4 +1,4 @@
--- Purchase requests from branches
+  -- Purchase requests from branches
 CREATE TABLE IF NOT EXISTS public.purchase_requests (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   request_number TEXT UNIQUE, -- Auto-generated PR number
@@ -63,20 +63,20 @@ CREATE POLICY "Branch staff can view own branch requests" ON public.purchase_req
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
       AND (
-        role IN ('super_admin', 'procurement_admin', 'auditor')
+        role IN ('admin', 'organization')
         OR branch_id = purchase_requests.branch_id
       )
     )
   );
 
-CREATE POLICY "Branch staff can create requests" ON public.purchase_requests
+CREATE POLICY "Head branch can create requests" ON public.purchase_requests
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
       AND (
-        role IN ('super_admin', 'procurement_admin')
-        OR (role IN ('branch_manager', 'branch_staff') AND branch_id = purchase_requests.branch_id)
+        role = 'admin'
+        OR (role IN ('head_branch', 'accountant_branch') AND branch_id = purchase_requests.branch_id)
       )
     )
   );
@@ -87,35 +87,35 @@ CREATE POLICY "Branch managers can update own branch requests" ON public.purchas
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
       AND (
-        role IN ('super_admin', 'procurement_admin')
-        OR (role = 'branch_manager' AND branch_id = purchase_requests.branch_id)
+        role = 'admin'
+        OR (role = 'head_branch' AND branch_id = purchase_requests.branch_id)
       )
     )
   );
 
 -- Purchase items policies
-CREATE POLICY "View purchase items" ON public.purchase_items
+CREATE POLICY "Admins can view purchase items" ON public.purchase_items
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM public.purchase_requests pr
       JOIN public.profiles p ON p.id = auth.uid()
       WHERE pr.id = purchase_items.purchase_request_id
       AND (
-        p.role IN ('super_admin', 'procurement_admin', 'auditor')
+        p.role = 'admin'
         OR p.branch_id = pr.branch_id
       )
     )
   );
 
-CREATE POLICY "Manage purchase items" ON public.purchase_items
+CREATE POLICY "Admins and head branch can manage purchase items" ON public.purchase_items
   FOR ALL USING (
     EXISTS (
       SELECT 1 FROM public.purchase_requests pr
       JOIN public.profiles p ON p.id = auth.uid()
       WHERE pr.id = purchase_items.purchase_request_id
       AND (
-        p.role IN ('super_admin', 'procurement_admin')
-        OR (p.role IN ('branch_manager', 'branch_staff') AND p.branch_id = pr.branch_id)
+        p.role = 'admin'
+        OR (p.role IN ('head_brnch', 'accountant_branch') AND p.branch_id = pr.branch_id)
       )
     )
   );

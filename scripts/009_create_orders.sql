@@ -62,13 +62,13 @@ ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
 
 -- Order policies
-CREATE POLICY "View orders" ON public.orders
+CREATE POLICY "Admins, organizations and suppliers can view orders" ON public.orders
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM public.profiles p
       WHERE p.id = auth.uid()
       AND (
-        p.role IN ('super_admin', 'procurement_admin', 'auditor')
+        p.role IN ('admin', 'organization', 'supplier')
         OR p.branch_id = orders.branch_id
       )
     )
@@ -79,24 +79,24 @@ CREATE POLICY "View orders" ON public.orders
     )
   );
 
-CREATE POLICY "Create orders" ON public.orders
+CREATE POLICY "Admins and organizations can create orders" ON public.orders
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM public.profiles p
       WHERE p.id = auth.uid()
       AND (
-        p.role IN ('super_admin', 'procurement_admin')
-        OR (p.role IN ('branch_manager', 'branch_staff') AND p.branch_id = orders.branch_id)
+        p.role = 'super_admin'
+        OR (p.role = 'organization' AND p.branch_id = orders.branch_id)
       )
     )
   );
 
-CREATE POLICY "Update orders" ON public.orders
+CREATE POLICY "Admins and organizations can update orders" ON public.orders
   FOR UPDATE USING (
     EXISTS (
       SELECT 1 FROM public.profiles p
       WHERE p.id = auth.uid()
-      AND p.role IN ('super_admin', 'procurement_admin')
+      AND p.role = 'admin'
     )
     OR EXISTS (
       SELECT 1 FROM public.supplier_users su
@@ -106,13 +106,13 @@ CREATE POLICY "Update orders" ON public.orders
     OR EXISTS (
       SELECT 1 FROM public.profiles p
       WHERE p.id = auth.uid()
-      AND p.role = 'branch_manager'
+      AND p.role = 'organization'
       AND p.branch_id = orders.branch_id
     )
   );
 
 -- Order items policies
-CREATE POLICY "View order items" ON public.order_items
+CREATE POLICY "Admins, organizations and supplier can view order items" ON public.order_items
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM public.orders o
@@ -121,7 +121,7 @@ CREATE POLICY "View order items" ON public.order_items
         EXISTS (
           SELECT 1 FROM public.profiles p
           WHERE p.id = auth.uid()
-          AND (p.role IN ('super_admin', 'procurement_admin', 'auditor') OR p.branch_id = o.branch_id)
+          AND (p.role IN ('admin', 'organization', 'supplier') OR p.branch_id = o.branch_id)
         )
         OR EXISTS (
           SELECT 1 FROM public.supplier_users su
@@ -139,8 +139,8 @@ CREATE POLICY "Manage order items" ON public.order_items
       JOIN public.profiles p ON p.id = auth.uid()
       WHERE o.id = order_items.order_id
       AND (
-        p.role IN ('super_admin', 'procurement_admin')
-        OR (p.role IN ('branch_manager', 'branch_staff') AND p.branch_id = o.branch_id)
+        p.role = 'admin'
+        OR (p.role = 'organization' AND p.branch_id = o.branch_id)
       )
     )
   );
