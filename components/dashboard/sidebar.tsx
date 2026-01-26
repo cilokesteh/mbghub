@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import {
   Package,
   LayoutDashboard,
+  Landmark,
   Building2,
   Truck,
   ShoppingCart,
@@ -17,6 +18,7 @@ import {
   Menu,
   Users,
   Box,
+  School,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
@@ -30,8 +32,10 @@ interface SidebarProps {
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { name: "Yayasan", href: "/organizations", icon: Landmark },
   { name: "SPPG", href: "/branches", icon: Building2 },
   { name: "Pemasok", href: "/suppliers", icon: Truck },
+  { name: "Sekolah", href: "/schools", icon: School },
   { name: "Produk", href: "/products", icon: Box },
   { name: "Permintaan", href: "/requests", icon: ClipboardList },
   { name: "Pesanan", href: "/orders", icon: ShoppingCart },
