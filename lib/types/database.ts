@@ -1,4 +1,4 @@
-export type UserRole = "super_admin" | "procurement_admin" | "branch_manager" | "branch_staff" | "supplier" | "auditor"
+export type UserRole = "admin" | "organization" | "head_branch" | "nutritionist_branch" | "accountant_branch" | "supplier" | "school" | "central_supervisor" | "regional_supervisor"
 
 export type OrderStatus =
   | "pending"

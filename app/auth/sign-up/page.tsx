@@ -19,7 +19,7 @@ export default function SignUpPage() {
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [fullName, setFullName] = useState("")
-  const [role, setRole] = useState<string>("branch_staff")
+  const [role, setRole] = useState<string>("accountant_branch")
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
@@ -127,10 +127,14 @@ export default function SignUpPage() {
                         <SelectValue placeholder="Pilih peran Anda" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="branch_staff">Staf SPPG</SelectItem>
-                        <SelectItem value="branch_manager">Manajer SPPG</SelectItem>
+                        <SelectItem value="organization">Yayasan</SelectItem>
+                        <SelectItem value="head_branch">Kepala SPPG</SelectItem>
+                        <SelectItem value="nutritionist_branch">Ahli Gizi SPPG</SelectItem>
+                        <SelectItem value="accountant_branch">Akuntan SPPG</SelectItem>
                         <SelectItem value="supplier">Pemasok</SelectItem>
-                        <SelectItem value="procurement_admin">Admin Pengadaan</SelectItem>
+                        <SelectItem value="school">Sekolah</SelectItem>
+                        <SelectItem value="central_supervisor">BGN</SelectItem>
+                        <SelectItem value="regional_supervisor">Pemprov JABAR</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

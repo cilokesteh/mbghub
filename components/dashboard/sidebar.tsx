@@ -54,7 +54,7 @@ export function Sidebar({ user }: SidebarProps) {
     router.push("/auth/login")
   }
 
-  const isAdmin = user?.role === "super_admin" || user?.role === "procurement_admin"
+  const isAdmin = user?.role === "admin"
 
   return (
     <>

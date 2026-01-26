@@ -29,7 +29,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
-import { Search, MoreHorizontal, Pencil, Trash2, Users, Shield, Building2, Truck } from "lucide-react"
+import { Search, MoreHorizontal, Pencil, Trash2, Users, Shield, Building2, Truck, School, NotebookPen, Landmark } from "lucide-react"
 
 interface Branch {
   id: string
@@ -55,12 +55,15 @@ interface UsersClientProps {
 }
 
 const roles = [
-  { value: "super_admin", label: "Super Admin", icon: Shield },
-  { value: "procurement_admin", label: "Admin Pengadaan", icon: Users },
-  { value: "branch_manager", label: "Manajer SPPG", icon: Building2 },
-  { value: "branch_staff", label: "Staf SPPG", icon: Building2 },
+  { value: "admin", label: "Administrator", icon: Shield },
+  { value: "organization", label: "Yayasan", icon: Landmark },
+  { value: "head_branch", label: "Kepala SPPG", icon: Building2 },
+  { value: "nutritionist_branch", label: "Ahli Gizi SPPG", icon: Building2 },
+  { value: "accountant_branch", label: "Akuntan SPPG", icon: Building2 },
   { value: "supplier", label: "Pemasok", icon: Truck },
-  { value: "auditor", label: "Auditor", icon: Users },
+  { value: "school", label: "Sekolah", icon: School },
+  { value: "central_supervisor", label: "BGN", icon: NotebookPen },
+  { value: "regional_supervisor", label: "Kepala Daerah", icon: NotebookPen },
 ]
 
 export function UsersClient({ users: initialUsers, branches, currentUserRole }: UsersClientProps) {
@@ -95,10 +98,15 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
   // Stats
   const stats = {
     total: users.length,
-    superAdmins: users.filter((u) => u.role === "super_admin").length,
-    branchManagers: users.filter((u) => u.role === "branch_manager").length,
+    admins: users.filter((u) => u.role === "admin").length,
+    organizations: users.filter((u) => u.role === "organization").length,
+    headBranchs: users.filter((u) => u.role === "head_branch").length,
+    nutritionistBranchs: users.filter((u) => u.role === "nutritionist_branch").length,
+    accountantBranchs: users.filter((u) => u.role === "accountant_branch").length,
     suppliers: users.filter((u) => u.role === "supplier").length,
-    branchStaff: users.filter((u) => u.role === "branch_staff").length,
+    schools: users.filter((u) => u.role === "school").length,
+    centralSupervisors: users.filter((u) => u.role === "central_supervisor").length,
+    regionalSupervisors: users.filter((u) => u.role === "regional_supervisor").length,
   }
 
   const handleEditClick = (user: User) => {
@@ -171,19 +179,10 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
   }
 
   const getRoleBadgeVariant = (role: string) => {
-    switch (role) {
-      case "super_admin":
-        return "default"
-      case "procurement_admin":
-        return "secondary"
-      case "branch_manager":
-        return "outline"
-      case "branch_staff":
-        return "outline"
-      case "supplier":
-        return "outline"
-      default:
-        return "outline"
+    if (role == "admin") {
+      return "default"
+    } else {
+      return "outline"
     }
   }
 
@@ -213,20 +212,47 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Super Admin</CardTitle>
+            <CardTitle className="text-sm font-medium">Administrator</CardTitle>
             <Shield className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.superAdmins}</div>
+            <div className="text-2xl font-bold">{stats.admins}</div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Manajer SPPG</CardTitle>
+            <CardTitle className="text-sm font-medium">Yayasan</CardTitle>
+            <Landmark className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.organizations}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Kepala SPPG</CardTitle>
             <Building2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.branchManagers}</div>
+            <div className="text-2xl font-bold">{stats.headBranchs}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Ahli Gizi SPPG</CardTitle>
+            <Building2 className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.nutritionistBranchs}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Akuntan SPPG</CardTitle>
+            <Building2 className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.accountantBranchs}</div>
           </CardContent>
         </Card>
         <Card>
@@ -240,11 +266,29 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Staf SPPG</CardTitle>
-            <Building2 className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Sekolah</CardTitle>
+            <School className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.branchStaff}</div>
+            <div className="text-2xl font-bold">{stats.schools}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">BGN</CardTitle>
+            <NotebookPen className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.centralSupervisors}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Kepala Daerah</CardTitle>
+            <NotebookPen className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.regionalSupervisors}</div>
           </CardContent>
         </Card>
       </div>
@@ -333,7 +377,7 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
                               <Pencil className="h-4 w-4 mr-2" />
                               Ubah
                             </DropdownMenuItem>
-                            {currentUserRole === "super_admin" && (
+                            {currentUserRole === "admin" && (
                               <DropdownMenuItem onClick={() => handleDeleteClick(user)} className="text-destructive">
                                 <Trash2 className="h-4 w-4 mr-2" />
                                 Hapus
