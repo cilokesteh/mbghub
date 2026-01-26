@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { ArrowLeft, Loader2, MapPin, Trash2 } from "lucide-react"
 import Link from "next/link"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -44,13 +46,24 @@ export default function EditBranchPage({
     email: "",
     timezone: "Asia/Jakarta",
     is_active: true,
+    organization_id: "",
   })
+  const [organizations, setOrganizations] = useState<{ id: string; name: string }[]>([])
 
   useEffect(() => {
-    async function fetchBranch() {
+    async function fetchData() {
       const supabase = createClient()
-      const { data } = await supabase.from("branches").select("*").eq("id", id).single()
 
+      const [branchRes, orgsRes] = await Promise.all([
+        supabase.from("branches").select("*").eq("id", id).single(),
+        supabase.from("organizations").select("id, name").eq("is_active", true).order("name")
+      ])
+
+      if (orgsRes.data) {
+        setOrganizations(orgsRes.data)
+      }
+
+      const data = branchRes.data
       if (data) {
         setFormData({
           name: data.name || "",
@@ -62,11 +75,12 @@ export default function EditBranchPage({
           email: data.email || "",
           timezone: data.timezone || "Asia/Jakarta",
           is_active: data.is_active ?? true,
+          organization_id: data.organization_id || "",
         })
       }
     }
 
-    fetchBranch()
+    fetchData()
   }, [id])
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -89,6 +103,7 @@ export default function EditBranchPage({
           email: formData.email,
           timezone: formData.timezone,
           is_active: formData.is_active,
+          organization_id: formData.organization_id || null,
           updated_at: new Date().toISOString(),
         })
         .eq("id", id)
@@ -171,6 +186,24 @@ export default function EditBranchPage({
               <CardDescription>Perbarui detail cabang</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              <div className="grid gap-2">
+                <Label htmlFor="organization">Yayasan (Opsional)</Label>
+                <Select
+                  value={formData.organization_id}
+                  onValueChange={(value) => setFormData({ ...formData, organization_id: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Pilih Yayasan" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {organizations.map((org) => (
+                      <SelectItem key={org.id} value={org.id}>
+                        {org.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               <div className="grid gap-2">
                 <Label htmlFor="name">Nama Cabang *</Label>
                 <Input

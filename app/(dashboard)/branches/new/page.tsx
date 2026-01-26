@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { ArrowLeft, Loader2, MapPin } from "lucide-react"
 import Link from "next/link"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useEffect } from "react"
 
 export default function NewBranchPage() {
   const router = useRouter()
@@ -29,7 +31,20 @@ export default function NewBranchPage() {
     longitude: "",
     timezone: "Asia/Jakarta",
     is_active: true,
+    organization_id: "",
   })
+  const [organizations, setOrganizations] = useState<{ id: string; name: string }[]>([])
+
+  useEffect(() => {
+    async function fetchOrganizations() {
+      const supabase = createClient()
+      const { data } = await supabase.from("organizations").select("id, name").eq("is_active", true).order("name")
+      if (data) {
+        setOrganizations(data)
+      }
+    }
+    fetchOrganizations()
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -67,6 +82,7 @@ export default function NewBranchPage() {
         p_longitude: lng,
         p_timezone: formData.timezone,
         p_is_active: formData.is_active,
+        p_organization_id: formData.organization_id || null, // If RPC supports it
       })
 
       if (insertError) {
@@ -82,6 +98,7 @@ export default function NewBranchPage() {
           coords: `SRID=4326;POINT(${lng} ${lat})`,
           timezone: formData.timezone,
           is_active: formData.is_active,
+          organization_id: formData.organization_id || null,
         })
 
         if (directError) throw directError
@@ -119,6 +136,25 @@ export default function NewBranchPage() {
               <CardDescription>Masukkan detail SPPG</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              <div className="grid gap-2">
+                <Label htmlFor="organization">Yayasan (Opsional)</Label>
+                <Select
+                  value={formData.organization_id}
+                  onValueChange={(value) => setFormData({ ...formData, organization_id: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Pilih Yayasan" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {organizations.map((org) => (
+                      <SelectItem key={org.id} value={org.id}>
+                        {org.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div className="grid gap-2">
                 <Label htmlFor="name">Nama SPPG *</Label>
                 <Input
