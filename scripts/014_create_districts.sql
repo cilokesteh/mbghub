@@ -1,14 +1,14 @@
 -- Global districts catalog
 CREATE TABLE IF NOT EXISTS public.districts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  province_id UUID REFERENCES public.provinces(id),
+  city_id UUID REFERENCES public.cities(id),
   code BIGINT,
   name TEXT NOT NULL,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS districts_province_idx ON public.districts (province_id);
+CREATE INDEX IF NOT EXISTS districts_city_idx ON public.districts (city_id);
 CREATE INDEX IF NOT EXISTS districts_name_idx ON public.districts USING gin (name gin_trgm_ops);
 
 -- Enable RLS
