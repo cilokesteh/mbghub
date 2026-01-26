@@ -1,6 +1,7 @@
 -- Schools table with geospatial coordinates
 CREATE TABLE IF NOT EXISTS public.schools (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  branch_id UUID REFERENCES public.branches(id),
   subdistrict_id UUID REFERENCES public.subdistricts(id),
   district_id UUID REFERENCES public.districts(id),
   city_id UUID REFERENCES public.cities(id),
