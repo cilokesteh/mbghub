@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -13,19 +13,29 @@ import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { ArrowLeft, Loader2, MapPin } from "lucide-react"
 import Link from "next/link"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 export default function NewSupplierPage() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Location Data States
+  const [provinces, setProvinces] = useState<{ id: string; name: string }[]>([])
+  const [cities, setCities] = useState<{ id: string; name: string }[]>([])
+  const [districts, setDistricts] = useState<{ id: string; name: string }[]>([])
+  const [subdistricts, setSubdistricts] = useState<{ id: string; name: string }[]>([])
+
   const [formData, setFormData] = useState({
     name: "",
     contact_name: "",
     contact_phone: "",
     email: "",
     address: "",
-    city: "",
-    province: "",
+    subdistrict_id: "",
+    district_id: "",
+    city_id: "",
+    province_id: "",
     country: "Indonesia",
     latitude: "",
     longitude: "",
@@ -34,12 +44,48 @@ export default function NewSupplierPage() {
     is_active: true,
   })
 
+  const supabase = createClient()
+
+  useEffect(() => {
+    async function fetchProvinces() {
+      const { data } = await supabase.from("provinces").select("id, name").order("name")
+      if (data) setProvinces(data)
+    }
+    fetchProvinces()
+  }, [])
+
+  // Handle Location Changes
+  const handleProvinceChange = async (provinceId: string) => {
+    setFormData(prev => ({ ...prev, province_id: provinceId, city_id: "", district_id: "", subdistrict_id: "" }))
+    setCities([])
+    setDistricts([])
+    setSubdistricts([])
+
+    const { data } = await supabase.from("cities").select("id, name").eq("province_id", provinceId).order("name")
+    if (data) setCities(data)
+  }
+
+  const handleCityChange = async (cityId: string) => {
+    setFormData(prev => ({ ...prev, city_id: cityId, district_id: "", subdistrict_id: "" }))
+    setDistricts([])
+    setSubdistricts([])
+
+    const { data } = await supabase.from("districts").select("id, name").eq("city_id", cityId).order("name")
+    if (data) setDistricts(data)
+  }
+
+  const handleDistrictChange = async (districtId: string) => {
+    setFormData(prev => ({ ...prev, district_id: districtId, subdistrict_id: "" }))
+    setSubdistricts([])
+
+    const { data } = await supabase.from("subdistricts").select("id, name").eq("district_id", districtId).order("name")
+    if (data) setSubdistricts(data)
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
     setError(null)
-
-    const supabase = createClient()
 
     const lat = Number.parseFloat(formData.latitude)
     const lng = Number.parseFloat(formData.longitude)
@@ -51,14 +97,26 @@ export default function NewSupplierPage() {
     }
 
     try {
+      // Get names
+      const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
+      const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
+      const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
+      const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
+
       const { error: insertError } = await supabase.from("suppliers").insert({
         name: formData.name,
         contact_name: formData.contact_name,
         contact_phone: formData.contact_phone,
         email: formData.email,
         address: formData.address,
-        city: formData.city,
-        province: formData.province,
+        subdistrict_id: formData.subdistrict_id || null,
+        district_id: formData.district_id || null,
+        city_id: formData.city_id || null,
+        province_id: formData.province_id || null,
+        subdistrict: subdistrictName,
+        district: districtName,
+        city: cityName,
+        province: provinceName,
         country: formData.country,
         coords: `SRID=4326;POINT(${lng} ${lat})`,
         delivery_radius_meters: Number.parseInt(formData.delivery_radius_km) * 1000,
@@ -170,28 +228,74 @@ export default function NewSupplierPage() {
                   placeholder="Alamat jalan"
                 />
               </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="city">Kota *</Label>
-                  <Input
-                    id="city"
-                    required
-                    value={formData.city}
-                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    placeholder="misal: Jakarta"
-                  />
+                  <Label htmlFor="province">Provinsi *</Label>
+                  <Select value={formData.province_id} onValueChange={handleProvinceChange} required>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Pilih Provinsi" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {provinces.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="province">Provinsi *</Label>
-                  <Input
-                    id="province"
-                    required
-                    value={formData.province}
-                    onChange={(e) => setFormData({ ...formData, province: e.target.value })}
-                    placeholder="misal: DKI Jakarta"
-                  />
+                  <Label htmlFor="city">Kota/Kabupaten *</Label>
+                  <Select value={formData.city_id} onValueChange={handleCityChange} disabled={!formData.province_id} required>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Pilih Kota" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {cities.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="district">Kecamatan</Label>
+                  <Select value={formData.district_id} onValueChange={handleDistrictChange} disabled={!formData.city_id}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Pilih Kecamatan" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {districts.map((d) => (
+                        <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="subdistrict">Kelurahan/Desa</Label>
+                  <Select value={formData.subdistrict_id} onValueChange={(val) => setFormData({ ...formData, subdistrict_id: val })} disabled={!formData.district_id}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Pilih Kelurahan" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {subdistricts.map((s) => (
+                        <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="country">Negara</Label>
+                <Input
+                  id="country"
+                  value={formData.country}
+                  onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+                />
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="latitude">Latitude *</Label>
@@ -272,4 +376,3 @@ export default function NewSupplierPage() {
     </div>
   )
 }
-

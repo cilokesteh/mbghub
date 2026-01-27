@@ -19,11 +19,20 @@ export default function NewBranchPage() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Location Data States
+  const [provinces, setProvinces] = useState<{ id: string; name: string }[]>([])
+  const [cities, setCities] = useState<{ id: string; name: string }[]>([])
+  const [districts, setDistricts] = useState<{ id: string; name: string }[]>([])
+  const [subdistricts, setSubdistricts] = useState<{ id: string; name: string }[]>([])
+
   const [formData, setFormData] = useState({
     name: "",
     address: "",
-    city: "",
-    province: "",
+    subdistrict_id: "",
+    district_id: "",
+    city_id: "",
+    province_id: "",
     country: "Indonesia",
     phone: "",
     email: "",
@@ -35,23 +44,51 @@ export default function NewBranchPage() {
   })
   const [organizations, setOrganizations] = useState<{ id: string; name: string }[]>([])
 
+  const supabase = createClient()
+
   useEffect(() => {
-    async function fetchOrganizations() {
-      const supabase = createClient()
-      const { data } = await supabase.from("organizations").select("id, name").eq("is_active", true).order("name")
-      if (data) {
-        setOrganizations(data)
-      }
+    async function fetchData() {
+      const { data: orgData } = await supabase.from("organizations").select("id, name").eq("is_active", true).order("name")
+      if (orgData) setOrganizations(orgData)
+
+      const { data: provData } = await supabase.from("provinces").select("id, name").order("name")
+      if (provData) setProvinces(provData)
     }
-    fetchOrganizations()
+    fetchData()
   }, [])
+
+  // Handle Location Changes
+  const handleProvinceChange = async (provinceId: string) => {
+    setFormData(prev => ({ ...prev, province_id: provinceId, city_id: "", district_id: "", subdistrict_id: "" }))
+    setCities([])
+    setDistricts([])
+    setSubdistricts([])
+
+    const { data } = await supabase.from("cities").select("id, name").eq("province_id", provinceId).order("name")
+    if (data) setCities(data)
+  }
+
+  const handleCityChange = async (cityId: string) => {
+    setFormData(prev => ({ ...prev, city_id: cityId, district_id: "", subdistrict_id: "" }))
+    setDistricts([])
+    setSubdistricts([])
+
+    const { data } = await supabase.from("districts").select("id, name").eq("city_id", cityId).order("name")
+    if (data) setDistricts(data)
+  }
+
+  const handleDistrictChange = async (districtId: string) => {
+    setFormData(prev => ({ ...prev, district_id: districtId, subdistrict_id: "" }))
+    setSubdistricts([])
+
+    const { data } = await supabase.from("subdistricts").select("id, name").eq("district_id", districtId).order("name")
+    if (data) setSubdistricts(data)
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
     setError(null)
-
-    const supabase = createClient()
 
     // Validate coordinates
     const lat = Number.parseFloat(formData.latitude)
@@ -70,39 +107,40 @@ export default function NewBranchPage() {
     }
 
     try {
-      const { error: insertError } = await supabase.rpc("create_branch_with_coords", {
-        p_name: formData.name,
-        p_address: formData.address,
-        p_city: formData.city,
-        p_province: formData.province,
-        p_country: formData.country,
-        p_phone: formData.phone,
-        p_email: formData.email,
-        p_latitude: lat,
-        p_longitude: lng,
-        p_timezone: formData.timezone,
-        p_is_active: formData.is_active,
-        p_organization_id: formData.organization_id || null, // If RPC supports it
+      // Get names for the IDs to populate text columns
+      const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
+      const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
+      const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
+      const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
+
+      // Use direct insert or similar pattern as organization
+      // Note: user mentioned rpc create_branch_with_coords, but also that we extended columns.
+      // Better to use direct insert to ensure all fields are mapped correctly if RPC is outdated.
+      // Checking the existing code, RPC `create_branch_with_coords` was used as primary, followed by direct insert fallback.
+      // Since we added new columns, the RPC might not cover them unless updated.
+      // We will perform direct insert which is safer for these new columns.
+
+      const { error: insertError } = await supabase.from("branches").insert({
+        name: formData.name,
+        address: formData.address,
+        subdistrict_id: formData.subdistrict_id || null,
+        district_id: formData.district_id || null,
+        city_id: formData.city_id || null,
+        province_id: formData.province_id || null,
+        subdistrict: subdistrictName,
+        district: districtName,
+        city: cityName,
+        province: provinceName,
+        country: formData.country,
+        phone: formData.phone,
+        email: formData.email,
+        coords: `SRID=4326;POINT(${lng} ${lat})`,
+        timezone: formData.timezone,
+        is_active: formData.is_active,
+        organization_id: formData.organization_id || null,
       })
 
-      if (insertError) {
-        // Fallback to direct insert with raw SQL for coords
-        const { error: directError } = await supabase.from("branches").insert({
-          name: formData.name,
-          address: formData.address,
-          city: formData.city,
-          province: formData.province,
-          country: formData.country,
-          phone: formData.phone,
-          email: formData.email,
-          coords: `SRID=4326;POINT(${lng} ${lat})`,
-          timezone: formData.timezone,
-          is_active: formData.is_active,
-          organization_id: formData.organization_id || null,
-        })
-
-        if (directError) throw directError
-      }
+      if (insertError) throw insertError
 
       router.push("/branches")
       router.refresh()
@@ -174,28 +212,65 @@ export default function NewBranchPage() {
                   placeholder="Alamat jalan"
                 />
               </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="city">Kota *</Label>
-                  <Input
-                    id="city"
-                    required
-                    value={formData.city}
-                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    placeholder="misal: Jakarta"
-                  />
+                  <Label htmlFor="province">Provinsi *</Label>
+                  <Select value={formData.province_id} onValueChange={handleProvinceChange} required>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Pilih Provinsi" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {provinces.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="province">Provinsi *</Label>
-                  <Input
-                    id="province"
-                    required
-                    value={formData.province}
-                    onChange={(e) => setFormData({ ...formData, province: e.target.value })}
-                    placeholder="misal: DKI Jakarta"
-                  />
+                  <Label htmlFor="city">Kota/Kabupaten *</Label>
+                  <Select value={formData.city_id} onValueChange={handleCityChange} disabled={!formData.province_id} required>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Pilih Kota" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {cities.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="district">Kecamatan</Label>
+                  <Select value={formData.district_id} onValueChange={handleDistrictChange} disabled={!formData.city_id}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Pilih Kecamatan" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {districts.map((d) => (
+                        <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="subdistrict">Kelurahan/Desa</Label>
+                  <Select value={formData.subdistrict_id} onValueChange={(val) => setFormData({ ...formData, subdistrict_id: val })} disabled={!formData.district_id}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Pilih Kelurahan" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {subdistricts.map((s) => (
+                        <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
               <div className="grid gap-2">
                 <Label htmlFor="country">Negara</Label>
                 <Input
@@ -304,4 +379,3 @@ export default function NewBranchPage() {
     </div>
   )
 }
-
