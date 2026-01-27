@@ -59,6 +59,13 @@ export function Sidebar({ user }: SidebarProps) {
   }
 
   const isAdmin = user?.role === "admin"
+  const isOrganization = user?.role === "organization"
+
+  const filteredNavigation = isOrganization
+    ? navigation.filter((item) =>
+      ["/dashboard", "/branches", "/suppliers", "/products", "/requests", "/orders"].includes(item.href),
+    )
+    : navigation
 
   return (
     <>
@@ -109,7 +116,7 @@ export function Sidebar({ user }: SidebarProps) {
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto py-4">
           <ul className="space-y-1 px-2">
-            {navigation.map((item) => {
+            {filteredNavigation.map((item) => {
               const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
               return (
                 <li key={item.name}>
