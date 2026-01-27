@@ -9,8 +9,12 @@ CREATE TABLE IF NOT EXISTS public.schools (
   code TEXT,
   name TEXT NOT NULL,
   npsn TEXT,
-  accreditation TEXT,
-  education_type TEXT,
+  accreditation TEXT DEFAULT 'Tidak Terakreditasi' CHECK (accreditation IN (
+    'A', 'B', 'C', 'Tidak Terakreditasi', 'Terakreditasi'
+  )),
+  education_type TEXT DEFAULT 'SD' CHECK (education_type IN (
+    'SD', 'SMP', 'SMA', 'SMK', 'MI', 'MTs', 'MA'
+  )),
   contact_name TEXT,
   contact_phone TEXT,
   email TEXT,
