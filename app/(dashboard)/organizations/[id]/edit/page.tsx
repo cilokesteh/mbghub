@@ -264,7 +264,12 @@ export default function EditOrganizationPage({
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="grid gap-2">
                                     <Label htmlFor="province">Provinsi *</Label>
-                                    <Select value={formData.province_id} onValueChange={handleProvinceChange} required>
+                                    <Select
+                                        key={`province-${provinces.length}`}
+                                        value={formData.province_id}
+                                        onValueChange={handleProvinceChange}
+                                        required
+                                    >
                                         <SelectTrigger>
                                             <SelectValue placeholder="Pilih Provinsi" />
                                         </SelectTrigger>
@@ -277,7 +282,13 @@ export default function EditOrganizationPage({
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="city">Kota/Kabupaten *</Label>
-                                    <Select value={formData.city_id} onValueChange={handleCityChange} disabled={!formData.province_id} required>
+                                    <Select
+                                        key={`city-${cities.length}-${formData.province_id}`}
+                                        value={formData.city_id}
+                                        onValueChange={handleCityChange}
+                                        disabled={!formData.province_id}
+                                        required
+                                    >
                                         <SelectTrigger>
                                             <SelectValue placeholder="Pilih Kota" />
                                         </SelectTrigger>
@@ -293,7 +304,12 @@ export default function EditOrganizationPage({
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="grid gap-2">
                                     <Label htmlFor="district">Kecamatan</Label>
-                                    <Select value={formData.district_id} onValueChange={handleDistrictChange} disabled={!formData.city_id}>
+                                    <Select
+                                        key={`district-${districts.length}-${formData.city_id}`}
+                                        value={formData.district_id}
+                                        onValueChange={handleDistrictChange}
+                                        disabled={!formData.city_id}
+                                    >
                                         <SelectTrigger>
                                             <SelectValue placeholder="Pilih Kecamatan" />
                                         </SelectTrigger>
@@ -306,7 +322,12 @@ export default function EditOrganizationPage({
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="subdistrict">Kelurahan/Desa</Label>
-                                    <Select value={formData.subdistrict_id} onValueChange={(val) => setFormData({ ...formData, subdistrict_id: val })} disabled={!formData.district_id}>
+                                    <Select
+                                        key={`subdistrict-${subdistricts.length}-${formData.district_id}`}
+                                        value={formData.subdistrict_id}
+                                        onValueChange={(val) => setFormData({ ...formData, subdistrict_id: val })}
+                                        disabled={!formData.district_id}
+                                    >
                                         <SelectTrigger>
                                             <SelectValue placeholder="Pilih Kelurahan" />
                                         </SelectTrigger>
