@@ -48,19 +48,19 @@ ALTER TABLE public.suppliers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.supplier_users ENABLE ROW LEVEL SECURITY;
 
 -- Supplier policies
-CREATE POLICY "Admins and organizations can view active suppliers" ON public.suppliers
+CREATE POLICY "Admins, organizations and supplier can view active suppliers" ON public.suppliers
   FOR SELECT USING (is_active = true OR EXISTS (
     SELECT 1 FROM public.profiles 
     WHERE id = auth.uid() 
-    AND role IN ('admin', 'organization')
+    AND role IN ('admin', 'organization', 'supplier')
   ));
 
-CREATE POLICY "Admins can insert suppliers" ON public.suppliers
+CREATE POLICY "Admins and supplier can insert suppliers" ON public.suppliers
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role = 'admin'
+      AND role IN ('admin', 'supplier')
     )
   );
 
@@ -78,22 +78,31 @@ CREATE POLICY "Admins and supplier owners can update suppliers" ON public.suppli
     )
   );
 
--- Supplier users policies
-CREATE POLICY "Admins and supplier owners can view supplier users" ON public.supplier_users
-  FOR SELECT USING (
-    user_id = auth.uid()
-    OR EXISTS (
+CREATE POLICY "Admins can delete suppliers" ON public.suppliers
+  FOR DELETE USING (
+    EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
       AND role = 'admin'
     )
   );
 
-CREATE POLICY "Admins can manage supplier users" ON public.supplier_users
-  FOR ALL USING (
+-- Supplier users policies
+CREATE POLICY "Admins and suppliers can insert supplier users" ON public.supplier_users
+  FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role = 'admin'
+      AND role IN ('admin', 'supplier')
+    )
+  );
+
+CREATE POLICY "Admins and supplier owners can manage supplier users" ON public.supplier_users
+  FOR ALL USING (
+    user_id = auth.uid()
+    OR EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE id = auth.uid() 
+      AND role IN ('admin', 'supplier')
     )
   );
