@@ -3,10 +3,37 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Building2, Truck, ShoppingCart, TrendingUp, Clock, AlertTriangle, CheckCircle2, Package } from "lucide-react"
 import Link from "next/link"
+import { redirect } from "next/navigation"
 import { Button } from "@/components/ui/button"
 
 export default async function DashboardPage() {
   const supabase = await createClient()
+
+  // Check user and role first for redirection
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) {
+    redirect("/login")
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .single()
+
+  if (profile?.role === "supplier") {
+    const { data: supplierUser } = await supabase
+      .from("supplier_users")
+      .select("supplier_id")
+      .eq("user_id", user.id)
+      .single()
+
+    if (supplierUser) {
+      redirect(`/suppliers/${supplierUser.supplier_id}`)
+    } else {
+      redirect("/suppliers/new")
+    }
+  }
 
   // Fetch counts and stats
   const [
@@ -15,7 +42,6 @@ export default async function DashboardPage() {
     { count: pendingOrderCount },
     { count: openRequestCount },
     { data: recentOrders },
-    { data: profile },
   ] = await Promise.all([
     supabase.from("branches").select("*", { count: "exact", head: true }),
     supabase.from("suppliers").select("*", { count: "exact", head: true }).eq("is_active", true),
@@ -33,10 +59,6 @@ export default async function DashboardPage() {
     `)
       .order("created_at", { ascending: false })
       .limit(5),
-    supabase.auth.getUser().then(async ({ data: { user } }) => {
-      if (!user) return { data: null }
-      return supabase.from("profiles").select("*").eq("id", user.id).single()
-    }),
   ])
 
   const stats = [
@@ -94,7 +116,7 @@ export default async function DashboardPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">
-            Selamat datang kembali, {profile?.data?.full_name?.split(" ")[0] || "User"}
+            Selamat datang kembali, {profile?.full_name?.split(" ")[0] || "User"}
           </h1>
           <p className="text-muted-foreground">Inilah yang terjadi dengan rantai pasok Anda hari ini.</p>
         </div>
