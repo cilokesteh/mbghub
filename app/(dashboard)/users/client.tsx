@@ -485,7 +485,7 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
             <AlertDialogCancel>Batal</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteUser}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive hover:bg-destructive/90"
             >
               {loading ? "Menghapus..." : "Hapus"}
             </AlertDialogAction>
