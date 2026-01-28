@@ -32,9 +32,23 @@ export default async function DashboardLayout({
     .order("created_at", { ascending: false })
     .limit(10)
 
+  // Fetch supplier_id if user is a supplier
+  let supplierId: string | null = null
+  if (profile?.role === "supplier") {
+    const { data: supplierUser } = await supabase
+      .from("supplier_users")
+      .select("supplier_id")
+      .eq("user_id", user.id)
+      .single()
+
+    if (supplierUser) {
+      supplierId = supplierUser.supplier_id
+    }
+  }
+
   return (
     <div className="min-h-screen bg-background">
-      <Sidebar user={profile as Profile | null} />
+      <Sidebar user={profile as Profile | null} supplierId={supplierId} />
       <div className="lg:pl-64">
         <Header user={profile as Profile | null} notifications={notifications || []} />
         <main className="p-6">{children}</main>

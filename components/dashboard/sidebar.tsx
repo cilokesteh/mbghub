@@ -28,6 +28,7 @@ import type { Profile } from "@/lib/types/database"
 
 interface SidebarProps {
   user: Profile | null
+  supplierId?: string | null
 }
 
 const navigation = [
@@ -47,7 +48,7 @@ const adminNavigation = [
   { name: "Pengaturan", href: "/settings", icon: Settings },
 ]
 
-export function Sidebar({ user }: SidebarProps) {
+export function Sidebar({ user, supplierId }: SidebarProps) {
   const pathname = usePathname()
   const [collapsed, setCollapsed] = useState(false)
   const router = useRouter()
@@ -76,8 +77,11 @@ export function Sidebar({ user }: SidebarProps) {
     )
   } else if (isSupplier) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/products", "/orders"].includes(item.href),
+      ["/dashboard", "/orders"].includes(item.href),
     )
+    if (supplierId) {
+      filteredNavigation.push({ name: "Kelola Produk", href: `/suppliers/${supplierId}/products`, icon: Package })
+    }
   } else if (isSchool) {
     filteredNavigation = navigation.filter((item) =>
       ["/dashboard", "/branches"].includes(item.href),
