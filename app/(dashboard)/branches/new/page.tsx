@@ -44,7 +44,22 @@ export default function NewBranchPage() {
   })
   const [organizations, setOrganizations] = useState<{ id: string; name: string }[]>([])
 
+  const [userRole, setUserRole] = useState<string | null>(null)
+  const [userId, setUserId] = useState<string | null>(null)
+
   const supabase = createClient()
+
+  useEffect(() => {
+    async function getUser() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user) {
+        setUserId(user.id)
+        const { data } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+        if (data) setUserRole(data.role)
+      }
+    }
+    getUser()
+  }, [])
 
   useEffect(() => {
     async function fetchData() {
@@ -120,7 +135,7 @@ export default function NewBranchPage() {
       // Since we added new columns, the RPC might not cover them unless updated.
       // We will perform direct insert which is safer for these new columns.
 
-      const { error: insertError } = await supabase.from("branches").insert({
+      const { data: newBranch, error: insertError } = await supabase.from("branches").insert({
         name: formData.name,
         address: formData.address,
         subdistrict_id: formData.subdistrict_id || null,
@@ -139,13 +154,36 @@ export default function NewBranchPage() {
         is_active: formData.is_active,
         organization_id: formData.organization_id || null,
       })
+        .select("id")
+        .single()
 
       if (insertError) throw insertError
+
+      // Add user to branch_users if successful and user has relevant role
+      if (newBranch && userId) {
+        // We typically add the user if they are a branch role, but maybe not if they are admin/org?
+        // Following supplier logic: userRole === "supplier"
+        // Here, we check if the user is one of the branch roles.
+        const isBranchRole = ["head_branch", "nutritionist_branch", "accountant_branch"].includes(userRole || "")
+
+        if (isBranchRole) {
+          const { error: userError } = await supabase.from("branch_users").insert({
+            branch_id: newBranch.id,
+            user_id: userId,
+            role: "owner" // Defaulting to owner for the creator
+          })
+
+          if (userError) {
+            console.error("Error linking user to branch:", userError)
+          }
+        }
+      }
 
       router.push("/branches")
       router.refresh()
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal membuat SPPG")
+      console.log(err)
     } finally {
       setIsLoading(false)
     }
