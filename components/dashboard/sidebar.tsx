@@ -60,12 +60,37 @@ export function Sidebar({ user }: SidebarProps) {
 
   const isAdmin = user?.role === "admin"
   const isOrganization = user?.role === "organization"
+  const isSupplier = user?.role === "supplier"
+  const isSchool = user?.role === "school"
+  const isCentralSupervisor = user?.role === "central_supervisor"
+  const isRegionalSupervisor = user?.role === "regional_supervisor"
+  const isHeadBranch = user?.role === "head_branch"
+  const isNutritionistBranch = user?.role === "nutritionist_branch"
+  const isAccountantBranch = user?.role === "accountant_branch"
 
-  const filteredNavigation = isOrganization
-    ? navigation.filter((item) =>
+  let filteredNavigation = navigation
+
+  if (isOrganization) {
+    filteredNavigation = navigation.filter((item) =>
       ["/dashboard", "/branches", "/suppliers", "/products", "/requests", "/orders"].includes(item.href),
     )
-    : navigation
+  } else if (isSupplier) {
+    filteredNavigation = navigation.filter((item) =>
+      ["/dashboard", "/products", "/orders"].includes(item.href),
+    )
+  } else if (isSchool) {
+    filteredNavigation = navigation.filter((item) =>
+      ["/dashboard", "/branches"].includes(item.href),
+    )
+  } else if (isCentralSupervisor || isRegionalSupervisor) {
+    filteredNavigation = navigation.filter((item) =>
+      ["/dashboard", "/organizations", "/branches", "/schools", "/analytics"].includes(item.href),
+    )
+  } else if (isHeadBranch || isNutritionistBranch || isAccountantBranch) {
+    filteredNavigation = navigation.filter((item) =>
+      ["/dashboard", "/schools", "/products", "/requests"].includes(item.href),
+    )
+  }
 
   return (
     <>
