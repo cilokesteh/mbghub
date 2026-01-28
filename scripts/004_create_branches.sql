@@ -45,58 +45,64 @@ ALTER TABLE public.branches ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.branch_users ENABLE ROW LEVEL SECURITY;
 
 -- Branch policies
-CREATE POLICY "Admins and organizations can view branches" ON public.branches
+CREATE POLICY "Admins, organizations, and branches can view branches" ON public.branches
   FOR SELECT USING (
-    EXISTS (
+    is_active = true
+    OR EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role IN ('admin', 'organization')
+      AND role IN ('admin', 'organization', 'branch')
     )
   );
 
-CREATE POLICY "Admins and organizations can insert branches" ON public.branches
+CREATE POLICY "Admins, organizations, and branches can insert branches" ON public.branches
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role IN ('admin', 'organization')
+      AND role IN ('admin', 'organization', 'branch')
     )
   );
 
-CREATE POLICY "Admins can update branches" ON public.branches
+CREATE POLICY "Admins, organizations and branches owners can update branches" ON public.branches
   FOR UPDATE USING (
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role = 'admin'
+      AND role IN ('admin', 'organization', 'branch')
+    )
+    OR EXISTS (
+      SELECT 1 FROM public.branch_users 
+      WHERE user_id = auth.uid() 
+      AND branch_id = branches.id
     )
   );
 
-CREATE POLICY "Admins can delete branches" ON public.branches
+CREATE POLICY "Admins and organizations can delete branches" ON public.branches
   FOR DELETE USING (
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role = 'admin'
+      AND role IN ('admin', 'organization')
     )
   );
 
 -- Branch users policies
-CREATE POLICY "Admins and branch owners can view branch users" ON public.branch_users
-  FOR SELECT USING (
-    user_id = auth.uid() 
-    OR EXISTS (
-      SELECT 1 FROM public.profiles 
-      WHERE id = auth.uid() 
-      AND role = 'admin'
-    )
-  );
-
-CREATE POLICY "Admins can manage branch users" ON public.branch_users
-  FOR ALL USING (
+CREATE POLICY "Admins and branches can insert branch users" ON public.branch_users
+  FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role = 'admin'
+      AND role IN ('admin', 'branch')
+    )
+  );
+
+CREATE POLICY "Admins and branch owners can manage branch users" ON public.branch_users
+  FOR ALL USING (
+    user_id = auth.uid()
+    OR EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE id = auth.uid() 
+      AND role IN ('admin', 'branch')
     )
   );
