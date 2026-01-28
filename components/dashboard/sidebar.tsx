@@ -76,12 +76,11 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
       ["/dashboard", "/branches", "/suppliers", "/products", "/requests", "/orders"].includes(item.href),
     )
   } else if (isSupplier) {
-    filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/orders"].includes(item.href),
-    )
+    filteredNavigation = navigation.filter((item) => ["/dashboard"].includes(item.href))
     if (supplierId) {
       filteredNavigation.push({ name: "Kelola Produk", href: `/suppliers/${supplierId}/products`, icon: Package })
     }
+    filteredNavigation.push(...navigation.filter((item) => ["/orders"].includes(item.href)))
   } else if (isSchool) {
     filteredNavigation = navigation.filter((item) =>
       ["/dashboard", "/branches"].includes(item.href),
