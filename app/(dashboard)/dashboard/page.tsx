@@ -45,6 +45,18 @@ export default async function DashboardPage() {
     } else {
       redirect("/branches/new")
     }
+  } else if (profile?.role === "organization") {
+    const { data: organizationUser } = await supabase
+      .from("organization_users") // Verified table name
+      .select("organization_id")
+      .eq("user_id", user.id)
+      .single()
+
+    if (organizationUser) {
+      redirect(`/organizations/${organizationUser.organization_id}`)
+    } else {
+      redirect("/organizations/new")
+    }
   }
 
   // Fetch counts and stats
