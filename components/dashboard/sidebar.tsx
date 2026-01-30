@@ -145,7 +145,16 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
         <nav className="flex-1 overflow-y-auto py-4">
           <ul className="space-y-1 px-2">
             {filteredNavigation.map((item) => {
-              const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
+              let isActive = pathname === item.href || pathname.startsWith(item.href + "/")
+
+              // Special handling for roles that redirect from dashboard
+              if (item.href === "/dashboard") {
+                if (isOrganization && pathname.startsWith("/organizations")) isActive = true
+                if ((isHeadBranch || isNutritionistBranch || isAccountantBranch) && pathname.startsWith("/branches"))
+                  isActive = true
+                if (isSupplier && pathname.startsWith("/suppliers") && !pathname.includes("/products")) isActive = true
+              }
+
               return (
                 <li key={item.name}>
                   <Link
