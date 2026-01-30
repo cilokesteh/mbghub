@@ -33,6 +33,18 @@ export default async function DashboardPage() {
     } else {
       redirect("/suppliers/new")
     }
+  } else if (profile?.role === "head_branch") {
+    const { data: branchUser } = await supabase
+      .from("branch_users")
+      .select("branch_id")
+      .eq("user_id", user.id)
+      .single()
+
+    if (branchUser) {
+      redirect(`/branches/${branchUser.branch_id}`)
+    } else {
+      redirect("/branches/new")
+    }
   }
 
   // Fetch counts and stats

@@ -42,6 +42,20 @@ export default function NewOrganizationPage() {
     })
 
     const supabase = createClient()
+    const [userId, setUserId] = useState<string | null>(null)
+    const [userRole, setUserRole] = useState<string | null>(null)
+
+    useEffect(() => {
+        async function getUser() {
+            const { data: { user } } = await supabase.auth.getUser()
+            if (user) {
+                setUserId(user.id)
+                const { data } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+                if (data) setUserRole(data.role)
+            }
+        }
+        getUser()
+    }, [])
 
     // Fetch Provinces on Load
     useEffect(() => {
@@ -108,7 +122,7 @@ export default function NewOrganizationPage() {
             const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
             const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
 
-            const { error: insertError } = await supabase.from("organizations").insert({
+            const { data: newOrg, error: insertError } = await supabase.from("organizations").insert({
                 name: formData.name,
                 address: formData.address,
                 subdistrict_id: formData.subdistrict_id || null,
@@ -126,8 +140,22 @@ export default function NewOrganizationPage() {
                 coords: `SRID=4326;POINT(${lng} ${lat})`,
                 is_active: formData.is_active,
             })
+                .select("id")
+                .single()
 
             if (insertError) throw insertError
+
+            if (newOrg && userId && userRole === "organization") {
+                const { error: userError } = await supabase.from("organization_users").insert({
+                    organization_id: newOrg.id,
+                    user_id: userId,
+                    role: "owner"
+                })
+
+                if (userError) {
+                    console.error("Error linking user to organization:", userError)
+                }
+            }
 
             router.push("/organizations")
             router.refresh()
