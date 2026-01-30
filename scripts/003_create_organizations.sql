@@ -48,25 +48,28 @@ ALTER TABLE public.organization_users ENABLE ROW LEVEL SECURITY;
 
 -- Organization policies
 CREATE POLICY "Admins, central supervisors, and regional supervisors can view active organizations" ON public.organizations
-  FOR SELECT USING (is_active = true OR EXISTS (
-    SELECT 1 FROM public.profiles p
-    WHERE p.id = auth.uid() 
-    AND (
-      p.role IN ('admin', 'central_supervisor', 'regional_supervisor')
-      OR (p.role = 'organization' AND p.id = organizations.id)
+  FOR SELECT USING (
+    is_active = true
+    OR EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = auth.uid() 
+      AND (
+        p.role IN ('admin', 'central_supervisor', 'regional_supervisor')
+        OR (p.role = 'organization' AND p.id = organizations.id)
+      )
     )
-  ));
+  );
 
-CREATE POLICY "Admins can insert organizations" ON public.organizations
+CREATE POLICY "Admins and organizations can insert organizations" ON public.organizations
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role = 'admin'
+      AND role IN ('admin', 'organization')
     )
   );
 
-CREATE POLICY "Admins and organization owners can update organizations" ON public.organizations
+CREATE POLICY "Admins and organizations owners can update organizations" ON public.organizations
   FOR UPDATE USING (
     EXISTS (
       SELECT 1 FROM public.profiles 
@@ -76,22 +79,31 @@ CREATE POLICY "Admins and organization owners can update organizations" ON publi
     OR (id = auth.uid())
   );
 
--- Organization users policies
-CREATE POLICY "Admins and organization owners can view organization users" ON public.organization_users
-  FOR SELECT USING (
-    user_id = auth.uid()
-    OR EXISTS (
+CREATE POLICY "Admins can delete organizations" ON public.organizations
+  FOR DELETE USING (
+    EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
       AND role = 'admin'
     )
   );
 
-CREATE POLICY "Admins can manage organization users" ON public.organization_users
-  FOR ALL USING (
+-- Organization users policies
+CREATE POLICY "Admins and organizations can insert organizations users" ON public.organizations
+  FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role = 'admin'
+      AND role IN ('admin', 'organization')
+    )
+  );
+
+CREATE POLICY "Admins and organizations owners can manage organizations users" ON public.organization_users
+  FOR ALL USING (
+    user_id = auth.uid()
+    OR EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE id = auth.uid() 
+      AND role IN ('admin', 'organization')
     )
   );
