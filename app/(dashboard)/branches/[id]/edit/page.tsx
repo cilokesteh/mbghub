@@ -2,7 +2,8 @@
 
 import type React from "react"
 
-import { useState, useEffect, use } from "react"
+import { useState, useEffect, use, useActionState } from "react"
+import { useFormStatus } from "react-dom"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -13,6 +14,7 @@ import { Switch } from "@/components/ui/switch"
 import { ArrowLeft, Loader2, MapPin, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { updateBranch } from "./actions"
 
 import {
   AlertDialog,
@@ -33,9 +35,10 @@ export default function EditBranchPage({
 }) {
   const { id } = use(params)
   const router = useRouter()
+  // Local loading for data fetching. Submission loading handled by form status.
   const [isLoading, setIsLoading] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  // const [error, setError] = useState<string | null>(null) // Replaced by action state error
 
   // Location Data States
   const [provinces, setProvinces] = useState<{ id: string; name: string }[]>([])
@@ -58,8 +61,12 @@ export default function EditBranchPage({
     organization_id: "",
   })
   const [organizations, setOrganizations] = useState<{ id: string; name: string }[]>([])
+  const [userRole, setUserRole] = useState<string | null>(null)
 
   const supabase = createClient()
+
+  const updateBranchWithId = updateBranch.bind(null, id)
+  const [state, formAction] = useActionState(updateBranchWithId, null)
 
   useEffect(() => {
     async function fetchData() {
@@ -67,6 +74,8 @@ export default function EditBranchPage({
       const { data: { user } } = await supabase.auth.getUser()
       if (user) {
         const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+        if (profile) setUserRole(profile.role)
+
         if (profile?.role === "organization") {
           const { data: orgUser } = await supabase
             .from("organization_users")
@@ -159,51 +168,7 @@ export default function EditBranchPage({
     if (data) setSubdistricts(data)
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
-    setError(null)
-
-    try {
-      // Get names
-      const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
-      const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
-      const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
-      const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
-
-      const { error: updateError } = await supabase
-        .from("branches")
-        .update({
-          name: formData.name,
-          address: formData.address,
-          subdistrict_id: formData.subdistrict_id || null,
-          district_id: formData.district_id || null,
-          city_id: formData.city_id || null,
-          province_id: formData.province_id || null,
-          subdistrict: subdistrictName,
-          district: districtName,
-          city: cityName,
-          province: provinceName,
-          country: formData.country,
-          phone: formData.phone,
-          email: formData.email,
-          timezone: formData.timezone,
-          is_active: formData.is_active,
-          organization_id: formData.organization_id || null,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", id)
-
-      if (updateError) throw updateError
-
-      router.push(`/branches/${id}`)
-      router.refresh()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memperbarui cabang")
-    } finally {
-      setIsLoading(false)
-    }
-  }
+  // const handleSubmit is removed in favor of Server Action
 
   const handleDelete = async () => {
     setIsDeleting(true)
@@ -217,10 +182,20 @@ export default function EditBranchPage({
       router.push("/branches")
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menghapus cabang")
+      //   setError(err instanceof Error ? err.message : "Gagal menghapus cabang")
+      // Since we removed local error state for submission, we might need to alert or re-add it.
+      // For simplicity, we can use window.alert or console error since this is distinct from the form update action.
+      console.error(err)
+      alert("Gagal menghapus cabang")
       setIsDeleting(false)
     }
   }
+
+  // Get names for hidden inputs
+  const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
+  const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
+  const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
+  const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
 
   return (
     <div className="space-y-6">
@@ -263,7 +238,19 @@ export default function EditBranchPage({
         </AlertDialog>
       </div>
 
-      <form onSubmit={handleSubmit}>
+      <form action={formAction}>
+        {/* Hidden Inputs */}
+        <input type="hidden" name="province" value={provinceName} />
+        <input type="hidden" name="city" value={cityName} />
+        <input type="hidden" name="district" value={districtName} />
+        <input type="hidden" name="subdistrict" value={subdistrictName} />
+        <input type="hidden" name="is_active" value={String(formData.is_active)} />
+        <input type="hidden" name="timezone" value={formData.timezone} />
+
+        {userRole !== "organization" && (
+          <input type="hidden" name="organization_id" value={formData.organization_id} />
+        )}
+
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Basic Information */}
           <Card>
@@ -272,28 +259,33 @@ export default function EditBranchPage({
               <CardDescription>Perbarui detail cabang</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-2">
-                <Label htmlFor="organization">Yayasan (Opsional)</Label>
-                <Select
-                  value={formData.organization_id}
-                  onValueChange={(value) => setFormData({ ...formData, organization_id: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Pilih Yayasan" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {organizations.map((org) => (
-                      <SelectItem key={org.id} value={org.id}>
-                        {org.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+
+              {userRole !== "organization" && (
+                <div className="grid gap-2">
+                  <Label htmlFor="organization">Yayasan (Opsional)</Label>
+                  <Select
+                    value={formData.organization_id}
+                    onValueChange={(value) => setFormData({ ...formData, organization_id: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Pilih Yayasan" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {organizations.map((org) => (
+                        <SelectItem key={org.id} value={org.id}>
+                          {org.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
               <div className="grid gap-2">
                 <Label htmlFor="name">Nama Cabang *</Label>
                 <Input
                   id="name"
+                  name="name"
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -303,6 +295,7 @@ export default function EditBranchPage({
                 <Label htmlFor="address">Alamat</Label>
                 <Input
                   id="address"
+                  name="address"
                   value={formData.address}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                 />
@@ -326,6 +319,7 @@ export default function EditBranchPage({
                       ))}
                     </SelectContent>
                   </Select>
+                  <input type="hidden" name="province_id" value={formData.province_id} />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="city">Kota/Kabupaten *</Label>
@@ -345,6 +339,7 @@ export default function EditBranchPage({
                       ))}
                     </SelectContent>
                   </Select>
+                  <input type="hidden" name="city_id" value={formData.city_id} />
                 </div>
               </div>
 
@@ -366,6 +361,7 @@ export default function EditBranchPage({
                       ))}
                     </SelectContent>
                   </Select>
+                  <input type="hidden" name="district_id" value={formData.district_id} />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="subdistrict">Kelurahan/Desa</Label>
@@ -384,6 +380,7 @@ export default function EditBranchPage({
                       ))}
                     </SelectContent>
                   </Select>
+                  <input type="hidden" name="subdistrict_id" value={formData.subdistrict_id} />
                 </div>
               </div>
 
@@ -391,6 +388,7 @@ export default function EditBranchPage({
                 <Label htmlFor="country">Negara</Label>
                 <Input
                   id="country"
+                  name="country"
                   value={formData.country}
                   onChange={(e) => setFormData({ ...formData, country: e.target.value })}
                 />
@@ -409,6 +407,7 @@ export default function EditBranchPage({
                 <Label htmlFor="phone">Telepon</Label>
                 <Input
                   id="phone"
+                  name="phone"
                   type="tel"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -418,6 +417,7 @@ export default function EditBranchPage({
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
+                  name="email"
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -444,19 +444,10 @@ export default function EditBranchPage({
           </Card>
         </div>
 
-        {error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
+        {state?.error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{state.error}</div>}
 
         <div className="mt-6 flex items-center gap-4">
-          <Button type="submit" disabled={isLoading}>
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Menyimpan...
-              </>
-            ) : (
-              "Simpan Perubahan"
-            )}
-          </Button>
+          <SubmitButton />
           <Link href={`/branches/${id}`}>
             <Button type="button" variant="outline">
               Batal
@@ -465,5 +456,21 @@ export default function EditBranchPage({
         </div>
       </form>
     </div>
+  )
+}
+
+function SubmitButton() {
+  const { pending } = useFormStatus()
+  return (
+    <Button type="submit" disabled={pending}>
+      {pending ? (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Menyimpan...
+        </>
+      ) : (
+        "Simpan Perubahan"
+      )}
+    </Button>
   )
 }
