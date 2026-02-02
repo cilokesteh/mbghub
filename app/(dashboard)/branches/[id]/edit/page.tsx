@@ -63,6 +63,27 @@ export default function EditBranchPage({
 
   useEffect(() => {
     async function fetchData() {
+      // Check ownership first
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+        if (profile?.role === "organization") {
+          const { data: orgUser } = await supabase
+            .from("organization_users")
+            .select("organization_id")
+            .eq("user_id", user.id)
+            .single()
+
+          // We need to fetch the branch to check organization_id early
+          const { data: checkBranch } = await supabase.from("branches").select("organization_id").eq("id", id).single()
+
+          if (checkBranch && checkBranch.organization_id !== orgUser?.organization_id) {
+            router.push("/branches")
+            return
+          }
+        }
+      }
+
       // Load provinces first
       const { data: provData } = await supabase.from("provinces").select("id, name").order("name")
       if (provData) setProvinces(provData)

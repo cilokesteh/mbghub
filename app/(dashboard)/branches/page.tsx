@@ -18,12 +18,34 @@ export default async function BranchesPage({
   const start = (page - 1) * pageSize
   const end = start + pageSize - 1
 
+  // Fetch user profile to check role
+  const { data: { user } } = await supabase.auth.getUser()
+  let organizationId = null
+
+  if (user) {
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (profile?.role === "organization") {
+      const { data: orgUser } = await supabase
+        .from("organization_users")
+        .select("organization_id")
+        .eq("user_id", user.id)
+        .single()
+      organizationId = orgUser?.organization_id
+    }
+  }
+
   // Fetch branches with pagination
-  const { data: branches, count } = await supabase
+  let query = supabase
     .from("branches")
     .select("*", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(start, end)
+
+  if (organizationId) {
+    query = query.eq("organization_id", organizationId)
+  }
+
+  const { data: branches, count } = await query
 
   const totalPages = count ? Math.ceil(count / pageSize) : 1
 

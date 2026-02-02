@@ -20,6 +20,25 @@ export default async function BranchDetailPage({
     notFound()
   }
 
+  // Ownership check
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) {
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (profile?.role === "organization") {
+      const { data: orgUser } = await supabase
+        .from("organization_users")
+        .select("organization_id")
+        .eq("user_id", user.id)
+        .single()
+
+      if (branch.organization_id !== orgUser?.organization_id) {
+        // Redirect to list if trying to access another organization's branch
+        const { redirect } = await import("next/navigation")
+        redirect("/branches")
+      }
+    }
+  }
+
   // Fetch related data
   const [{ data: staffMembers }, { count: orderCount }, { count: requestCount }] = await Promise.all([
     supabase.from("profiles").select("*").eq("branch_id", id),

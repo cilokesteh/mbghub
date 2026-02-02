@@ -2,7 +2,8 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useState, useActionState } from "react"
+import { useFormStatus } from "react-dom"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -14,18 +15,10 @@ import { ArrowLeft, Loader2, MapPin } from "lucide-react"
 import Link from "next/link"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useEffect } from "react"
+import { createBranch } from "./actions"
 
 export default function NewBranchPage() {
-  const router = useRouter()
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  // Location Data States
-  const [provinces, setProvinces] = useState<{ id: string; name: string }[]>([])
-  const [cities, setCities] = useState<{ id: string; name: string }[]>([])
-  const [districts, setDistricts] = useState<{ id: string; name: string }[]>([])
-  const [subdistricts, setSubdistricts] = useState<{ id: string; name: string }[]>([])
-
+  const router = useRouter() // Keep router for cancel button if needed, though successful action redirects
   const [formData, setFormData] = useState({
     name: "",
     address: "",
@@ -42,18 +35,31 @@ export default function NewBranchPage() {
     is_active: true,
     organization_id: "",
   })
+
+  // State for populating dropdowns
+  const [provinces, setProvinces] = useState<{ id: string; name: string }[]>([])
+  const [cities, setCities] = useState<{ id: string; name: string }[]>([])
+  const [districts, setDistricts] = useState<{ id: string; name: string }[]>([])
+  const [subdistricts, setSubdistricts] = useState<{ id: string; name: string }[]>([])
   const [organizations, setOrganizations] = useState<{ id: string; name: string }[]>([])
 
   const [userRole, setUserRole] = useState<string | null>(null)
-  const [userId, setUserId] = useState<string | null>(null)
 
   const supabase = createClient()
+
+  const [isLoading, setIsLoading] = useState(false) // Local loading state for fetching data, submit loading is handled by form status if we used useFormStatus, but we are using controlled submit wrapper here for now or standard form action.
+
+  // We'll use a wrapper to submit the form data to server action
+  // to avoid large refactor of controlled inputs into native form inputs with hidden fields for everything right now,
+  // although switching to native form inputs is better for server actions.
+  // Given the complexity of dependent dropdowns, we will stick to controlled state and append to FormData.
+
+  const [state, formAction] = useActionState(createBranch, null)
 
   useEffect(() => {
     async function getUser() {
       const { data: { user } } = await supabase.auth.getUser()
       if (user) {
-        setUserId(user.id)
         const { data } = await supabase.from("profiles").select("role").eq("id", user.id).single()
         if (data) setUserRole(data.role)
       }
@@ -100,94 +106,11 @@ export default function NewBranchPage() {
     if (data) setSubdistricts(data)
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
-    setError(null)
-
-    // Validate coordinates
-    const lat = Number.parseFloat(formData.latitude)
-    const lng = Number.parseFloat(formData.longitude)
-
-    if (isNaN(lat) || isNaN(lng)) {
-      setError("Harap masukkan koordinat yang valid")
-      setIsLoading(false)
-      return
-    }
-
-    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-      setError("Koordinat di luar jangkauan")
-      setIsLoading(false)
-      return
-    }
-
-    try {
-      // Get names for the IDs to populate text columns
-      const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
-      const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
-      const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
-      const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
-
-      // Use direct insert or similar pattern as organization
-      // Note: user mentioned rpc create_branch_with_coords, but also that we extended columns.
-      // Better to use direct insert to ensure all fields are mapped correctly if RPC is outdated.
-      // Checking the existing code, RPC `create_branch_with_coords` was used as primary, followed by direct insert fallback.
-      // Since we added new columns, the RPC might not cover them unless updated.
-      // We will perform direct insert which is safer for these new columns.
-
-      const { data: newBranch, error: insertError } = await supabase.from("branches").insert({
-        name: formData.name,
-        address: formData.address,
-        subdistrict_id: formData.subdistrict_id || null,
-        district_id: formData.district_id || null,
-        city_id: formData.city_id || null,
-        province_id: formData.province_id || null,
-        subdistrict: subdistrictName,
-        district: districtName,
-        city: cityName,
-        province: provinceName,
-        country: formData.country,
-        phone: formData.phone,
-        email: formData.email,
-        coords: `SRID=4326;POINT(${lng} ${lat})`,
-        timezone: formData.timezone,
-        is_active: formData.is_active,
-        organization_id: formData.organization_id || null,
-      })
-        .select("id")
-        .single()
-
-      if (insertError) throw insertError
-
-      // Add user to branch_users if successful and user has relevant role
-      if (newBranch && userId) {
-        // We typically add the user if they are a branch role, but maybe not if they are admin/org?
-        // Following supplier logic: userRole === "supplier"
-        // Here, we check if the user is one of the branch roles.
-        const isBranchRole = ["head_branch", "nutritionist_branch", "accountant_branch"].includes(userRole || "")
-
-        if (isBranchRole) {
-          const { error: userError } = await supabase.from("branch_users").insert({
-            branch_id: newBranch.id,
-            user_id: userId,
-            role: "owner" // Defaulting to owner for the creator
-          })
-
-          if (userError) {
-            console.error("Error linking user to branch:", userError)
-          }
-        }
-      }
-
-      router.push("/branches")
-      router.refresh()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal membuat SPPG")
-      console.log(err)
-    } finally {
-      setIsLoading(false)
-    }
-  }
+  // Get names for hidden inputs
+  const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
+  const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
+  const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
+  const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
 
   return (
     <div className="space-y-6">
@@ -203,7 +126,21 @@ export default function NewBranchPage() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit}>
+      <form action={formAction}>
+        {/* Hidden inputs to pass state to server action */}
+        <input type="hidden" name="province" value={provinceName} />
+        <input type="hidden" name="city" value={cityName} />
+        <input type="hidden" name="district" value={districtName} />
+        <input type="hidden" name="subdistrict" value={subdistrictName} />
+        <input type="hidden" name="is_active" value={String(formData.is_active)} />
+
+        {/* Only include organization_id if user is NOT organization role (so others can select) */}
+        {/* Actually, if user IS organization role, we intentionally omit this field so backend lookup takes over. */}
+        {/* If user is NOT organization role, we include the selected value. */}
+        {userRole !== "organization" && (
+          <input type="hidden" name="organization_id" value={formData.organization_id} />
+        )}
+
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Basic Information */}
           <Card>
@@ -212,29 +149,33 @@ export default function NewBranchPage() {
               <CardDescription>Masukkan detail SPPG</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-2">
-                <Label htmlFor="organization">Yayasan (Opsional)</Label>
-                <Select
-                  value={formData.organization_id}
-                  onValueChange={(value) => setFormData({ ...formData, organization_id: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Pilih Yayasan" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {organizations.map((org) => (
-                      <SelectItem key={org.id} value={org.id}>
-                        {org.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+
+              {userRole !== "organization" && (
+                <div className="grid gap-2">
+                  <Label htmlFor="organization">Yayasan (Opsional)</Label>
+                  <Select
+                    value={formData.organization_id}
+                    onValueChange={(value) => setFormData({ ...formData, organization_id: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Pilih Yayasan" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {organizations.map((org) => (
+                        <SelectItem key={org.id} value={org.id}>
+                          {org.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
 
               <div className="grid gap-2">
                 <Label htmlFor="name">Nama SPPG *</Label>
                 <Input
                   id="name"
+                  name="name"
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -245,6 +186,7 @@ export default function NewBranchPage() {
                 <Label htmlFor="address">Alamat</Label>
                 <Input
                   id="address"
+                  name="address"
                   value={formData.address}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                   placeholder="Alamat jalan"
@@ -264,6 +206,7 @@ export default function NewBranchPage() {
                       ))}
                     </SelectContent>
                   </Select>
+                  <input type="hidden" name="province_id" value={formData.province_id} />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="city">Kota/Kabupaten *</Label>
@@ -277,6 +220,7 @@ export default function NewBranchPage() {
                       ))}
                     </SelectContent>
                   </Select>
+                  <input type="hidden" name="city_id" value={formData.city_id} />
                 </div>
               </div>
 
@@ -293,6 +237,7 @@ export default function NewBranchPage() {
                       ))}
                     </SelectContent>
                   </Select>
+                  <input type="hidden" name="district_id" value={formData.district_id} />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="subdistrict">Kelurahan/Desa</Label>
@@ -306,6 +251,7 @@ export default function NewBranchPage() {
                       ))}
                     </SelectContent>
                   </Select>
+                  <input type="hidden" name="subdistrict_id" value={formData.subdistrict_id} />
                 </div>
               </div>
 
@@ -313,6 +259,7 @@ export default function NewBranchPage() {
                 <Label htmlFor="country">Negara</Label>
                 <Input
                   id="country"
+                  name="country"
                   value={formData.country}
                   onChange={(e) => setFormData({ ...formData, country: e.target.value })}
                 />
@@ -331,6 +278,7 @@ export default function NewBranchPage() {
                 <Label htmlFor="phone">Telepon</Label>
                 <Input
                   id="phone"
+                  name="phone"
                   type="tel"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -341,6 +289,7 @@ export default function NewBranchPage() {
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
+                  name="email"
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -352,6 +301,7 @@ export default function NewBranchPage() {
                   <Label htmlFor="latitude">Latitude *</Label>
                   <Input
                     id="latitude"
+                    name="latitude"
                     required
                     type="number"
                     step="any"
@@ -364,6 +314,7 @@ export default function NewBranchPage() {
                   <Label htmlFor="longitude">Longitude *</Label>
                   <Input
                     id="longitude"
+                    name="longitude"
                     required
                     type="number"
                     step="any"
@@ -372,6 +323,7 @@ export default function NewBranchPage() {
                     placeholder="106.8456"
                   />
                 </div>
+                <input type="hidden" name="timezone" value={formData.timezone} />
               </div>
               <div className="rounded-lg border border-border p-3 bg-muted/50">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -394,19 +346,10 @@ export default function NewBranchPage() {
           </Card>
         </div>
 
-        {error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
+        {state?.error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{state.error}</div>}
 
         <div className="mt-6 flex items-center gap-4">
-          <Button type="submit" disabled={isLoading}>
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Membuat...
-              </>
-            ) : (
-              "Buat SPPG"
-            )}
-          </Button>
+          <SubmitButton />
           <Link href="/branches">
             <Button type="button" variant="outline">
               Batal
@@ -415,5 +358,21 @@ export default function NewBranchPage() {
         </div>
       </form>
     </div>
+  )
+}
+
+function SubmitButton() {
+  const { pending } = useFormStatus()
+  return (
+    <Button type="submit" disabled={pending}>
+      {pending ? (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Membuat...
+        </>
+      ) : (
+        "Buat SPPG"
+      )}
+    </Button>
   )
 }
