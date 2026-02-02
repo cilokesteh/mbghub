@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, Building2, MapPin, Phone, Mail, Users, ShoppingCart, Clock, Edit } from "lucide-react"
+import { ArrowLeft, Building2, MapPin, Phone, Mail, ShoppingCart, Clock, Edit, School } from "lucide-react"
 import Link from "next/link"
 
 export default async function BranchDetailPage({
@@ -40,8 +40,8 @@ export default async function BranchDetailPage({
   }
 
   // Fetch related data
-  const [{ data: staffMembers }, { count: orderCount }, { count: requestCount }] = await Promise.all([
-    supabase.from("profiles").select("*").eq("branch_id", id),
+  const [{ data: schools }, { count: orderCount }, { count: requestCount }] = await Promise.all([
+    supabase.from("schools").select("*").eq("branch_id", id).order("name"),
     supabase.from("orders").select("*", { count: "exact", head: true }).eq("branch_id", id),
     supabase.from("purchase_requests").select("*", { count: "exact", head: true }).eq("branch_id", id),
   ])
@@ -79,11 +79,11 @@ export default async function BranchDetailPage({
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Anggota Staf</CardTitle>
-            <Users className="h-5 w-5 text-primary" />
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total Sekolah</CardTitle>
+            <School className="h-5 w-5 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{staffMembers?.length || 0}</div>
+            <div className="text-3xl font-bold">{schools?.length || 0}</div>
           </CardContent>
         </Card>
         <Card>
@@ -154,38 +154,43 @@ export default async function BranchDetailPage({
           </CardContent>
         </Card>
 
-        {/* Staff Members */}
+        {/* Schools List */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Anggota Staf</CardTitle>
-              <CardDescription>Orang yang ditugaskan ke cabang ini</CardDescription>
+              <CardTitle>Daftar Sekolah</CardTitle>
+              <CardDescription>Sekolah yang terdaftar di cabang ini</CardDescription>
             </div>
+            <Link href="/schools">
+              <Button variant="ghost" size="sm">Lihat Semua</Button>
+            </Link>
           </CardHeader>
           <CardContent>
-            {staffMembers && staffMembers.length > 0 ? (
+            {schools && schools.length > 0 ? (
               <div className="space-y-3">
-                {staffMembers.map((staff) => (
-                  <div key={staff.id} className="flex items-center justify-between">
+                {schools.map((school) => (
+                  <div key={school.id} className="flex items-center justify-between rounded-lg border p-3">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-medium">
-                        {staff.full_name?.charAt(0) || staff.email.charAt(0).toUpperCase()}
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        <School className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="font-medium text-sm">{staff.full_name || "Tanpa Nama"}</p>
-                        <p className="text-xs text-muted-foreground">{staff.email}</p>
+                        <p className="font-medium text-sm">{school.name}</p>
+                        <p className="text-xs text-muted-foreground truncate max-w-[200px]">
+                          {[school.education_type, school.subdistrict, school.city].filter(Boolean).join(" • ")}
+                        </p>
                       </div>
                     </div>
-                    <Badge variant="secondary" className="capitalize">
-                      {staff.role.replace("_", " ")}
+                    <Badge variant={school.status === 'A' ? "default" : "secondary"}>
+                      {school.education_type || "Sekolah"}
                     </Badge>
                   </div>
                 ))}
               </div>
             ) : (
               <div className="text-center py-6">
-                <Users className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
-                <p className="text-sm text-muted-foreground">Tidak ada staf yang ditugaskan</p>
+                <School className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">Tidak ada sekolah yang terdaftar</p>
               </div>
             )}
           </CardContent>
