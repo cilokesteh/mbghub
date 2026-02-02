@@ -64,6 +64,27 @@ export default function EditSchoolPage({
 
     useEffect(() => {
         async function fetchData() {
+            // Check ownership first
+            const { data: { user } } = await supabase.auth.getUser()
+            if (user) {
+                const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+                if (profile?.role === "head_branch") {
+                    const { data: branchUser } = await supabase
+                        .from("branch_users")
+                        .select("branch_id")
+                        .eq("user_id", user.id)
+                        .single()
+
+                    // Need to fetch school branch_id early for check
+                    const { data: checkSchool } = await supabase.from("schools").select("branch_id").eq("id", id).single()
+
+                    if (checkSchool && checkSchool.branch_id !== branchUser?.branch_id) {
+                        router.push("/schools")
+                        return
+                    }
+                }
+            }
+
             // Load branches and provinces first
             const [branchesRes, provRes] = await Promise.all([
                 supabase.from("branches").select("id, name").eq("is_active", true).order("name"),

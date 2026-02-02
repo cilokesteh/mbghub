@@ -18,12 +18,34 @@ export default async function SchoolsPage({
     const start = (page - 1) * pageSize
     const end = start + pageSize - 1
 
+    // Fetch user profile to check role
+    const { data: { user } } = await supabase.auth.getUser()
+    let branchId = null
+
+    if (user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+        if (profile?.role === "head_branch") {
+            const { data: branchUser } = await supabase
+                .from("branch_users")
+                .select("branch_id")
+                .eq("user_id", user.id)
+                .single()
+            branchId = branchUser?.branch_id
+        }
+    }
+
     // Fetch schools with pagination
-    const { data: schools, count } = await supabase
+    let query = supabase
         .from("schools")
         .select("*, branches(name)", { count: "exact" })
         .order("created_at", { ascending: false })
         .range(start, end)
+
+    if (branchId) {
+        query = query.eq("branch_id", branchId)
+    }
+
+    const { data: schools, count } = await query
 
     const totalPages = count ? Math.ceil(count / pageSize) : 1
 

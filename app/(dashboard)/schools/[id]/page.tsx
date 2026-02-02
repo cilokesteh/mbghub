@@ -24,6 +24,25 @@ export default async function SchoolDetailPage({
         notFound()
     }
 
+    // Ownership check
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+        if (profile?.role === "head_branch") {
+            const { data: branchUser } = await supabase
+                .from("branch_users")
+                .select("branch_id")
+                .eq("user_id", user.id)
+                .single()
+
+            if (school.branch_id !== branchUser?.branch_id) {
+                // Redirect if trying to access another branch's school
+                const { redirect } = await import("next/navigation")
+                redirect("/schools")
+            }
+        }
+    }
+
     // Fetch related users (School users)
     const { data: schoolUsers } = await supabase
         .from("school_users")
