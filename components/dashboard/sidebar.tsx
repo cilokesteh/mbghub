@@ -45,7 +45,6 @@ const navigation = [
 
 const adminNavigation = [
   { name: "Pengguna", href: "/users", icon: Users },
-  { name: "Pengaturan", href: "/settings", icon: Settings },
 ]
 
 export function Sidebar({ user, supplierId }: SidebarProps) {
@@ -172,34 +171,47 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
             })}
           </ul>
 
-          {isAdmin && (
-            <>
-              <div className="my-4 px-4">
-                <div className="border-t border-sidebar-border" />
-              </div>
-              <ul className="space-y-1 px-2">
-                {adminNavigation.map((item) => {
-                  const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
-                  return (
-                    <li key={item.name}>
-                      <Link
-                        href={item.href}
-                        className={cn(
-                          "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                          isActive
-                            ? "bg-primary text-primary-foreground"
-                            : "text-sidebar-foreground hover:bg-sidebar-border",
-                        )}
-                      >
-                        <item.icon className="h-5 w-5 shrink-0" />
-                        {!collapsed && <span>{item.name}</span>}
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
-            </>
-          )}
+          <div className="my-4 px-4">
+            <div className="border-t border-sidebar-border" />
+          </div>
+
+          <ul className="space-y-1 px-2">
+            <li>
+              <Link
+                href="/settings"
+                className={cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  pathname === "/settings"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-sidebar-foreground hover:bg-sidebar-border",
+                )}
+              >
+                <Settings className="h-5 w-5 shrink-0" />
+                {!collapsed && <span>Pengaturan</span>}
+              </Link>
+            </li>
+
+            {isAdmin &&
+              adminNavigation.map((item) => {
+                const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
+                return (
+                  <li key={item.name}>
+                    <Link
+                      href={item.href}
+                      className={cn(
+                        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                        isActive
+                          ? "bg-primary text-primary-foreground"
+                          : "text-sidebar-foreground hover:bg-sidebar-border",
+                      )}
+                    >
+                      <item.icon className="h-5 w-5 shrink-0" />
+                      {!collapsed && <span>{item.name}</span>}
+                    </Link>
+                  </li>
+                )
+              })}
+          </ul>
         </nav>
 
         {/* User section */}
