@@ -51,7 +51,7 @@ CREATE POLICY "Admins, organizations, and branches can view branches" ON public.
     OR EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role IN ('admin', 'organization', 'head_branch')
+      AND role IN ('admin', 'organization', 'branch')
     )
   );
 
@@ -60,7 +60,7 @@ CREATE POLICY "Admins, organizations, and branches can insert branches" ON publi
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role IN ('admin', 'organization', 'head_branch')
+      AND role IN ('admin', 'organization', 'branch')
     )
   );
 
@@ -69,7 +69,7 @@ CREATE POLICY "Admins, organizations and branches owners can update branches" ON
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role IN ('admin', 'organization', 'head_branch')
+      AND role IN ('admin', 'organization', 'branch')
     )
     OR EXISTS (
       SELECT 1 FROM public.branch_users 
@@ -93,7 +93,7 @@ CREATE POLICY "Admins and branches can insert branch users" ON public.branch_use
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role IN ('admin', 'head_branch')
+      AND role IN ('admin', 'branch')
     )
   );
 
@@ -103,6 +103,6 @@ CREATE POLICY "Admins and branch owners can manage branch users" ON public.branc
     OR EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role IN ('admin', 'head_branch')
+      AND role IN ('admin', 'branch')
     )
   );

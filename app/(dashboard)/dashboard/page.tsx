@@ -33,7 +33,7 @@ export default async function DashboardPage() {
     } else {
       redirect("/suppliers/new")
     }
-  } else if (profile?.role === "head_branch") {
+  } else if (profile?.role === "branch") {
     const { data: branchUser } = await supabase
       .from("branch_users")
       .select("branch_id")

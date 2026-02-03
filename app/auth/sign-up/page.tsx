@@ -19,7 +19,7 @@ export default function SignUpPage() {
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [fullName, setFullName] = useState("")
-  const [role, setRole] = useState<string>("accountant_branch")
+  const [role, setRole] = useState<string>("branch")
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
@@ -128,9 +128,7 @@ export default function SignUpPage() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="organization">Yayasan</SelectItem>
-                        <SelectItem value="head_branch">Kepala SPPG</SelectItem>
-                        <SelectItem value="nutritionist_branch">Ahli Gizi SPPG</SelectItem>
-                        <SelectItem value="accountant_branch">Akuntan SPPG</SelectItem>
+                        <SelectItem value="branch">Staf SPPG</SelectItem>
                         <SelectItem value="supplier">Pemasok</SelectItem>
                         <SelectItem value="school">Sekolah</SelectItem>
                         <SelectItem value="central_supervisor">BGN</SelectItem>

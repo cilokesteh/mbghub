@@ -68,7 +68,7 @@ export default function EditSchoolPage({
             const { data: { user } } = await supabase.auth.getUser()
             if (user) {
                 const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-                if (profile?.role === "head_branch") {
+                if (profile?.role === "branch") {
                     const { data: branchUser } = await supabase
                         .from("branch_users")
                         .select("branch_id")

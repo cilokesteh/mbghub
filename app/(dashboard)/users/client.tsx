@@ -57,9 +57,7 @@ interface UsersClientProps {
 const roles = [
   { value: "admin", label: "Administrator", icon: Shield },
   { value: "organization", label: "Yayasan", icon: Landmark },
-  { value: "head_branch", label: "Kepala SPPG", icon: Building2 },
-  { value: "nutritionist_branch", label: "Ahli Gizi SPPG", icon: Building2 },
-  { value: "accountant_branch", label: "Akuntan SPPG", icon: Building2 },
+  { value: "branch", label: "Staf SPPG", icon: Building2 },
   { value: "supplier", label: "Pemasok", icon: Truck },
   { value: "school", label: "Sekolah", icon: School },
   { value: "central_supervisor", label: "BGN", icon: NotebookPen },
@@ -100,9 +98,7 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
     total: users.length,
     admins: users.filter((u) => u.role === "admin").length,
     organizations: users.filter((u) => u.role === "organization").length,
-    headBranchs: users.filter((u) => u.role === "head_branch").length,
-    nutritionistBranchs: users.filter((u) => u.role === "nutritionist_branch").length,
-    accountantBranchs: users.filter((u) => u.role === "accountant_branch").length,
+    branchStaff: users.filter((u) => u.role === "branch").length,
     suppliers: users.filter((u) => u.role === "supplier").length,
     schools: users.filter((u) => u.role === "school").length,
     centralSupervisors: users.filter((u) => u.role === "central_supervisor").length,
@@ -230,29 +226,11 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Kepala SPPG</CardTitle>
+            <CardTitle className="text-sm font-medium">Staf SPPG</CardTitle>
             <Building2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.headBranchs}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Ahli Gizi SPPG</CardTitle>
-            <Building2 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.nutritionistBranchs}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Akuntan SPPG</CardTitle>
-            <Building2 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.accountantBranchs}</div>
+            <div className="text-2xl font-bold">{stats.branchStaff}</div>
           </CardContent>
         </Card>
         <Card>

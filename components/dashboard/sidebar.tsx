@@ -65,9 +65,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
   const isSchool = user?.role === "school"
   const isCentralSupervisor = user?.role === "central_supervisor"
   const isRegionalSupervisor = user?.role === "regional_supervisor"
-  const isHeadBranch = user?.role === "head_branch"
-  const isNutritionistBranch = user?.role === "nutritionist_branch"
-  const isAccountantBranch = user?.role === "accountant_branch"
+  const isBranch = user?.role === "branch"
 
   let filteredNavigation = navigation
 
@@ -89,7 +87,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
     filteredNavigation = navigation.filter((item) =>
       ["/dashboard", "/organizations", "/branches", "/schools", "/analytics"].includes(item.href),
     )
-  } else if (isHeadBranch || isNutritionistBranch || isAccountantBranch) {
+  } else if (isBranch) {
     filteredNavigation = navigation.filter((item) =>
       ["/dashboard", "/schools", "/products", "/requests"].includes(item.href),
     )
@@ -150,7 +148,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
               // Special handling for roles that redirect from dashboard
               if (item.href === "/dashboard") {
                 if (isOrganization && pathname.startsWith("/organizations")) isActive = true
-                if ((isHeadBranch || isNutritionistBranch || isAccountantBranch) && pathname.startsWith("/branches"))
+                if (isBranch && pathname.startsWith("/branches"))
                   isActive = true
                 if (isSupplier && pathname.startsWith("/suppliers") && !pathname.includes("/products")) isActive = true
               }

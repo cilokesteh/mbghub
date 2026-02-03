@@ -132,7 +132,7 @@ export async function createBranch(prevState: any, formData: FormData) {
 
         // 6. Link user to branch
         // Logic from original file: check if userRole is one of branch roles
-        const isBranchRole = ["head_branch", "nutritionist_branch", "accountant_branch"].includes(userRole || "")
+        const isBranchRole = userRole === "branch"
         if (isBranchRole && newBranch) {
             const { error: userError } = await supabase.from("branch_users").insert({
                 branch_id: newBranch.id,

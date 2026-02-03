@@ -23,14 +23,16 @@ export default async function SchoolsPage({
     let branchId = null
 
     if (user) {
-        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-        if (profile?.role === "head_branch") {
-            const { data: branchUser } = await supabase
-                .from("branch_users")
-                .select("branch_id")
-                .eq("user_id", user.id)
-                .single()
-            branchId = branchUser?.branch_id
+        if (user) {
+            const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+            if (profile?.role === "branch") {
+                const { data: branchUser } = await supabase
+                    .from("branch_users")
+                    .select("branch_id")
+                    .eq("user_id", user.id)
+                    .single()
+                branchId = branchUser?.branch_id
+            }
         }
     }
 

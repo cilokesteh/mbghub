@@ -57,12 +57,12 @@ ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.supplier_products ENABLE ROW LEVEL SECURITY;
 
 -- Products policies
-CREATE POLICY "Admins, organizations and head branches can view products" ON public.products
+CREATE POLICY "Admins, organizations and branches can view products" ON public.products
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role IN ('admin', 'organization', 'head_branch')
+      AND role IN ('admin', 'organization', 'branch')
     )
   );
 

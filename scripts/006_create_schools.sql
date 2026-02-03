@@ -55,48 +55,64 @@ ALTER TABLE public.schools ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.school_users ENABLE ROW LEVEL SECURITY;
 
 -- School policies
-CREATE POLICY "Admins and head branches can view active schools" ON public.schools
-  FOR SELECT USING (is_active = true OR EXISTS (
-    SELECT 1 FROM public.profiles
-    WHERE id = auth.uid() 
-    AND role IN ('admin', 'head_branch')
-  ));
+CREATE POLICY "Admins, branches and schools can view active schools" ON public.schools
+  FOR SELECT USING (
+    is_active = true
+    OR EXISTS (
+      SELECT 1 FROM public.profiles
+      WHERE id = auth.uid() 
+      AND role IN ('admin', 'branch', 'school')
+    )
+  );
 
-CREATE POLICY "Admins can insert schools" ON public.schools
+CREATE POLICY "Admins, branches and schools can insert schools" ON public.schools
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role = 'admin'
+      AND role IN ('admin', 'branch', 'school')
     )
   );
 
-CREATE POLICY "Admins and school owners can update schools" ON public.schools
+CREATE POLICY "Admins, branches and school owners can update schools" ON public.schools
   FOR UPDATE USING (
     EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role = 'admin'
+      AND role IN ('admin', 'branch', 'school')
     )
-    OR (id = auth.uid())
+    OR EXISTS (
+      SELECT 1 FROM public.school_users 
+      WHERE user_id = auth.uid() 
+      AND school_id = schools.id
+    )
+  );
+
+CREATE POLICY "Admins and branches can delete schools" ON public.schools
+  FOR DELETE USING (
+    EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE id = auth.uid() 
+      AND role IN ('admin', 'branch')
+    )
   );
 
 -- School users policies
-CREATE POLICY "Admins and school owners can view school users" ON public.school_users
-  FOR SELECT USING (
+CREATE POLICY "Admins and schools can insert school users" ON public.school_users
+  FOR INSERT WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE id = auth.uid() 
+      AND role IN ('admin', 'school')
+    )
+  );
+
+CREATE POLICY "Admins and school owners can manage school users" ON public.school_users
+  FOR ALL USING (
     user_id = auth.uid()
     OR EXISTS (
       SELECT 1 FROM public.profiles 
       WHERE id = auth.uid() 
-      AND role = 'admin'
-    )
-  );
-
-CREATE POLICY "Admins can manage school users" ON public.school_users
-  FOR ALL USING (
-    EXISTS (
-      SELECT 1 FROM public.profiles 
-      WHERE id = auth.uid() 
-      AND role = 'admin'
+      AND role IN ('admin', 'school')
     )
   );
