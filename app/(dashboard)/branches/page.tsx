@@ -51,13 +51,13 @@ export default async function BranchesPage({
 
   // Get user counts per branch
   // Note: Optimally we should only fetch for displayed branches, but keeping simple logic for now
-  const { data: userCounts } = await supabase.from("profiles").select("branch_id")
+  const { data: userCounts } = await supabase.from("branch_users").select("branch_id")
 
   const branchUserCounts =
     userCounts?.reduce(
-      (acc, profile) => {
-        if (profile.branch_id) {
-          acc[profile.branch_id] = (acc[profile.branch_id] || 0) + 1
+      (acc, entry) => {
+        if (entry.branch_id) {
+          acc[entry.branch_id] = (acc[entry.branch_id] || 0) + 1
         }
         return acc
       },
