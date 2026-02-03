@@ -57,6 +57,18 @@ export default async function DashboardPage() {
     } else {
       redirect("/organizations/new")
     }
+  } else if (profile?.role === "school") {
+    const { data: schoolUser } = await supabase
+      .from("school_users")
+      .select("school_id")
+      .eq("user_id", user.id)
+      .single()
+
+    if (schoolUser) {
+      redirect(`/schools/${schoolUser.school_id}`)
+    } else {
+      redirect("/schools/new")
+    }
   }
 
   // Fetch counts and stats
