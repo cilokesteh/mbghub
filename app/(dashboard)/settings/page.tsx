@@ -16,8 +16,6 @@ type Profile = {
   email: string
   full_name: string | null
   role: string
-  branch_id: string | null
-  branches: { name: string } | null
 }
 
 export default function SettingsPage() {
@@ -36,8 +34,8 @@ export default function SettingsPage() {
       if (!user) return
 
       const { data } = await supabase
-        .from("users")
-        .select("id, email, full_name, role, branch_id, branches (name)")
+        .from("profiles")
+        .select("id, email, full_name, role")
         .eq("id", user.id)
         .single()
 
@@ -54,7 +52,7 @@ export default function SettingsPage() {
     if (!profile) return
     setSaving(true)
 
-    await supabase.from("users").update({ full_name: fullName }).eq("id", profile.id)
+    await supabase.from("profiles").update({ full_name: fullName }).eq("id", profile.id)
 
     setProfile((prev) => (prev ? { ...prev, full_name: fullName } : null))
     setSaving(false)
@@ -126,15 +124,6 @@ export default function SettingsPage() {
               {profile?.role?.replace("_", " ")}
             </Badge>
           </div>
-          {profile?.branch_id && (
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-medium">Cabang Ditugaskan</p>
-                <p className="text-sm text-muted-foreground">Lokasi utama Anda</p>
-              </div>
-              <Badge variant="outline">{profile.branches?.name || "Tidak Diketahui"}</Badge>
-            </div>
-          )}
         </CardContent>
       </Card>
 
