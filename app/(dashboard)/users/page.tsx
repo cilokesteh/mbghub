@@ -19,14 +19,11 @@ export default async function UsersPage() {
     redirect("/dashboard")
   }
 
-  // Fetch all users with their branch info
+  // Fetch all users
   const { data: users } = await supabase
     .from("profiles")
     .select("*")
     .order("created_at", { ascending: false })
 
-  // Fetch branches for the form
-  const { data: branches } = await supabase.from("branches").select("id, name").eq("is_active", true).order("name")
-
-  return <UsersClient users={users || []} branches={branches || []} currentUserRole={profile?.role} />
+  return <UsersClient users={users || []} currentUserRole={profile?.role} />
 }

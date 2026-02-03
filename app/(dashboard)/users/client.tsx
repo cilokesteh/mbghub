@@ -31,11 +31,6 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Search, MoreHorizontal, Pencil, Trash2, Users, Shield, Building2, Truck, School, NotebookPen, Landmark } from "lucide-react"
 
-interface Branch {
-  id: string
-  name: string
-}
-
 interface User {
   id: string
   email: string
@@ -43,14 +38,11 @@ interface User {
   role: string
   phone: string | null
   avatar_url: string | null
-  branch_id: string | null
-  branch: Branch | null
   created_at: string
 }
 
 interface UsersClientProps {
   users: User[]
-  branches: Branch[]
   currentUserRole: string
 }
 
@@ -64,7 +56,7 @@ const roles = [
   { value: "regional_supervisor", label: "Kepala Daerah", icon: NotebookPen },
 ]
 
-export function UsersClient({ users: initialUsers, branches, currentUserRole }: UsersClientProps) {
+export function UsersClient({ users: initialUsers, currentUserRole }: UsersClientProps) {
   const router = useRouter()
   const supabase = createClient()
 
@@ -81,7 +73,6 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
     full_name: "",
     phone: "",
     role: "",
-    branch_id: "",
   })
 
   // Filter users
@@ -111,7 +102,6 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
       full_name: user.full_name || "",
       phone: user.phone || "",
       role: user.role,
-      branch_id: user.branch_id || "",
     })
     setIsEditDialogOpen(true)
   }
@@ -131,7 +121,6 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
         full_name: formData.full_name || null,
         phone: formData.phone || null,
         role: formData.role,
-        branch_id: formData.branch_id || null,
         updated_at: new Date().toISOString(),
       })
       .eq("id", selectedUser.id)
@@ -146,8 +135,6 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
               full_name: formData.full_name || null,
               phone: formData.phone || null,
               role: formData.role,
-              branch_id: formData.branch_id || null,
-              branch: branches.find((b) => b.id === formData.branch_id) || null,
             }
             : u,
         ),
@@ -310,7 +297,6 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
                 <TableRow>
                   <TableHead>Pengguna</TableHead>
                   <TableHead>Peran</TableHead>
-                  <TableHead>SPPG</TableHead>
                   <TableHead>Telepon</TableHead>
                   <TableHead>Bergabung</TableHead>
                   <TableHead className="w-[70px]"></TableHead>
@@ -340,7 +326,6 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
                       <TableCell>
                         <Badge variant={getRoleBadgeVariant(user.role)}>{formatRole(user.role)}</Badge>
                       </TableCell>
-                      <TableCell>{user.branch?.name || <span className="text-muted-foreground">-</span>}</TableCell>
                       <TableCell>{user.phone || <span className="text-muted-foreground">-</span>}</TableCell>
                       <TableCell>{new Date(user.created_at).toLocaleDateString()}</TableCell>
                       <TableCell>
@@ -413,25 +398,6 @@ export function UsersClient({ users: initialUsers, branches, currentUserRole }: 
                   {roles.map((role) => (
                     <SelectItem key={role.value} value={role.value}>
                       {role.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="branch">SPPG Ditugaskan</Label>
-              <Select
-                value={formData.branch_id}
-                onValueChange={(value) => setFormData({ ...formData, branch_id: value })}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Pilih SPPG (opsional)" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Tidak ada SPPG</SelectItem>
-                  {branches.map((branch) => (
-                    <SelectItem key={branch.id} value={branch.id}>
-                      {branch.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
