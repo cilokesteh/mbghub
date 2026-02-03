@@ -20,6 +20,8 @@ export default function NewSchoolPage() {
     const [error, setError] = useState<string | null>(null)
     const [branches, setBranches] = useState<{ id: string; name: string }[]>([])
 
+    const [userRole, setUserRole] = useState<string | null>(null)
+
     // Location Data States
     const [provinces, setProvinces] = useState<{ id: string; name: string }[]>([])
     const [cities, setCities] = useState<{ id: string; name: string }[]>([])
@@ -48,14 +50,30 @@ export default function NewSchoolPage() {
     const supabase = createClient()
 
     useEffect(() => {
-        async function fetchBranches() {
+        async function fetchInitialData() {
+            // Fetch user role
+            const { data: { user } } = await supabase.auth.getUser()
+            if (user) {
+                const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+                if (profile) {
+                    setUserRole(profile.role)
+
+                    if (profile.role === "branch") {
+                        const { data: branchUser } = await supabase.from("branch_users").select("branch_id").eq("user_id", user.id).single()
+                        if (branchUser) {
+                            setFormData(prev => ({ ...prev, branch_id: branchUser.branch_id }))
+                        }
+                    }
+                }
+            }
+
             const { data: branchData } = await supabase.from("branches").select("id, name").eq("is_active", true).order("name")
             if (branchData) setBranches(branchData)
 
             const { data: provData } = await supabase.from("provinces").select("id, name").order("name")
             if (provData) setProvinces(provData)
         }
-        fetchBranches()
+        fetchInitialData()
     }, [])
 
     // Handle Location Changes
@@ -165,22 +183,26 @@ export default function NewSchoolPage() {
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div className="grid gap-2">
-                                <Label htmlFor="branch">SPPG (Branch)</Label>
-                                <Select
-                                    value={formData.branch_id}
-                                    onValueChange={(value) => setFormData({ ...formData, branch_id: value })}
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Pilih SPPG" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {branches.map((b) => (
-                                            <SelectItem key={b.id} value={b.id}>
-                                                {b.name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                {userRole !== "branch" && (
+                                    <>
+                                        <Label htmlFor="branch">SPPG (Branch)</Label>
+                                        <Select
+                                            value={formData.branch_id}
+                                            onValueChange={(value) => setFormData({ ...formData, branch_id: value })}
+                                        >
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Pilih SPPG" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {branches.map((b) => (
+                                                    <SelectItem key={b.id} value={b.id}>
+                                                        {b.name}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </>
+                                )}
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Nama Sekolah *</Label>
