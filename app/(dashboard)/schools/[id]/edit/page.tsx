@@ -36,6 +36,7 @@ export default function EditSchoolPage({
     const [isDeleting, setIsDeleting] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [branches, setBranches] = useState<{ id: string; name: string }[]>([])
+    const [userRole, setUserRole] = useState<string | null>(null)
 
     // Location Data States
     const [provinces, setProvinces] = useState<{ id: string; name: string }[]>([])
@@ -68,6 +69,8 @@ export default function EditSchoolPage({
             const { data: { user } } = await supabase.auth.getUser()
             if (user) {
                 const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+                if (profile) setUserRole(profile.role)
+
                 if (profile?.role === "branch") {
                     const { data: branchUser } = await supabase
                         .from("branch_users")
@@ -279,22 +282,26 @@ export default function EditSchoolPage({
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div className="grid gap-2">
-                                <Label htmlFor="branch">SPPG (Branch)</Label>
-                                <Select
-                                    value={formData.branch_id}
-                                    onValueChange={(value) => setFormData({ ...formData, branch_id: value })}
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Pilih SPPG" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {branches.map((b) => (
-                                            <SelectItem key={b.id} value={b.id}>
-                                                {b.name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                {userRole !== "branch" && (
+                                    <>
+                                        <Label htmlFor="branch">SPPG (Branch)</Label>
+                                        <Select
+                                            value={formData.branch_id}
+                                            onValueChange={(value) => setFormData({ ...formData, branch_id: value })}
+                                        >
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Pilih SPPG" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {branches.map((b) => (
+                                                    <SelectItem key={b.id} value={b.id}>
+                                                        {b.name}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </>
+                                )}
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Nama Sekolah *</Label>
