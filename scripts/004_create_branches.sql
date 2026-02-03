@@ -25,11 +25,6 @@ CREATE TABLE IF NOT EXISTS public.branches (
 -- Add spatial index for geospatial queries
 CREATE INDEX IF NOT EXISTS branches_coords_idx ON public.branches USING GIST (coords);
 
--- Add FK to profiles after branches exists
-ALTER TABLE public.profiles 
-  ADD CONSTRAINT profiles_branch_id_fkey 
-  FOREIGN KEY (branch_id) REFERENCES public.branches(id) ON DELETE SET NULL;
-
 -- Branch users junction table (link branches to user accounts)
 CREATE TABLE IF NOT EXISTS public.branch_users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

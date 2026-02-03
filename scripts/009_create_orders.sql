@@ -67,10 +67,7 @@ CREATE POLICY "Admins, organizations and suppliers can view orders" ON public.or
     EXISTS (
       SELECT 1 FROM public.profiles p
       WHERE p.id = auth.uid()
-      AND (
-        p.role IN ('admin', 'organization', 'supplier')
-        OR p.branch_id = orders.branch_id
-      )
+      AND p.role IN ('admin', 'organization', 'supplier')
     )
     OR EXISTS (
       SELECT 1 FROM public.supplier_users su
@@ -84,10 +81,7 @@ CREATE POLICY "Admins and organizations can create orders" ON public.orders
     EXISTS (
       SELECT 1 FROM public.profiles p
       WHERE p.id = auth.uid()
-      AND (
-        p.role = 'super_admin'
-        OR (p.role = 'organization' AND p.branch_id = orders.branch_id)
-      )
+      AND p.role IN ('admin', 'organization')
     )
   );
 
@@ -96,18 +90,12 @@ CREATE POLICY "Admins and organizations can update orders" ON public.orders
     EXISTS (
       SELECT 1 FROM public.profiles p
       WHERE p.id = auth.uid()
-      AND p.role = 'admin'
+      AND p.role IN ('admin', 'organization')
     )
     OR EXISTS (
       SELECT 1 FROM public.supplier_users su
       WHERE su.user_id = auth.uid()
       AND su.supplier_id = orders.supplier_id
-    )
-    OR EXISTS (
-      SELECT 1 FROM public.profiles p
-      WHERE p.id = auth.uid()
-      AND p.role = 'organization'
-      AND p.branch_id = orders.branch_id
     )
   );
 
@@ -121,7 +109,7 @@ CREATE POLICY "Admins, organizations and supplier can view order items" ON publi
         EXISTS (
           SELECT 1 FROM public.profiles p
           WHERE p.id = auth.uid()
-          AND (p.role IN ('admin', 'organization', 'supplier') OR p.branch_id = o.branch_id)
+          AND p.role IN ('admin', 'organization', 'supplier')
         )
         OR EXISTS (
           SELECT 1 FROM public.supplier_users su
@@ -132,15 +120,12 @@ CREATE POLICY "Admins, organizations and supplier can view order items" ON publi
     )
   );
 
-CREATE POLICY "Manage order items" ON public.order_items
+CREATE POLICY "Admins and organizations can manage order items" ON public.order_items
   FOR ALL USING (
     EXISTS (
       SELECT 1 FROM public.orders o
       JOIN public.profiles p ON p.id = auth.uid()
       WHERE o.id = order_items.order_id
-      AND (
-        p.role = 'admin'
-        OR (p.role = 'organization' AND p.branch_id = o.branch_id)
-      )
+      AND p.role IN ('admin', 'organization')
     )
   );

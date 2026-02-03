@@ -30,7 +30,7 @@ CREATE POLICY "Admins, organizations and suppliers can view deliveries" ON publi
         EXISTS (
           SELECT 1 FROM public.profiles p
           WHERE p.id = auth.uid()
-          AND (p.role IN ('admin', 'organization', 'supplier') OR p.branch_id = o.branch_id)
+          AND p.role IN ('admin', 'organization', 'supplier')
         )
         OR EXISTS (
           SELECT 1 FROM public.supplier_users su
@@ -41,7 +41,7 @@ CREATE POLICY "Admins, organizations and suppliers can view deliveries" ON publi
     )
   );
 
-CREATE POLICY "Create deliveries" ON public.deliveries
+CREATE POLICY "Supplier users can create deliveries" ON public.deliveries
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM public.orders o
@@ -63,7 +63,7 @@ CREATE POLICY "Admins and suppliers can update deliveries" ON public.deliveries
         EXISTS (
           SELECT 1 FROM public.profiles p
           WHERE p.id = auth.uid()
-          AND (p.role IN ('admin', 'supplier') OR p.branch_id = o.branch_id)
+          AND p.role IN ('admin', 'supplier')
         )
         OR EXISTS (
           SELECT 1 FROM public.supplier_users su

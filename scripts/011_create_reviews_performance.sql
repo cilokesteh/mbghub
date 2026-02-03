@@ -40,13 +40,12 @@ ALTER TABLE public.supplier_performance ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Anyone can view reviews" ON public.reviews
   FOR SELECT USING (true);
 
-CREATE POLICY "Branch staff can create reviews" ON public.reviews
+CREATE POLICY "Admins and branches can create reviews" ON public.reviews
   FOR INSERT WITH CHECK (
     EXISTS (
-      SELECT 1 FROM public.orders o
-      JOIN public.profiles p ON p.id = auth.uid()
-      WHERE o.id = reviews.order_id
-      AND p.branch_id = o.branch_id
+      SELECT 1 FROM public.profiles 
+      WHERE id = auth.uid() 
+      AND role IN ('admin', 'branch')
     )
   );
 

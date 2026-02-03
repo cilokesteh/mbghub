@@ -32,7 +32,6 @@ export interface Profile {
   role: UserRole
   phone: string | null
   avatar_url: string | null
-  branch_id: string | null
   created_at: string
   updated_at: string
 }

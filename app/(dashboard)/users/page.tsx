@@ -22,10 +22,7 @@ export default async function UsersPage() {
   // Fetch all users with their branch info
   const { data: users } = await supabase
     .from("profiles")
-    .select(`
-      *,
-      branch:branches(id, name)
-    `)
+    .select("*")
     .order("created_at", { ascending: false })
 
   // Fetch branches for the form
