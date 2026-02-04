@@ -141,18 +141,11 @@ export default function LandingPage() {
           <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
             <div className="flex flex-col items-start gap-2">
               <div className="flex items-center gap-2">
-                <Package className="h-6 w-6 text-primary" />
+                <Image src="/logo.png" alt="Agro Jabar" width={10} height={10} className="h-7 w-7 text-primary" />
                 <span className="font-semibold text-foreground">MBGHub</span>
               </div>
-              <Image
-                src="https://agrojabar.com/log.png"
-                alt="Agro Jabar"
-                width={80}
-                height={32}
-                className="h-8 w-auto object-contain"
-              />
             </div>
-            <p className="text-sm text-muted-foreground">© 2025 MBGHub. Hak cipta dilindungi undang-undang.</p>
+            <p className="text-sm text-muted-foreground">© 2026 MBGHub. Hak cipta dilindungi undang-undang.</p>
           </div>
         </div>
       </footer>
