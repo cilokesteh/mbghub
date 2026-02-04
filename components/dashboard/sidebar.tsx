@@ -121,7 +121,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
           <Link href="/dashboard" className="flex flex-col gap-1 items-start py-2">
             <div className="flex items-center gap-2">
               <Image src="/logo.png" alt="Agro Jabar" width={10} height={10} className="h-7 w-7 text-primary" />
-              <span className={cn("text-lg font-bold text-sidebar-foreground text-green-500", collapsed && "lg:hidden")}>MBGHub</span>
+              <span className={cn("text-lg font-bold text-sidebar-foreground", collapsed && "lg:hidden")}>MBGHub</span>
             </div>
           </Link>
           <Button
