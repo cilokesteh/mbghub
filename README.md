@@ -120,3 +120,18 @@ SPPG
 Schools
  ↓
 Teacher Validation
+
+## Versions
+
+### Version 1.0.0
+
+- Initial release
+
+### Version 1.0.1
+
+- The side menu is more dynamic according to the role of the logged in user.
+- The dashboard is also dynamic, the content changes according to the role of the logged in user.
+- Expanding the user role from the previous foundation and SPPG to: BGN, regional head, foundation, SPPG, supplier, school and Agrojabar.
+- Applying the selection of provinces, cities/districts, sub-districts and villages across all MBG entities such as foundations, SPPGs, suppliers and schools.
+- Add a settings submenu to make changes to the user profile.
+- Added password change facility in settings menu.
