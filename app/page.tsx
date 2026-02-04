@@ -10,19 +10,12 @@ export default function LandingPage() {
       {/* Header */}
       <header className="border-b border-border">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-22 items-center justify-between">
+          <div className="flex h-14 items-center justify-between">
             <div className="flex flex-col items-start">
               <div className="flex items-center gap-2">
-                <Package className="h-8 w-8 text-primary" />
+                <Image src="/logo.png" alt="Agro Jabar" width={10} height={10} className="h-7 w-7 text-primary" />
                 <span className="text-xl font-bold text-foreground">MBGHub</span>
               </div>
-              <Image
-                src="https://agrojabar.com/log.png"
-                alt="Agro Jabar"
-                width={100}
-                height={40}
-                className="mt-1 h-9 w-auto object-contain"
-              />
             </div>
             <div className="flex items-center gap-4">
               <Link href="/auth/login">

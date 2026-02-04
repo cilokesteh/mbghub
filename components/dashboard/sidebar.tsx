@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import {
@@ -117,16 +118,9 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
         <div className="flex h-16 items-center justify-between px-4 border-b border-sidebar-border">
           <Link href="/dashboard" className="flex flex-col gap-1 items-start py-2">
             <div className="flex items-center gap-2">
-              <Package className="h-10 w-8 text-primary shrink-0" />
-              {!collapsed && <span className="text-lg font-bold text-sidebar-foreground">MBGHub</span>}
+              <Image src="/logo.png" alt="Agro Jabar" width={10} height={10} className="h-7 w-7 text-primary" />
+              {!collapsed && <span className="text-lg font-bold text-sidebar-foreground text-green-500">MBGHub</span>}
             </div>
-            {!collapsed && (
-              <img
-                src="https://agrojabar.com/log.png"
-                alt="Agro Jabar"
-                className="h-10 w-auto object-contain"
-              />
-            )}
           </Link>
           <Button
             variant="ghost"

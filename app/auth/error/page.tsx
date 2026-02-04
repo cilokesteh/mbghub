@@ -18,16 +18,9 @@ export default async function AuthErrorPage({
           {/* Logo */}
           <div className="flex flex-col items-center justify-center gap-2 mb-4">
             <div className="flex items-center gap-2">
-              <Package className="h-10 w-10 text-primary" />
+              <Image src="/logo.png" alt="Agro Jabar" width={10} height={10} className="h-7 w-7 text-primary" />
               <span className="text-2xl font-bold text-foreground">MBGHub</span>
             </div>
-            <Image
-              src="https://agrojabar.com/log.png"
-              alt="Agro Jabar"
-              width={120}
-              height={48}
-              className="h-15 w-auto object-contain mt-2"
-            />
           </div>
 
           <Card className="border-border bg-card">
