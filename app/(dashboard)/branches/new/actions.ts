@@ -152,3 +152,42 @@ export async function createBranch(prevState: any, formData: FormData) {
     revalidatePath("/branches")
     redirect("/branches")
 }
+
+export async function getUserRole() {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return null
+
+    const { data } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    return data?.role
+}
+
+export async function getOrganizations() {
+    const supabase = await createClient()
+    const { data } = await supabase.from("organizations").select("id, name").eq("is_active", true).order("name")
+    return data || []
+}
+
+export async function getProvinces() {
+    const supabase = await createClient()
+    const { data } = await supabase.from("provinces").select("id, name").order("name")
+    return data || []
+}
+
+export async function getCities(provinceId: string) {
+    const supabase = await createClient()
+    const { data } = await supabase.from("cities").select("id, name").eq("province_id", provinceId).order("name")
+    return data || []
+}
+
+export async function getDistricts(cityId: string) {
+    const supabase = await createClient()
+    const { data } = await supabase.from("districts").select("id, name").eq("city_id", cityId).order("name")
+    return data || []
+}
+
+export async function getSubdistricts(districtId: string) {
+    const supabase = await createClient()
+    const { data } = await supabase.from("subdistricts").select("id, name").eq("district_id", districtId).order("name")
+    return data || []
+}

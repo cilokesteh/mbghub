@@ -5,7 +5,7 @@ import type React from "react"
 import { useState, useActionState } from "react"
 import { useFormStatus } from "react-dom"
 import { useRouter } from "next/navigation"
-import { createClient } from "@/lib/supabase/client"
+// import { createClient } from "@/lib/supabase/client" // REMOVED
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,7 +15,7 @@ import { ArrowLeft, Loader2, MapPin } from "lucide-react"
 import Link from "next/link"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useEffect } from "react"
-import { createBranch } from "./actions"
+import { createBranch, getUserRole, getOrganizations, getProvinces, getCities, getDistricts, getSubdistricts } from "./actions"
 
 export default function NewBranchPage() {
   const router = useRouter() // Keep router for cancel button if needed, though successful action redirects
@@ -45,7 +45,7 @@ export default function NewBranchPage() {
 
   const [userRole, setUserRole] = useState<string | null>(null)
 
-  const supabase = createClient()
+  // const supabase = createClient() // REMOVED
 
   const [isLoading, setIsLoading] = useState(false) // Local loading state for fetching data, submit loading is handled by form status if we used useFormStatus, but we are using controlled submit wrapper here for now or standard form action.
 
@@ -58,22 +58,19 @@ export default function NewBranchPage() {
 
   useEffect(() => {
     async function getUser() {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (user) {
-        const { data } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-        if (data) setUserRole(data.role)
-      }
+      const role = await getUserRole()
+      if (role) setUserRole(role)
     }
     getUser()
   }, [])
 
   useEffect(() => {
     async function fetchData() {
-      const { data: orgData } = await supabase.from("organizations").select("id, name").eq("is_active", true).order("name")
-      if (orgData) setOrganizations(orgData)
+      const orgData = await getOrganizations()
+      setOrganizations(orgData)
 
-      const { data: provData } = await supabase.from("provinces").select("id, name").order("name")
-      if (provData) setProvinces(provData)
+      const provData = await getProvinces()
+      setProvinces(provData)
     }
     fetchData()
   }, [])
@@ -85,8 +82,8 @@ export default function NewBranchPage() {
     setDistricts([])
     setSubdistricts([])
 
-    const { data } = await supabase.from("cities").select("id, name").eq("province_id", provinceId).order("name")
-    if (data) setCities(data)
+    const data = await getCities(provinceId)
+    setCities(data)
   }
 
   const handleCityChange = async (cityId: string) => {
@@ -94,16 +91,16 @@ export default function NewBranchPage() {
     setDistricts([])
     setSubdistricts([])
 
-    const { data } = await supabase.from("districts").select("id, name").eq("city_id", cityId).order("name")
-    if (data) setDistricts(data)
+    const data = await getDistricts(cityId)
+    setDistricts(data)
   }
 
   const handleDistrictChange = async (districtId: string) => {
     setFormData(prev => ({ ...prev, district_id: districtId, subdistrict_id: "" }))
     setSubdistricts([])
 
-    const { data } = await supabase.from("subdistricts").select("id, name").eq("district_id", districtId).order("name")
-    if (data) setSubdistricts(data)
+    const data = await getSubdistricts(districtId)
+    setSubdistricts(data)
   }
 
   // Get names for hidden inputs
