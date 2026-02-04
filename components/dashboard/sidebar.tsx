@@ -51,6 +51,7 @@ const adminNavigation = [
 export function Sidebar({ user, supplierId }: SidebarProps) {
   const pathname = usePathname()
   const [collapsed, setCollapsed] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
   const router = useRouter()
 
   const handleSignOut = async () => {
@@ -100,7 +101,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
         variant="ghost"
         size="icon"
         className="fixed left-4 top-4 z-50 lg:hidden"
-        onClick={() => setCollapsed(!collapsed)}
+        onClick={() => setMobileOpen(!mobileOpen)}
       >
         <Menu className="h-5 w-5" />
       </Button>
@@ -109,9 +110,10 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-40 flex flex-col bg-sidebar border-r border-sidebar-border transition-all duration-300",
-          collapsed ? "w-16" : "w-64",
-          "max-lg:translate-x-0",
-          collapsed ? "max-lg:-translate-x-full" : "max-lg:translate-x-0",
+          collapsed ? "lg:w-16" : "lg:w-64",
+          "w-64", // Always w-64 on mobile when visible
+          mobileOpen ? "max-lg:translate-x-0" : "max-lg:-translate-x-full",
+          "lg:translate-x-0" // Always visible on desktop
         )}
       >
         {/* Logo */}
@@ -119,7 +121,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
           <Link href="/dashboard" className="flex flex-col gap-1 items-start py-2">
             <div className="flex items-center gap-2">
               <Image src="/logo.png" alt="Agro Jabar" width={10} height={10} className="h-7 w-7 text-primary" />
-              {!collapsed && <span className="text-lg font-bold text-sidebar-foreground text-green-500">MBGHub</span>}
+              <span className={cn("text-lg font-bold text-sidebar-foreground text-green-500", collapsed && "lg:hidden")}>MBGHub</span>
             </div>
           </Link>
           <Button
@@ -158,7 +160,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
                     )}
                   >
                     <item.icon className="h-5 w-5 shrink-0" />
-                    {!collapsed && <span>{item.name}</span>}
+                    <span className={cn(collapsed && "lg:hidden")}>{item.name}</span>
                   </Link>
                 </li>
               )
@@ -181,7 +183,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
                 )}
               >
                 <Settings className="h-5 w-5 shrink-0" />
-                {!collapsed && <span>Pengaturan</span>}
+                <span className={cn(collapsed && "lg:hidden")}>Pengaturan</span>
               </Link>
             </li>
 
@@ -200,7 +202,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
                       )}
                     >
                       <item.icon className="h-5 w-5 shrink-0" />
-                      {!collapsed && <span>{item.name}</span>}
+                      <span className={cn(collapsed && "lg:hidden")}>{item.name}</span>
                     </Link>
                   </li>
                 )
@@ -217,7 +219,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
             onClick={handleSignOut}
           >
             <LogOut className="h-5 w-5 shrink-0" />
-            {!collapsed && <span className="ml-3">Keluar</span>}
+            <span className={cn("ml-3", collapsed && "lg:hidden")}>Keluar</span>
           </Button>
         </div>
       </aside>
