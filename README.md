@@ -1,30 +1,122 @@
-# Supplier management app
+# MBG Web Management System  
+**Makan Bergizi Gratis (MBG)**
 
-*Automatically synced with your [v0.app](https://v0.app) deployments*
+## 📌 Overview
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/motions-projects-edcd7fd1/v0-supplier-management-app)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/lf6xKlneeqK)
+The **MBG Web Management System** is a centralized platform designed to manage operations for the *Makan Bergizi Gratis* (Free Nutritious Meals) program.
 
-## Overview
+This system supports foundations (*Yayasan*) with multiple operational branches (**SPPG**) that prepare and deliver nutritious meals to school children every morning. Each SPPG is capable of serving approximately **5,000 meals per day**.
 
-This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
+The platform enables transparent coordination between:
 
-## Deployment
+- National Nutrition Agency (BGN)
+- Foundations (Yayasan)
+- SPPG branches
+- Schools & teachers
+- Government supervisors (sub-district heads, mayors, governors)
 
-Your project is live at:
+Its goal is to ensure accountability, food safety, financial transparency, and operational efficiency.
 
-**[https://vercel.com/motions-projects-edcd7fd1/v0-supplier-management-app](https://vercel.com/motions-projects-edcd7fd1/v0-supplier-management-app)**
+---
 
-## Build your app
+## 🏗 System Structure
 
-Continue building your app on:
+### 1. BGN (Badan Gizi Nasional)
+- Government-appointed institution.
+- Provides funding of **IDR 15,000 per child (per pax)**.
+- Transfers funds to the Foundation.
 
-**[https://v0.app/chat/lf6xKlneeqK](https://v0.app/chat/lf6xKlneeqK)**
+---
 
-## How It Works
+### 2. Foundation (Yayasan)
 
-1. Create and modify your project using [v0.app](https://v0.app)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+- Acts as **financial manager**.
+- Receives funds from BGN.
+- Distributes funds to SPPG branches every **2 weeks**.
+- Earns profit from financial management.
+- Oversees multiple SPPG branches.
+
+---
+
+### 3. SPPG (Food Production Branches)
+
+- Responsible for:
+  - Cooking meals
+  - Packaging food
+  - Delivering meals to schools every morning
+- Each SPPG serves ~5,000 meals/day.
+- Receives operational funds from the Foundation.
+- Earns profit from food production and delivery.
+
+---
+
+### 4. Schools & Teachers
+
+- Receive daily meals.
+- Teachers validate:
+  - Food is not poisonous
+  - Food is not stale
+  - Portions are correct
+- Ensure no child misses out.
+
+---
+
+### 5. Government Supervisors
+
+Includes:
+
+- Sub-district heads
+- Mayors
+- Governors
+
+They monitor:
+
+- Distribution
+- Food quality
+- Program compliance
+
+---
+
+## ⚙ Core Features
+
+### 🏢 Foundation Management
+- Multi-SPPG management
+- Financial distribution tracking
+- Profit reporting
+
+### 🍱 SPPG Operations
+- Daily cooking schedules
+- Delivery tracking
+- Production capacity monitoring
+- Profit calculation
+
+### 🏫 School Validation
+- Meal receipt confirmation
+- Food quality assessment
+- Portion verification
+
+### 💰 Financial Flow
+- BGN → Foundation funding
+- Foundation → SPPG biweekly disbursement
+- Per-pax calculation (15,000 IDR)
+- Transparent accounting
+
+### 🛂 Government Oversight
+- Monitoring dashboards
+- Compliance reporting
+- Distribution verification
+
+---
+
+## 📊 High-Level Workflow
+
+```text
+BGN
+ ↓
+Foundation (Yayasan)
+ ↓ (every 2 weeks)
+SPPG
+ ↓ (daily)
+Schools
+ ↓
+Teacher Validation
