@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Package, MapPin, BarChart3, ShieldCheck, Truck, Clock } from "lucide-react"
 import Image from "next/image"
+import { BackgroundSlider } from "@/components/background-slider"
 
 export default function LandingPage() {
   return (
@@ -30,13 +31,15 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="py-20 lg:py-32">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* Hero Section */}
+      <section className="relative py-20 lg:py-32 overflow-hidden">
+        <BackgroundSlider />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl text-balance">
+            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl text-balance">
               Manajemen Pemasok Cerdas untuk <span className="text-primary">Operasional Multi-Cabang</span>
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground text-pretty">
+            <p className="mx-auto mt-6 max-w-2xl text-lg text-gray-200 text-pretty">
               Rekomendasi sadar lokasi, pelacakan real-time, dan analisis kinerja. Kurangi kerusakan, pastikan pengiriman tepat waktu,
               dan sederhanakan pengadaan di seluruh lokasi Anda.
             </p>
@@ -47,7 +50,7 @@ export default function LandingPage() {
                 </Button>
               </Link>
               <Link href="#features">
-                <Button size="lg" variant="outline" className="h-12 px-8 bg-transparent">
+                <Button size="lg" variant="outline" className="h-12 px-8 bg-transparent text-white border-white hover:bg-white/10 hover:text-white">
                   Pelajari Lebih Lanjut
                 </Button>
               </Link>
