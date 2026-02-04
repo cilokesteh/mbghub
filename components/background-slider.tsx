@@ -23,7 +23,8 @@ export function BackgroundSlider() {
     }, [])
 
     return (
-        <div className="absolute inset-0 z-0 overflow-hidden bg-black">
+        <div className="absolute inset-0 z-0 overflow-hidden">
+            <div className="absolute inset-0 bg-white/50 z-10" /> {/* Overlay for readability */}
             {images.map((src, index) => (
                 <div
                     key={src}
@@ -34,7 +35,7 @@ export function BackgroundSlider() {
                         src={src || "/placeholder.svg"}
                         alt={`Market background ${index + 1}`}
                         fill
-                        className="object-cover brightness-[0.4]"
+                        className="object-cover"
                         priority={index === 0}
                     />
                 </div>
