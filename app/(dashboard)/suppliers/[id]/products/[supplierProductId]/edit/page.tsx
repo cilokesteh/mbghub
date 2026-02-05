@@ -1,10 +1,7 @@
 "use client"
 
-import type React from "react"
-
-import { useState, useEffect, use } from "react"
+import { useState, useEffect, useActionState, use } from "react"
 import { useRouter } from "next/navigation"
-import { createClient } from "@/lib/supabase/client"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -13,6 +10,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { ArrowLeft, Loader2 } from "lucide-react"
 import Link from "next/link"
+import { getSupplierProduct, updateSupplierProduct } from "./actions"
+import { useFormStatus } from "react-dom"
 
 export default function EditSupplierProductPage({
     params,
@@ -20,12 +19,21 @@ export default function EditSupplierProductPage({
     params: Promise<{ id: string; supplierProductId: string }>
 }) {
     const { id, supplierProductId } = use(params)
-    const router = useRouter()
     const [isLoading, setIsLoading] = useState(true)
-    const [isSaving, setIsSaving] = useState(false)
-    const [error, setError] = useState<string | null>(null)
     const [productName, setProductName] = useState("")
     const [productUnit, setProductUnit] = useState("")
+    const [initialData, setInitialData] = useState<{
+        price: string;
+        minOrderQty: string;
+        maxDailyCapacity: string;
+        leadTime: string;
+        isAvailable: boolean;
+        notes: string;
+    } | null>(null)
+
+
+    const updateSupplierProductWithId = updateSupplierProduct.bind(null, supplierProductId, id)
+    const [state, formAction] = useActionState(updateSupplierProductWithId, null)
 
     const [formData, setFormData] = useState({
         price: "",
@@ -38,71 +46,32 @@ export default function EditSupplierProductPage({
 
     useEffect(() => {
         async function fetchSupplierProduct() {
-            const supabase = createClient()
-            const { data, error } = await supabase
-                .from("supplier_products")
-                .select(`
-          *,
-          product:products(name, unit)
-        `)
-                .eq("id", supplierProductId)
-                .eq("supplier_id", id) // Ensure it belongs to this supplier
-                .single()
+            try {
+                const { data, error } = await getSupplierProduct(supplierProductId, id)
 
-            if (error) {
-                setError("Gagal memuat data produk supplier")
+                if (data) {
+                    setProductName(data.product?.name || "Unknown Product")
+                    setProductUnit(data.product?.unit || "")
+                    const newFormData = {
+                        price: data.price.toString(),
+                        minOrderQty: data.min_order_qty?.toString() || "0",
+                        maxDailyCapacity: data.max_daily_capacity?.toString() || "",
+                        leadTime: data.lead_time_hours?.toString() || "24",
+                        isAvailable: data.available ?? true,
+                        notes: data.notes || "",
+                    }
+                    setFormData(newFormData)
+                    setInitialData(newFormData)
+                }
+            } catch (err) {
+                console.error("Failed to fetch product", err)
+            } finally {
                 setIsLoading(false)
-                return
             }
-
-            if (data) {
-                setProductName(data.product?.name || "Unknown Product")
-                setProductUnit(data.product?.unit || "")
-                setFormData({
-                    price: data.price.toString(),
-                    minOrderQty: data.min_order_qty?.toString() || "0",
-                    maxDailyCapacity: data.max_daily_capacity?.toString() || "",
-                    leadTime: data.lead_time_hours?.toString() || "24",
-                    isAvailable: data.available ?? true,
-                    notes: data.notes || "",
-                })
-            }
-            setIsLoading(false)
         }
 
         fetchSupplierProduct()
     }, [id, supplierProductId])
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        setIsSaving(true)
-        setError(null)
-
-        const supabase = createClient()
-
-        try {
-            const { error: updateError } = await supabase
-                .from("supplier_products")
-                .update({
-                    price: Number.parseFloat(formData.price),
-                    min_order_qty: Number.parseFloat(formData.minOrderQty) || 0,
-                    max_daily_capacity: formData.maxDailyCapacity ? Number.parseFloat(formData.maxDailyCapacity) : null,
-                    lead_time_hours: Number.parseInt(formData.leadTime),
-                    available: formData.isAvailable,
-                    notes: formData.notes,
-                    updated_at: new Date().toISOString(),
-                })
-                .eq("id", supplierProductId)
-
-            if (updateError) throw updateError
-
-            router.push(`/suppliers/${id}/products`)
-            router.refresh()
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Gagal memperbarui produk supplier")
-            setIsSaving(false)
-        }
-    }
 
     if (isLoading) {
         return (
@@ -126,7 +95,7 @@ export default function EditSupplierProductPage({
                 </div>
             </div>
 
-            <form onSubmit={handleSubmit}>
+            <form action={formAction}>
                 <Card>
                     <CardHeader>
                         <CardTitle>{productName}</CardTitle>
@@ -137,6 +106,7 @@ export default function EditSupplierProductPage({
                             <Label htmlFor="price">Harga Satuan (IDR) /{productUnit}</Label>
                             <Input
                                 id="price"
+                                name="price"
                                 type="number"
                                 required
                                 value={formData.price}
@@ -150,6 +120,7 @@ export default function EditSupplierProductPage({
                                 <Label htmlFor="minOrderQty">Min. Order ({productUnit})</Label>
                                 <Input
                                     id="minOrderQty"
+                                    name="minOrderQty"
                                     type="number"
                                     value={formData.minOrderQty}
                                     onChange={(e) => setFormData({ ...formData, minOrderQty: e.target.value })}
@@ -160,6 +131,7 @@ export default function EditSupplierProductPage({
                                 <Label htmlFor="maxDailyCapacity">Kapasitas Harian ({productUnit})</Label>
                                 <Input
                                     id="maxDailyCapacity"
+                                    name="maxDailyCapacity"
                                     type="number"
                                     value={formData.maxDailyCapacity}
                                     onChange={(e) => setFormData({ ...formData, maxDailyCapacity: e.target.value })}
@@ -172,6 +144,7 @@ export default function EditSupplierProductPage({
                             <Label htmlFor="leadTime">Waktu Tunggu (Jam)</Label>
                             <Input
                                 id="leadTime"
+                                name="leadTime"
                                 type="number"
                                 required
                                 value={formData.leadTime}
@@ -184,6 +157,7 @@ export default function EditSupplierProductPage({
                             <Label htmlFor="notes">Catatan</Label>
                             <Textarea
                                 id="notes"
+                                name="notes"
                                 value={formData.notes}
                                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                                 placeholder="Catatan tambahan tentang produk ini..."
@@ -201,23 +175,15 @@ export default function EditSupplierProductPage({
                                 checked={formData.isAvailable}
                                 onCheckedChange={(checked) => setFormData({ ...formData, isAvailable: checked })}
                             />
+                            <input type="hidden" name="isAvailable" value={String(formData.isAvailable)} />
                         </div>
                     </CardContent>
                 </Card>
 
-                {error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
+                {state?.error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{state.error}</div>}
 
                 <div className="mt-6 flex items-center gap-4">
-                    <Button type="submit" disabled={isSaving}>
-                        {isSaving ? (
-                            <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Menyimpan...
-                            </>
-                        ) : (
-                            "Simpan Perubahan"
-                        )}
-                    </Button>
+                    <SubmitButton />
                     <Link href={`/suppliers/${id}/products`}>
                         <Button type="button" variant="outline">
                             Batal
@@ -226,5 +192,21 @@ export default function EditSupplierProductPage({
                 </div>
             </form>
         </div>
+    )
+}
+
+function SubmitButton() {
+    const { pending } = useFormStatus()
+    return (
+        <Button type="submit" disabled={pending}>
+            {pending ? (
+                <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Menyimpan...
+                </>
+            ) : (
+                "Simpan Perubahan"
+            )}
+        </Button>
     )
 }
