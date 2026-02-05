@@ -1,10 +1,7 @@
 "use client"
 
-import type React from "react"
-
-import { useState, useEffect, use } from "react"
-import { useRouter } from "next/navigation"
-import { createClient } from "@/lib/supabase/client"
+import { useState, useEffect, useActionState, use } from "react"
+import { useFormStatus } from "react-dom"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -24,6 +21,8 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { getSchool, updateSchool, deleteSchool, getLocations } from "./actions"
+import { useRouter } from "next/navigation"
 
 export default function EditSchoolPage({
     params,
@@ -32,9 +31,8 @@ export default function EditSchoolPage({
 }) {
     const { id } = use(params)
     const router = useRouter()
-    const [isLoading, setIsLoading] = useState(false)
+    const [isLoading, setIsLoading] = useState(true)
     const [isDeleting, setIsDeleting] = useState(false)
-    const [error, setError] = useState<string | null>(null)
     const [branches, setBranches] = useState<{ id: string; name: string }[]>([])
     const [userRole, setUserRole] = useState<string | null>(null)
 
@@ -61,82 +59,61 @@ export default function EditSchoolPage({
         is_active: true,
     })
 
-    const supabase = createClient()
+    const updateSchoolWithId = updateSchool.bind(null, id)
+    const [state, formAction] = useActionState(updateSchoolWithId, null)
 
     useEffect(() => {
         async function fetchData() {
-            // Check ownership first
-            const { data: { user } } = await supabase.auth.getUser()
-            if (user) {
-                const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-                if (profile) setUserRole(profile.role)
+            setIsLoading(true)
+            try {
+                const data = await getSchool(id)
 
-                if (profile?.role === "branch") {
-                    const { data: branchUser } = await supabase
-                        .from("branch_users")
-                        .select("branch_id")
-                        .eq("user_id", user.id)
-                        .single()
-
-                    // Need to fetch school branch_id early for check
-                    const { data: checkSchool } = await supabase.from("schools").select("branch_id").eq("id", id).single()
-
-                    if (checkSchool && checkSchool.branch_id !== branchUser?.branch_id) {
-                        router.push("/schools")
-                        return
-                    }
-                }
-            }
-
-            // Load branches and provinces first
-            const [branchesRes, provRes] = await Promise.all([
-                supabase.from("branches").select("id, name").eq("is_active", true).order("name"),
-                supabase.from("provinces").select("id, name").order("name")
-            ])
-
-            if (branchesRes.data) setBranches(branchesRes.data)
-            if (provRes.data) setProvinces(provRes.data)
-
-            const { data } = await supabase.from("schools").select("*").eq("id", id).single()
-
-            if (data) {
-                setFormData({
-                    name: data.name || "",
-                    branch_id: data.branch_id || "",
-                    npsn: data.npsn || "",
-                    address: data.address || "",
-                    subdistrict_id: data.subdistrict_id || "",
-                    district_id: data.district_id || "",
-                    city_id: data.city_id || "",
-                    province_id: data.province_id || "",
-                    country: data.country || "Indonesia",
-                    contact_name: data.contact_name || "",
-                    contact_phone: data.contact_phone || "",
-                    email: data.email || "",
-                    total_students: data.total_students || 0,
-                    is_active: data.is_active ?? true,
-                })
-
-                // Cascade Load
-                if (data.province_id) {
-                    const { data: cityData } = await supabase.from("cities").select("id, name").eq("province_id", data.province_id).order("name")
-                    if (cityData) setCities(cityData)
+                if (data.redirect) {
+                    router.push(data.redirect)
+                    return
                 }
 
-                if (data.city_id) {
-                    const { data: distData } = await supabase.from("districts").select("id, name").eq("city_id", data.city_id).order("name")
-                    if (distData) setDistricts(distData)
+                if (data.error) {
+                    // Handle error
+                    console.error(data.error)
+                    return
                 }
 
-                if (data.district_id) {
-                    const { data: subData } = await supabase.from("subdistricts").select("id, name").eq("district_id", data.district_id).order("name")
-                    if (subData) setSubdistricts(subData)
+                if (data.userRole) setUserRole(data.userRole)
+                if (data.branches) setBranches(data.branches)
+                if (data.provinces) setProvinces(data.provinces)
+                if (data.cities) setCities(data.cities)
+                if (data.districts) setDistricts(data.districts)
+                if (data.subdistricts) setSubdistricts(data.subdistricts)
+
+                if (data.school) {
+                    setFormData({
+                        name: data.school.name || "",
+                        branch_id: data.school.branch_id || "",
+                        npsn: data.school.npsn || "",
+                        address: data.school.address || "",
+                        subdistrict_id: data.school.subdistrict_id || "",
+                        district_id: data.school.district_id || "",
+                        city_id: data.school.city_id || "",
+                        province_id: data.school.province_id || "",
+                        country: data.school.country || "Indonesia",
+                        contact_name: data.school.contact_name || "",
+                        contact_phone: data.school.contact_phone || "",
+                        email: data.school.email || "",
+                        total_students: data.school.total_students || 0,
+                        is_active: data.school.is_active ?? true,
+                    })
                 }
+
+            } catch (err) {
+                console.error("Failed to fetch initial data", err)
+            } finally {
+                setIsLoading(false)
             }
         }
 
         fetchData()
-    }, [id])
+    }, [id, router])
 
     // Handle Location Changes
     const handleProvinceChange = async (provinceId: string) => {
@@ -145,7 +122,7 @@ export default function EditSchoolPage({
         setDistricts([])
         setSubdistricts([])
 
-        const { data } = await supabase.from("cities").select("id, name").eq("province_id", provinceId).order("name")
+        const data = await getLocations('city', provinceId)
         if (data) setCities(data)
     }
 
@@ -154,7 +131,7 @@ export default function EditSchoolPage({
         setDistricts([])
         setSubdistricts([])
 
-        const { data } = await supabase.from("districts").select("id, name").eq("city_id", cityId).order("name")
+        const data = await getLocations('district', cityId)
         if (data) setDistricts(data)
     }
 
@@ -162,73 +139,32 @@ export default function EditSchoolPage({
         setFormData(prev => ({ ...prev, district_id: districtId, subdistrict_id: "" }))
         setSubdistricts([])
 
-        const { data } = await supabase.from("subdistricts").select("id, name").eq("district_id", districtId).order("name")
+        const data = await getLocations('subdistrict', districtId)
         if (data) setSubdistricts(data)
-    }
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        setIsLoading(true)
-        setError(null)
-
-        try {
-            // Get names
-            const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
-            const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
-            const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
-            const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
-
-            const { error: updateError } = await supabase
-                .from("schools")
-                .update({
-                    name: formData.name,
-                    branch_id: formData.branch_id || null,
-                    npsn: formData.npsn,
-                    address: formData.address,
-                    subdistrict_id: formData.subdistrict_id || null,
-                    district_id: formData.district_id || null,
-                    city_id: formData.city_id || null,
-                    province_id: formData.province_id || null,
-                    subdistrict: subdistrictName,
-                    district: districtName,
-                    city: cityName,
-                    province: provinceName,
-                    country: formData.country,
-                    contact_name: formData.contact_name,
-                    contact_phone: formData.contact_phone,
-                    email: formData.email,
-                    total_students: formData.total_students,
-                    is_active: formData.is_active,
-                    updated_at: new Date().toISOString(),
-                })
-                .eq("id", id)
-
-            if (updateError) throw updateError
-
-            router.push(`/schools/${id}`)
-            router.refresh()
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Gagal memperbarui Sekolah")
-        } finally {
-            setIsLoading(false)
-        }
     }
 
     const handleDelete = async () => {
         setIsDeleting(true)
-        const supabase = createClient()
-
-        try {
-            const { error: deleteError } = await supabase.from("schools").delete().eq("id", id)
-
-            if (deleteError) throw deleteError
-
-            router.push("/schools")
-            router.refresh()
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Gagal menghapus Sekolah")
+        const res = await deleteSchool(id)
+        if (res?.error) {
+            alert(res.error) // Simple fallback
             setIsDeleting(false)
         }
+    }
+
+    // Get names
+    const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
+    const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
+    const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
+    const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
+
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center p-12">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        )
     }
 
     return (
@@ -272,7 +208,13 @@ export default function EditSchoolPage({
                 </AlertDialog>
             </div>
 
-            <form onSubmit={handleSubmit}>
+            <form action={formAction}>
+                {/* Hidden Inputs for Names */}
+                <input type="hidden" name="province" value={provinceName} />
+                <input type="hidden" name="city" value={cityName} />
+                <input type="hidden" name="district" value={districtName} />
+                <input type="hidden" name="subdistrict" value={subdistrictName} />
+
                 <div className="grid gap-6 lg:grid-cols-2">
                     {/* Basic Information */}
                     <Card>
@@ -300,13 +242,18 @@ export default function EditSchoolPage({
                                                 ))}
                                             </SelectContent>
                                         </Select>
+                                        <input type="hidden" name="branch_id" value={formData.branch_id} />
                                     </>
+                                )}
+                                {userRole === "branch" && (
+                                    <input type="hidden" name="branch_id" value={formData.branch_id} />
                                 )}
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Nama Sekolah *</Label>
                                 <Input
                                     id="name"
+                                    name="name"
                                     required
                                     value={formData.name}
                                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -316,6 +263,7 @@ export default function EditSchoolPage({
                                 <Label htmlFor="npsn">NPSN</Label>
                                 <Input
                                     id="npsn"
+                                    name="npsn"
                                     value={formData.npsn}
                                     onChange={(e) => setFormData({ ...formData, npsn: e.target.value })}
                                 />
@@ -324,6 +272,7 @@ export default function EditSchoolPage({
                                 <Label htmlFor="address">Alamat</Label>
                                 <Input
                                     id="address"
+                                    name="address"
                                     value={formData.address}
                                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                                 />
@@ -347,6 +296,7 @@ export default function EditSchoolPage({
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="province_id" value={formData.province_id} />
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="city">Kota/Kabupaten *</Label>
@@ -366,6 +316,7 @@ export default function EditSchoolPage({
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="city_id" value={formData.city_id} />
                                 </div>
                             </div>
 
@@ -387,6 +338,7 @@ export default function EditSchoolPage({
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="district_id" value={formData.district_id} />
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="subdistrict">Kelurahan/Desa</Label>
@@ -405,11 +357,18 @@ export default function EditSchoolPage({
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="subdistrict_id" value={formData.subdistrict_id} />
                                 </div>
                             </div>
 
                             <div className="grid gap-2">
                                 <Label htmlFor="country">Negara</Label>
+                                <Input
+                                    id="country"
+                                    name="country"
+                                    value={formData.country}
+                                    onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+                                />
                             </div>
                         </CardContent>
                     </Card>
@@ -425,6 +384,7 @@ export default function EditSchoolPage({
                                 <Label htmlFor="contact_name">Nama Kontak</Label>
                                 <Input
                                     id="contact_name"
+                                    name="contact_name"
                                     value={formData.contact_name}
                                     onChange={(e) => setFormData({ ...formData, contact_name: e.target.value })}
                                 />
@@ -433,6 +393,7 @@ export default function EditSchoolPage({
                                 <Label htmlFor="contact_phone">Telepon Kontak</Label>
                                 <Input
                                     id="contact_phone"
+                                    name="contact_phone"
                                     type="tel"
                                     value={formData.contact_phone}
                                     onChange={(e) => setFormData({ ...formData, contact_phone: e.target.value })}
@@ -442,6 +403,7 @@ export default function EditSchoolPage({
                                 <Label htmlFor="email">Email</Label>
                                 <Input
                                     id="email"
+                                    name="email"
                                     type="email"
                                     value={formData.email}
                                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -451,6 +413,7 @@ export default function EditSchoolPage({
                                 <Label htmlFor="total_students">Total Siswa</Label>
                                 <Input
                                     id="total_students"
+                                    name="total_students"
                                     type="number"
                                     value={formData.total_students}
                                     onChange={(e) => setFormData({ ...formData, total_students: parseInt(e.target.value) || 0 })}
@@ -472,24 +435,16 @@ export default function EditSchoolPage({
                                     checked={formData.is_active}
                                     onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
                                 />
+                                <input type="hidden" name="is_active" value={String(formData.is_active)} />
                             </div>
                         </CardContent>
                     </Card>
                 </div>
 
-                {error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
+                {state?.error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{state.error}</div>}
 
                 <div className="mt-6 flex items-center gap-4">
-                    <Button type="submit" disabled={isLoading}>
-                        {isLoading ? (
-                            <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Menyimpan...
-                            </>
-                        ) : (
-                            "Simpan Perubahan"
-                        )}
-                    </Button>
+                    <SubmitButton />
                     <Link href={`/schools/${id}`}>
                         <Button type="button" variant="outline">
                             Batal
@@ -498,5 +453,21 @@ export default function EditSchoolPage({
                 </div>
             </form>
         </div>
+    )
+}
+
+function SubmitButton() {
+    const { pending } = useFormStatus()
+    return (
+        <Button type="submit" disabled={pending}>
+            {pending ? (
+                <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Menyimpan...
+                </>
+            ) : (
+                "Simpan Perubahan"
+            )}
+        </Button>
     )
 }
