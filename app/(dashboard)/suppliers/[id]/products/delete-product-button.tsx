@@ -1,10 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Loader2, Trash2 } from "lucide-react"
-import { useRouter } from "next/navigation"
 import {
     AlertDialog,
     AlertDialogAction,
@@ -16,23 +14,16 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { deleteProduct } from "./actions"
 
-export function DeleteProductButton({ id }: { id: string }) {
+export function DeleteProductButton({ id, supplierId }: { id: string, supplierId: string }) {
     const [isDeleting, setIsDeleting] = useState(false)
-    const router = useRouter()
 
     const handleDelete = async () => {
         setIsDeleting(true)
-        const supabase = createClient()
-
-        try {
-            const { error } = await supabase.from("supplier_products").delete().eq("id", id)
-
-            if (error) throw error
-
-            router.refresh()
-        } catch (error) {
-            console.error("Error deleting product:", error)
+        const res = await deleteProduct(id, supplierId)
+        if (res?.error) {
+            alert(res.error)
             setIsDeleting(false)
         }
     }
@@ -52,7 +43,7 @@ export function DeleteProductButton({ id }: { id: string }) {
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                    <AlertDialogCancel>Batal</AlertDialogCancel>
+                    <AlertDialogCancel onClick={() => setIsDeleting(false)}>Batal</AlertDialogCancel>
                     <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
                         {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Hapus"}
                     </AlertDialogAction>

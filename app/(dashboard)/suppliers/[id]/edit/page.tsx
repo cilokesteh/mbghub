@@ -1,10 +1,7 @@
 "use client"
 
-import type React from "react"
-
-import { useState, useEffect, use } from "react"
-import { useRouter } from "next/navigation"
-import { createClient } from "@/lib/supabase/client"
+import { useState, useEffect, useActionState, use } from "react"
+import { useFormStatus } from "react-dom"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,7 +11,6 @@ import { Switch } from "@/components/ui/switch"
 import { ArrowLeft, Loader2, MapPin, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-
 import {
     AlertDialog,
     AlertDialogAction,
@@ -26,6 +22,8 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { getSupplier, updateSupplier, deleteSupplier, getLocations } from "./actions"
+import { useRouter } from "next/navigation"
 
 export default function EditSupplierPage({
     params,
@@ -34,9 +32,8 @@ export default function EditSupplierPage({
 }) {
     const { id } = use(params)
     const router = useRouter()
-    const [isLoading, setIsLoading] = useState(false)
+    const [isLoading, setIsLoading] = useState(true)
     const [isDeleting, setIsDeleting] = useState(false)
-    const [error, setError] = useState<string | null>(null)
 
     // Location Data States
     const [provinces, setProvinces] = useState<{ id: string; name: string }[]>([])
@@ -56,68 +53,47 @@ export default function EditSupplierPage({
         city_id: "",
         province_id: "",
         country: "Indonesia",
-        latitude: "",
-        longitude: "",
+        // latitude: "", // Removed as not editable
+        // longitude: "", // Removed as not editable
         delivery_radius_km: "50",
         is_active: true,
     })
 
-    const supabase = createClient()
+    const updateSupplierWithId = updateSupplier.bind(null, id)
+    const [state, formAction] = useActionState(updateSupplierWithId, null)
 
     useEffect(() => {
         async function fetchSupplier() {
-            // Load provinces first
-            const { data: provData } = await supabase.from("provinces").select("id, name").order("name")
-            if (provData) setProvinces(provData)
+            setIsLoading(true)
+            try {
+                const data = await getSupplier(id)
 
-            const { data } = await supabase.from("suppliers").select("*").eq("id", id).single()
+                if (data.provinces) setProvinces(data.provinces)
+                if (data.cities) setCities(data.cities)
+                if (data.districts) setDistricts(data.districts)
+                if (data.subdistricts) setSubdistricts(data.subdistricts)
 
-            if (data) {
-                // Parse coordinates from PostGIS POINT string if available
-                // Format: SRID=4326;POINT(lng lat)
-                let lat = ""
-                let lng = ""
-                if (data.coords) {
-                    const match = data.coords.match(/POINT\(([^ ]+) ([^ ]+)\)/)
-                    if (match) {
-                        lng = match[1]
-                        lat = match[2]
-                    }
+                if (data.supplier) {
+                    setFormData({
+                        name: data.supplier.name || "",
+                        contact_name: data.supplier.contact_name || "",
+                        contact_phone: data.supplier.contact_phone || "",
+                        email: data.supplier.email || "",
+                        notes: data.supplier.notes || "",
+                        address: data.supplier.address || "",
+                        subdistrict_id: data.supplier.subdistrict_id || "",
+                        district_id: data.supplier.district_id || "",
+                        city_id: data.supplier.city_id || "",
+                        province_id: data.supplier.province_id || "",
+                        country: data.supplier.country || "Indonesia",
+                        delivery_radius_km: data.supplier.delivery_radius_meters ? (data.supplier.delivery_radius_meters / 1000).toString() : "50",
+                        is_active: data.supplier.is_active ?? true,
+                    })
                 }
-
-                setFormData({
-                    name: data.name || "",
-                    contact_name: data.contact_name || "",
-                    contact_phone: data.contact_phone || "",
-                    email: data.email || "",
-                    notes: data.notes || "",
-                    address: data.address || "",
-                    subdistrict_id: data.subdistrict_id || "",
-                    district_id: data.district_id || "",
-                    city_id: data.city_id || "",
-                    province_id: data.province_id || "",
-                    country: data.country || "Indonesia",
-                    latitude: lat,
-                    longitude: lng,
-                    delivery_radius_km: data.delivery_radius_meters ? (data.delivery_radius_meters / 1000).toString() : "50",
-                    is_active: data.is_active ?? true,
-                })
-
-                // Cascade Load
-                if (data.province_id) {
-                    const { data: cityData } = await supabase.from("cities").select("id, name").eq("province_id", data.province_id).order("name")
-                    if (cityData) setCities(cityData)
-                }
-
-                if (data.city_id) {
-                    const { data: distData } = await supabase.from("districts").select("id, name").eq("city_id", data.city_id).order("name")
-                    if (distData) setDistricts(distData)
-                }
-
-                if (data.district_id) {
-                    const { data: subData } = await supabase.from("subdistricts").select("id, name").eq("district_id", data.district_id).order("name")
-                    if (subData) setSubdistricts(subData)
-                }
+            } catch (err) {
+                console.error("Failed to fetch initial data", err)
+            } finally {
+                setIsLoading(false)
             }
         }
 
@@ -131,7 +107,7 @@ export default function EditSupplierPage({
         setDistricts([])
         setSubdistricts([])
 
-        const { data } = await supabase.from("cities").select("id, name").eq("province_id", provinceId).order("name")
+        const data = await getLocations('city', provinceId)
         if (data) setCities(data)
     }
 
@@ -140,7 +116,7 @@ export default function EditSupplierPage({
         setDistricts([])
         setSubdistricts([])
 
-        const { data } = await supabase.from("districts").select("id, name").eq("city_id", cityId).order("name")
+        const data = await getLocations('district', cityId)
         if (data) setDistricts(data)
     }
 
@@ -148,73 +124,33 @@ export default function EditSupplierPage({
         setFormData(prev => ({ ...prev, district_id: districtId, subdistrict_id: "" }))
         setSubdistricts([])
 
-        const { data } = await supabase.from("subdistricts").select("id, name").eq("district_id", districtId).order("name")
+        const data = await getLocations('subdistrict', districtId)
         if (data) setSubdistricts(data)
-    }
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        setIsLoading(true)
-        setError(null)
-
-        try {
-            // Get names
-            const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
-            const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
-            const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
-            const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
-
-            const { error: updateError } = await supabase
-                .from("suppliers")
-                .update({
-                    name: formData.name,
-                    contact_name: formData.contact_name,
-                    contact_phone: formData.contact_phone,
-                    email: formData.email,
-                    notes: formData.notes,
-                    address: formData.address,
-                    subdistrict_id: formData.subdistrict_id || null,
-                    district_id: formData.district_id || null,
-                    city_id: formData.city_id || null,
-                    province_id: formData.province_id || null,
-                    subdistrict: subdistrictName,
-                    district: districtName,
-                    city: cityName,
-                    province: provinceName,
-                    country: formData.country,
-                    delivery_radius_meters: Number.parseInt(formData.delivery_radius_km) * 1000,
-                    is_active: formData.is_active,
-                    updated_at: new Date().toISOString(),
-                })
-                .eq("id", id)
-
-            if (updateError) throw updateError
-
-            router.push(`/suppliers/${id}`)
-            router.refresh()
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Gagal memperbarui pemasok")
-        } finally {
-            setIsLoading(false)
-        }
     }
 
     const handleDelete = async () => {
         setIsDeleting(true)
-        const supabase = createClient()
-
-        try {
-            const { error: deleteError } = await supabase.from("suppliers").delete().eq("id", id)
-
-            if (deleteError) throw deleteError
-
-            router.push("/suppliers")
-            router.refresh()
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Gagal menghapus pemasok")
+        const res = await deleteSupplier(id)
+        if (res?.error) {
+            alert(res.error) // Simple fallback
             setIsDeleting(false)
         }
     }
+
+    // Get names for hidden inputs.
+    const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
+    const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
+    const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
+    const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center p-12">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        )
+    }
+
 
     return (
         <div className="space-y-6">
@@ -258,7 +194,13 @@ export default function EditSupplierPage({
                 </AlertDialog>
             </div>
 
-            <form onSubmit={handleSubmit}>
+            <form action={formAction}>
+                {/* Hidden Inputs for Names */}
+                <input type="hidden" name="province" value={provinceName} />
+                <input type="hidden" name="city" value={cityName} />
+                <input type="hidden" name="district" value={districtName} />
+                <input type="hidden" name="subdistrict" value={subdistrictName} />
+
                 <div className="grid gap-6 lg:grid-cols-2">
                     {/* Basic Information */}
                     <Card>
@@ -271,6 +213,7 @@ export default function EditSupplierPage({
                                 <Label htmlFor="name">Nama Pemasok *</Label>
                                 <Input
                                     id="name"
+                                    name="name"
                                     required
                                     value={formData.name}
                                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -280,6 +223,7 @@ export default function EditSupplierPage({
                                 <Label htmlFor="contact_name">Kontak Person</Label>
                                 <Input
                                     id="contact_name"
+                                    name="contact_name"
                                     value={formData.contact_name}
                                     onChange={(e) => setFormData({ ...formData, contact_name: e.target.value })}
                                 />
@@ -289,6 +233,7 @@ export default function EditSupplierPage({
                                     <Label htmlFor="contact_phone">Telepon</Label>
                                     <Input
                                         id="contact_phone"
+                                        name="contact_phone"
                                         type="tel"
                                         value={formData.contact_phone}
                                         onChange={(e) => setFormData({ ...formData, contact_phone: e.target.value })}
@@ -298,6 +243,7 @@ export default function EditSupplierPage({
                                     <Label htmlFor="email">Email</Label>
                                     <Input
                                         id="email"
+                                        name="email"
                                         type="email"
                                         value={formData.email}
                                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -308,6 +254,7 @@ export default function EditSupplierPage({
                                 <Label htmlFor="notes">Catatan</Label>
                                 <Textarea
                                     id="notes"
+                                    name="notes"
                                     value={formData.notes}
                                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                                     rows={3}
@@ -327,6 +274,7 @@ export default function EditSupplierPage({
                                 <Label htmlFor="address">Alamat</Label>
                                 <Input
                                     id="address"
+                                    name="address"
                                     value={formData.address}
                                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                                 />
@@ -350,6 +298,7 @@ export default function EditSupplierPage({
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="province_id" value={formData.province_id} />
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="city">Kota/Kabupaten *</Label>
@@ -369,6 +318,7 @@ export default function EditSupplierPage({
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="city_id" value={formData.city_id} />
                                 </div>
                             </div>
 
@@ -390,6 +340,7 @@ export default function EditSupplierPage({
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="district_id" value={formData.district_id} />
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="subdistrict">Kelurahan/Desa</Label>
@@ -408,6 +359,7 @@ export default function EditSupplierPage({
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="subdistrict_id" value={formData.subdistrict_id} />
                                 </div>
                             </div>
 
@@ -415,12 +367,12 @@ export default function EditSupplierPage({
                                 <Label htmlFor="country">Negara</Label>
                                 <Input
                                     id="country"
+                                    name="country"
                                     value={formData.country}
                                     onChange={(e) => setFormData({ ...formData, country: e.target.value })}
                                 />
                             </div>
 
-                            {/* Removed latitude/longitude inputs */}
                             <div className="rounded-lg border border-border p-3 bg-muted/50">
                                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                     <MapPin className="h-4 w-4" />
@@ -428,9 +380,10 @@ export default function EditSupplierPage({
                                 </div>
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="delivery_radius">Radius Pengiriman (km)</Label>
+                                <Label htmlFor="delivery_radius_km">Radius Pengiriman (km)</Label>
                                 <Input
-                                    id="delivery_radius"
+                                    id="delivery_radius_km"
+                                    name="delivery_radius_km"
                                     type="number"
                                     value={formData.delivery_radius_km}
                                     onChange={(e) => setFormData({ ...formData, delivery_radius_km: e.target.value })}
@@ -446,24 +399,16 @@ export default function EditSupplierPage({
                                     checked={formData.is_active}
                                     onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
                                 />
+                                <input type="hidden" name="is_active" value={String(formData.is_active)} />
                             </div>
                         </CardContent>
                     </Card>
                 </div>
 
-                {error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
+                {state?.error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{state.error}</div>}
 
                 <div className="mt-6 flex items-center gap-4">
-                    <Button type="submit" disabled={isLoading}>
-                        {isLoading ? (
-                            <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Menyimpan...
-                            </>
-                        ) : (
-                            "Simpan Perubahan"
-                        )}
-                    </Button>
+                    <SubmitButton />
                     <Link href={`/suppliers/${id}`}>
                         <Button type="button" variant="outline">
                             Batal
@@ -472,5 +417,21 @@ export default function EditSupplierPage({
                 </div>
             </form>
         </div>
+    )
+}
+
+function SubmitButton() {
+    const { pending } = useFormStatus()
+    return (
+        <Button type="submit" disabled={pending}>
+            {pending ? (
+                <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Menyimpan...
+                </>
+            ) : (
+                "Simpan Perubahan"
+            )}
+        </Button>
     )
 }

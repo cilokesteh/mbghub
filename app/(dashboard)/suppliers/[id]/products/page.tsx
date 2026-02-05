@@ -123,7 +123,7 @@ export default async function SupplierProductsPage({
                                                         <Edit className="h-4 w-4" />
                                                     </Button>
                                                 </Link>
-                                                <DeleteProductButton id={sp.id} />
+                                                <DeleteProductButton id={sp.id} supplierId={id} />
                                             </div>
                                         </TableCell>
                                     </TableRow>

@@ -1,7 +1,6 @@
 "use client"
 
-import { useState } from "react"
-import { createClient } from "@/lib/supabase/client"
+import { useState, useActionState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import {
     Dialog,
@@ -18,13 +17,13 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { Loader2, Plus, Check, ChevronsUpDown } from "lucide-react"
 import { useRouter } from "next/navigation"
-// Command imports removed
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
+import { addProduct } from "./actions"
 
 interface Product {
     id: string
@@ -42,10 +41,9 @@ export function AddProductDialog({
 }) {
     const [open, setOpen] = useState(false)
     const [openCombobox, setOpenCombobox] = useState(false)
-    const [isLoading, setIsLoading] = useState(false)
-    const [error, setError] = useState<string | null>(null)
-    const router = useRouter()
+    const [searchQuery, setSearchQuery] = useState("")
 
+    // Form state
     const [formData, setFormData] = useState({
         productId: "",
         price: "",
@@ -56,45 +54,11 @@ export function AddProductDialog({
         notes: "",
     })
 
-    const [searchQuery, setSearchQuery] = useState("")
+    const addProductWithId = addProduct.bind(null, supplierId)
+    const [state, formAction, isPending] = useActionState(addProductWithId, null)
 
-    // Filter out empty options or handle search in future
-    const products = availableProducts
-
-    const filteredProducts = products
-        .filter((product) =>
-            product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (product.sku && product.sku.toLowerCase().includes(searchQuery.toLowerCase()))
-        )
-        .slice(0, 10)
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        setIsLoading(true)
-        setError(null)
-
-        if (!formData.productId) {
-            setError("Silakan pilih produk")
-            setIsLoading(false)
-            return
-        }
-
-        const supabase = createClient()
-
-        try {
-            const { error: insertError } = await supabase.from("supplier_products").insert({
-                supplier_id: supplierId,
-                product_id: formData.productId,
-                price: Number.parseFloat(formData.price),
-                min_order_qty: Number.parseFloat(formData.minOrderQty) || 0,
-                max_daily_capacity: formData.maxDailyCapacity ? Number.parseFloat(formData.maxDailyCapacity) : null,
-                lead_time_hours: Number.parseInt(formData.leadTime),
-                available: formData.isAvailable,
-                notes: formData.notes,
-            })
-
-            if (insertError) throw insertError
-
+    useEffect(() => {
+        if (state?.success) {
             setOpen(false)
             setFormData({
                 productId: "",
@@ -106,13 +70,19 @@ export function AddProductDialog({
                 notes: "",
             })
             setSearchQuery("")
-            router.refresh()
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Gagal menambahkan produk")
-        } finally {
-            setIsLoading(false)
         }
-    }
+    }, [state])
+
+
+    // Filter out empty options or handle search in future
+    const products = availableProducts
+
+    const filteredProducts = products
+        .filter((product) =>
+            product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (product.sku && product.sku.toLowerCase().includes(searchQuery.toLowerCase()))
+        )
+        .slice(0, 10)
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -129,7 +99,10 @@ export function AddProductDialog({
                         Pilih produk dari katalog master untuk ditambahkan ke pemasok ini.
                     </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleSubmit} className="grid gap-4 py-4">
+                <form action={formAction} className="grid gap-4 py-4">
+                    <input type="hidden" name="productId" value={formData.productId} />
+                    <input type="hidden" name="isAvailable" value={String(formData.isAvailable)} />
+
                     <div className="grid gap-2">
                         <Label htmlFor="product">Produk</Label>
                         <Popover open={openCombobox} onOpenChange={setOpenCombobox} modal={true}>
@@ -210,6 +183,7 @@ export function AddProductDialog({
                         <Label htmlFor="price">Harga Satuan (IDR)</Label>
                         <Input
                             id="price"
+                            name="price"
                             type="number"
                             required
                             value={formData.price}
@@ -222,6 +196,7 @@ export function AddProductDialog({
                             <Label htmlFor="minOrderQty">Min. Order</Label>
                             <Input
                                 id="minOrderQty"
+                                name="minOrderQty"
                                 type="number"
                                 value={formData.minOrderQty}
                                 onChange={(e) => setFormData({ ...formData, minOrderQty: e.target.value })}
@@ -232,6 +207,7 @@ export function AddProductDialog({
                             <Label htmlFor="maxDailyCapacity">Kapasitas Harian</Label>
                             <Input
                                 id="maxDailyCapacity"
+                                name="maxDailyCapacity"
                                 type="number"
                                 value={formData.maxDailyCapacity}
                                 onChange={(e) => setFormData({ ...formData, maxDailyCapacity: e.target.value })}
@@ -243,6 +219,7 @@ export function AddProductDialog({
                         <Label htmlFor="leadTime">Waktu Tunggu (Jam)</Label>
                         <Input
                             id="leadTime"
+                            name="leadTime"
                             type="number"
                             required
                             value={formData.leadTime}
@@ -254,6 +231,7 @@ export function AddProductDialog({
                         <Label htmlFor="notes">Catatan</Label>
                         <Textarea
                             id="notes"
+                            name="notes"
                             value={formData.notes}
                             onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                             placeholder="Catatan tambahan..."
@@ -268,10 +246,10 @@ export function AddProductDialog({
                             onCheckedChange={(checked) => setFormData({ ...formData, isAvailable: checked })}
                         />
                     </div>
-                    {error && <div className="text-sm text-destructive">{error}</div>}
+                    {state?.error && <div className="text-sm text-destructive">{state.error}</div>}
                     <DialogFooter>
-                        <Button type="submit" disabled={isLoading || products.length === 0}>
-                            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        <Button type="submit" disabled={isPending || products.length === 0}>
+                            {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                             Simpan
                         </Button>
                     </DialogFooter>
