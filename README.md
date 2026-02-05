@@ -135,3 +135,11 @@ Teacher Validation
 - Applying the selection of provinces, cities/districts, sub-districts and villages across all MBG entities such as foundations, SPPGs, suppliers and schools.
 - Add a settings submenu to make changes to the user profile.
 - Added password change facility in settings menu.
+
+### Version 1.0.2
+
+- Fix mbghub logo.
+- Fix favicon website.
+- Update landing page with background image slider and new design.
+- Fix sidebar menu for mobile view.
+- Optimize new branches page faster loading.
