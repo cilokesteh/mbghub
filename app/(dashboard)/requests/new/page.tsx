@@ -1,10 +1,8 @@
 "use client"
 
 import type React from "react"
-
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { createBrowserClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -17,30 +15,37 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { ArrowLeft, Plus, Trash2, Check, ChevronsUpDown } from "lucide-react"
+import { ArrowLeft, Plus, Trash2, Check, ChevronsUpDown, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
+import { getInitialData, createPurchaseRequest, type RequestItem } from "./actions"
 
 type Branch = { id: string; name: string }
 type Product = { id: string; name: string; sku: string; unit: string }
-type RequestItem = {
-  product_id: string
+type RequestItemUI = RequestItem & {
   product_name: string
-  qty: number
-  unit: string
 }
 
 export default function NewRequestPage() {
   const router = useRouter()
-  const supabase = createBrowserClient()
   const [branches, setBranches] = useState<Branch[]>([])
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(false)
+  const [loadingInitial, setLoadingInitial] = useState(true)
 
   const [branchId, setBranchId] = useState("")
-  const [neededBy, setNeededBy] = useState("")
+  const [neededBy, setNeededBy] = useState(() => {
+    const now = new Date()
+    const tomorrow = new Date(now)
+    tomorrow.setDate(now.getDate() + 1)
+    tomorrow.setMinutes(tomorrow.getMinutes() - tomorrow.getTimezoneOffset())
+    return tomorrow.toISOString().slice(0, 16)
+  })
   const [notes, setNotes] = useState("")
-  const [items, setItems] = useState<RequestItem[]>([])
+  const [items, setItems] = useState<RequestItemUI[]>([])
+
+  const [userRole, setUserRole] = useState<string | null>(null)
+  // We store userBranchId to use it when role is "branch", though setBranchId should cover it
 
   const [selectedProduct, setSelectedProduct] = useState("")
   const [qty, setQty] = useState("")
@@ -49,15 +54,33 @@ export default function NewRequestPage() {
 
   useEffect(() => {
     async function fetchData() {
-      const [branchRes, productRes] = await Promise.all([
-        supabase.from("branches").select("id, name").order("name"),
-        supabase.from("products").select("id, name, sku, unit").order("name"),
-      ])
-      setBranches(branchRes.data || [])
-      setProducts(productRes.data || [])
+      try {
+        const data = await getInitialData()
+
+        if (data.error) {
+          console.error(data.error)
+          // Redirect to login if unauthenticated or handle error
+          if (data.error === "User not authenticated") {
+            router.push("/auth/login")
+          }
+          return
+        }
+
+        setBranches(data.branches || [])
+        setProducts(data.products || [])
+        setUserRole(data.userRole || "")
+
+        if (data.userRole === "branch" && data.userBranchId) {
+          setBranchId(data.userBranchId)
+        }
+      } catch (err) {
+        console.error("Failed to fetch initial data", err)
+      } finally {
+        setLoadingInitial(false)
+      }
     }
     fetchData()
-  }, [supabase])
+  }, [router])
 
   const filteredProducts = products
     .filter((product) =>
@@ -99,49 +122,29 @@ export default function NewRequestPage() {
 
     setLoading(true)
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-    if (!user) {
-      setLoading(false)
-      return
-    }
-
-    // Create purchase request
-    const { data: request, error: requestError } = await supabase
-      .from("purchase_requests")
-      .insert({
-        branch_id: branchId,
-        created_by: user.id,
-        status: "open",
-        needed_by: neededBy || null,
-        notes: notes || null,
-      })
-      .select("id")
-      .single()
-
-    if (requestError || !request) {
-      console.error("Error creating request:", requestError)
-      setLoading(false)
-      return
-    }
-
-    // Add items
-    const itemsToInsert = items.map((item) => ({
-      purchase_request_id: request.id,
+    const minimalItems = items.map(item => ({
       product_id: item.product_id,
       qty: item.qty,
-      unit: item.unit,
+      unit: item.unit
     }))
 
-    const { error: itemsError } = await supabase.from("purchase_items").insert(itemsToInsert)
+    const result = await createPurchaseRequest(branchId, neededBy, notes, minimalItems)
 
-    if (itemsError) {
-      console.error("Error adding items:", itemsError)
+    if (result.success && result.requestId) {
+      router.push(`/requests/${result.requestId}`)
+    } else {
+      alert(result.error || "Gagal membuat permintaan")
     }
 
     setLoading(false)
-    router.push(`/requests/${request.id}`)
+  }
+
+  if (loadingInitial) {
+    return (
+      <div className="flex items-center justify-center h-[50vh]">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    )
   }
 
   return (
@@ -165,21 +168,23 @@ export default function NewRequestPage() {
             <CardDescription>Informasi dasar tentang permintaan Anda</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="branch">Cabang *</Label>
-              <Select value={branchId} onValueChange={setBranchId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Pilih cabang" />
-                </SelectTrigger>
-                <SelectContent>
-                  {branches.map((branch) => (
-                    <SelectItem key={branch.id} value={branch.id}>
-                      {branch.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            {userRole !== "branch" && (
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="branch">Cabang *</Label>
+                <Select value={branchId} onValueChange={setBranchId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Pilih cabang" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {branches.map((branch) => (
+                      <SelectItem key={branch.id} value={branch.id}>
+                        {branch.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             <div className="flex flex-col gap-2">
               <Label htmlFor="neededBy">Dibutuhkan Pada</Label>
@@ -230,21 +235,7 @@ export default function NewRequestPage() {
                     <div className="flex flex-col">
                       <div className="flex items-center border-b px-3">
                         <div className="mr-2 h-4 w-4 shrink-0 opacity-50">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="h-4 w-4"
-                          >
-                            <circle cx="11" cy="11" r="8" />
-                            <path d="m21 21-4.3-4.3" />
-                          </svg>
+                          <SearchIcon className="h-4 w-4" />
                         </div>
                         <input
                           className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
@@ -275,7 +266,8 @@ export default function NewRequestPage() {
                             <Check
                               className={cn(
                                 "mr-2 h-4 w-4",
-                                selectedProduct === product.id ? "opacity-100" : "opacity-0"
+                                "opacity-0",
+                                selectedProduct === product.id && "opacity-100"
                               )}
                             />
                             {product.name} ({product.unit})
@@ -333,10 +325,35 @@ export default function NewRequestPage() {
             <Link href="/requests">Batal</Link>
           </Button>
           <Button type="submit" disabled={loading || !branchId || items.length === 0}>
-            {loading ? "Membuat..." : "Buat Permintaan"}
+            {loading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Membuat...
+              </>
+            ) : "Buat Permintaan"}
           </Button>
         </div>
       </form>
     </div>
+  )
+}
+
+function SearchIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      {...props}
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </svg>
   )
 }
