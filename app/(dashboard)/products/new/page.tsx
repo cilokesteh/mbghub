@@ -1,10 +1,8 @@
 "use client"
 
-import type React from "react"
-
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { createClient } from "@/lib/supabase/client"
+import { useState, useActionState } from "react"
+import { useFormStatus } from "react-dom"
+// import { useRouter } from "next/navigation" // No longer needed for logic, but might be used for linking (though Link is better)
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,15 +12,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider"
 import { ArrowLeft, Loader2, Thermometer } from "lucide-react"
 import Link from "next/link"
+import { createProduct } from "./actions"
 
 const categories = ["Protein", "Seafood", "Sayuran", "Bumbu", "Staples", "Dairy", "Fruits", "Beverages", "Other"]
 
 const units = ["kg", "gram", "piece", "ikat", "butir", "liter", "ml", "pack", "box"]
 
 export default function NewProductPage() {
-  const router = useRouter()
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  // const router = useRouter()
+  // const [isLoading, setIsLoading] = useState(false) // Handled by useFormStatus
+  // const [error, setError] = useState<string | null>(null) // Handled by useActionState
   const [formData, setFormData] = useState({
     name: "",
     sku: "",
@@ -32,34 +31,8 @@ export default function NewProductPage() {
     perishability_score: 5,
   })
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
-    setError(null)
-
-    const supabase = createClient()
-
-    try {
-      const { error: insertError } = await supabase.from("products").insert({
-        name: formData.name,
-        sku: formData.sku || null,
-        description: formData.description || null,
-        category: formData.category || null,
-        unit: formData.unit,
-        perishability_score: formData.perishability_score,
-        is_active: true,
-      })
-
-      if (insertError) throw insertError
-
-      router.push("/products")
-      router.refresh()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal membuat produk")
-    } finally {
-      setIsLoading(false)
-    }
-  }
+  // Hook for server action
+  const [state, formAction] = useActionState(createProduct, null)
 
   const getPerishabilityLabel = (score: number) => {
     if (score >= 8) return "Tinggi - Sangat mudah rusak, butuh pengiriman cepat"
@@ -81,7 +54,7 @@ export default function NewProductPage() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit}>
+      <form action={formAction}>
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Basic Information */}
           <Card>
@@ -94,6 +67,7 @@ export default function NewProductPage() {
                 <Label htmlFor="name">Nama Produk *</Label>
                 <Input
                   id="name"
+                  name="name"
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -104,6 +78,7 @@ export default function NewProductPage() {
                 <Label htmlFor="sku">SKU</Label>
                 <Input
                   id="sku"
+                  name="sku"
                   value={formData.sku}
                   onChange={(e) => setFormData({ ...formData, sku: e.target.value.toUpperCase() })}
                   placeholder="misal: CHKN-001"
@@ -113,6 +88,7 @@ export default function NewProductPage() {
                 <Label htmlFor="description">Deskripsi</Label>
                 <Textarea
                   id="description"
+                  name="description"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Deskripsi produk"
@@ -123,7 +99,7 @@ export default function NewProductPage() {
                 <div className="grid gap-2">
                   <Label htmlFor="category">Kategori</Label>
                   <Select
-                    value={formData.category}
+                    value={formData.category} // Controlled for UI state only
                     onValueChange={(value) => setFormData({ ...formData, category: value })}
                   >
                     <SelectTrigger>
@@ -137,10 +113,14 @@ export default function NewProductPage() {
                       ))}
                     </SelectContent>
                   </Select>
+                  <input type="hidden" name="category" value={formData.category} />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="unit">Satuan *</Label>
-                  <Select value={formData.unit} onValueChange={(value) => setFormData({ ...formData, unit: value })}>
+                  <Select
+                    value={formData.unit}
+                    onValueChange={(value) => setFormData({ ...formData, unit: value })}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Pilih satuan" />
                     </SelectTrigger>
@@ -152,6 +132,7 @@ export default function NewProductPage() {
                       ))}
                     </SelectContent>
                   </Select>
+                  <input type="hidden" name="unit" value={formData.unit} />
                 </div>
               </div>
             </CardContent>
@@ -181,6 +162,7 @@ export default function NewProductPage() {
                   step={1}
                   className="w-full"
                 />
+                <input type="hidden" name="perishability_score" value={formData.perishability_score} />
                 <div className="flex justify-between text-xs text-muted-foreground">
                   <span>1 - Tahan lama</span>
                   <span>10 - Sangat mudah rusak</span>
@@ -195,19 +177,10 @@ export default function NewProductPage() {
           </Card>
         </div>
 
-        {error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
+        {state?.error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{state.error}</div>}
 
         <div className="mt-6 flex items-center gap-4">
-          <Button type="submit" disabled={isLoading}>
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Membuat...
-              </>
-            ) : (
-              "Buat Produk"
-            )}
-          </Button>
+          <SubmitButton />
           <Link href="/products">
             <Button type="button" variant="outline">
               Batal
@@ -216,5 +189,21 @@ export default function NewProductPage() {
         </div>
       </form>
     </div>
+  )
+}
+
+function SubmitButton() {
+  const { pending } = useFormStatus()
+  return (
+    <Button type="submit" disabled={pending}>
+      {pending ? (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Membuat...
+        </>
+      ) : (
+        "Buat Produk"
+      )}
+    </Button>
   )
 }
