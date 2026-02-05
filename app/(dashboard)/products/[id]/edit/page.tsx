@@ -1,10 +1,9 @@
 "use client"
 
-import type React from "react"
-
-import { useState, useEffect, use } from "react"
-import { useRouter } from "next/navigation"
-import { createClient } from "@/lib/supabase/client"
+import { useState, useEffect, use, useActionState } from "react"
+import { useFormStatus } from "react-dom"
+import { useRouter } from "next/navigation" // Still needed for client-side routing like Cancel
+// import { createClient } from "@/lib/supabase/client" // REMOVE
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,6 +14,7 @@ import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { ArrowLeft, Loader2, Thermometer, Trash2 } from "lucide-react"
 import Link from "next/link"
+import { getProduct, updateProduct, deleteProduct } from "./actions"
 import {
     AlertDialog,
     AlertDialogAction,
@@ -37,10 +37,12 @@ export default function EditProductPage({
     params: Promise<{ id: string }>
 }) {
     const { id } = use(params)
-    const router = useRouter()
-    const [isLoading, setIsLoading] = useState(false)
+    // const router = useRouter() // Use router for refreshing after delete? Or let server action handle it.
+    // Server action handles redirect after delete.
+
+    // const [isLoading, setIsLoading] = useState(false) // Handled by useFormStatus
     const [isDeleting, setIsDeleting] = useState(false)
-    const [error, setError] = useState<string | null>(null)
+    const [fetchError, setFetchError] = useState<string | null>(null)
     const [formData, setFormData] = useState({
         name: "",
         sku: "",
@@ -51,73 +53,47 @@ export default function EditProductPage({
         is_active: true,
     })
 
+    const updateProductWithId = updateProduct.bind(null, id)
+    const [state, formAction] = useActionState(updateProductWithId, null)
+
     useEffect(() => {
         async function fetchProduct() {
-            const supabase = createClient()
-            const { data } = await supabase.from("products").select("*").eq("id", id).single()
+            try {
+                const { product, error } = await getProduct(id)
+                if (error || !product) {
+                    setFetchError(error || "Product not found")
+                    return
+                }
 
-            if (data) {
                 setFormData({
-                    name: data.name || "",
-                    sku: data.sku || "",
-                    description: data.description || "",
-                    category: data.category || "",
-                    unit: data.unit || "kg",
-                    perishability_score: data.perishability_score || 5,
-                    is_active: data.is_active ?? true,
+                    name: product.name || "",
+                    sku: product.sku || "",
+                    description: product.description || "",
+                    category: product.category || "",
+                    unit: product.unit || "kg",
+                    perishability_score: product.perishability_score || 5,
+                    is_active: product.is_active ?? true,
                 })
+            } catch (err) {
+                setFetchError("Gagal memuat produk")
             }
         }
 
         fetchProduct()
     }, [id])
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        setIsLoading(true)
-        setError(null)
-
-        const supabase = createClient()
-
-        try {
-            const { error: updateError } = await supabase
-                .from("products")
-                .update({
-                    name: formData.name,
-                    sku: formData.sku || null,
-                    description: formData.description || null,
-                    category: formData.category || null,
-                    unit: formData.unit,
-                    perishability_score: formData.perishability_score,
-                    is_active: formData.is_active,
-                    updated_at: new Date().toISOString(),
-                })
-                .eq("id", id)
-
-            if (updateError) throw updateError
-
-            router.push(`/products/${id}`)
-            router.refresh()
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Gagal memperbarui produk")
-        } finally {
-            setIsLoading(false)
-        }
-    }
 
     const handleDelete = async () => {
         setIsDeleting(true)
-        const supabase = createClient()
-
         try {
-            const { error: deleteError } = await supabase.from("products").delete().eq("id", id)
-
-            if (deleteError) throw deleteError
-
-            router.push("/products")
-            router.refresh()
+            const result = await deleteProduct(id)
+            if (result?.error) {
+                alert(result.error)
+                setIsDeleting(false)
+            }
+            // If success, redirect happens in server action
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Gagal menghapus produk")
+            alert("Gagal menghapus produk")
             setIsDeleting(false)
         }
     }
@@ -126,6 +102,18 @@ export default function EditProductPage({
         if (score >= 8) return "Tinggi - Sangat mudah rusak, butuh pengiriman cepat"
         if (score >= 5) return "Sedang - Daya tahan sedang"
         return "Rendah - Daya tahan lama"
+    }
+
+    if (fetchError) {
+        return (
+            <div className="p-8 text-center text-destructive">
+                <h2 className="text-lg font-bold">Error</h2>
+                <p>{fetchError}</p>
+                <Link href="/products">
+                    <Button variant="outline" className="mt-4">Back to Products</Button>
+                </Link>
+            </div>
+        )
     }
 
     return (
@@ -170,7 +158,7 @@ export default function EditProductPage({
                 </AlertDialog>
             </div>
 
-            <form onSubmit={handleSubmit}>
+            <form action={formAction}>
                 <div className="grid gap-6 lg:grid-cols-2">
                     {/* Basic Information */}
                     <Card>
@@ -183,28 +171,28 @@ export default function EditProductPage({
                                 <Label htmlFor="name">Nama Produk *</Label>
                                 <Input
                                     id="name"
+                                    name="name"
                                     required
                                     value={formData.name}
                                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                    placeholder="misal: Ayam Potong Segar"
                                 />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="sku">SKU</Label>
                                 <Input
                                     id="sku"
+                                    name="sku"
                                     value={formData.sku}
                                     onChange={(e) => setFormData({ ...formData, sku: e.target.value.toUpperCase() })}
-                                    placeholder="misal: CHKN-001"
                                 />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="description">Deskripsi</Label>
                                 <Textarea
                                     id="description"
+                                    name="description"
                                     value={formData.description}
                                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                                    placeholder="Deskripsi produk"
                                     rows={3}
                                 />
                             </div>
@@ -212,7 +200,7 @@ export default function EditProductPage({
                                 <div className="grid gap-2">
                                     <Label htmlFor="category">Kategori</Label>
                                     <Select
-                                        value={formData.category}
+                                        value={formData.category} // UI control only
                                         onValueChange={(value) => setFormData({ ...formData, category: value })}
                                     >
                                         <SelectTrigger>
@@ -226,10 +214,14 @@ export default function EditProductPage({
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="category" value={formData.category} />
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="unit">Satuan *</Label>
-                                    <Select value={formData.unit} onValueChange={(value) => setFormData({ ...formData, unit: value })}>
+                                    <Select
+                                        value={formData.unit}
+                                        onValueChange={(value) => setFormData({ ...formData, unit: value })}
+                                    >
                                         <SelectTrigger>
                                             <SelectValue placeholder="Pilih satuan" />
                                         </SelectTrigger>
@@ -241,6 +233,7 @@ export default function EditProductPage({
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="unit" value={formData.unit} />
                                 </div>
                             </div>
                             <div className="flex items-center justify-between pt-4">
@@ -253,6 +246,7 @@ export default function EditProductPage({
                                     checked={formData.is_active}
                                     onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
                                 />
+                                <input type="hidden" name="is_active" value={String(formData.is_active)} />
                             </div>
                         </CardContent>
                     </Card>
@@ -281,6 +275,7 @@ export default function EditProductPage({
                                     step={1}
                                     className="w-full"
                                 />
+                                <input type="hidden" name="perishability_score" value={formData.perishability_score} />
                                 <div className="flex justify-between text-xs text-muted-foreground">
                                     <span>1 - Tahan lama</span>
                                     <span>10 - Sangat mudah rusak</span>
@@ -295,19 +290,10 @@ export default function EditProductPage({
                     </Card>
                 </div>
 
-                {error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
+                {state?.error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{state.error}</div>}
 
                 <div className="mt-6 flex items-center gap-4">
-                    <Button type="submit" disabled={isLoading}>
-                        {isLoading ? (
-                            <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Menyimpan...
-                            </>
-                        ) : (
-                            "Simpan Perubahan"
-                        )}
-                    </Button>
+                    <SubmitButton />
                     <Link href={`/products/${id}`}>
                         <Button type="button" variant="outline">
                             Batal
@@ -316,5 +302,21 @@ export default function EditProductPage({
                 </div>
             </form>
         </div>
+    )
+}
+
+function SubmitButton() {
+    const { pending } = useFormStatus()
+    return (
+        <Button type="submit" disabled={pending}>
+            {pending ? (
+                <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Menyimpan...
+                </>
+            ) : (
+                "Simpan Perubahan"
+            )}
+        </Button>
     )
 }
