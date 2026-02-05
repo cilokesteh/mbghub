@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { createBrowserClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -10,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Plus, Search, FileText, Clock, Package, CheckCircle } from "lucide-react"
+import { getRequests } from "./actions"
 
 type PurchaseRequest = {
   id: string
@@ -41,7 +41,7 @@ export default function RequestsPage() {
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [error, setError] = useState<string | null>(null)
-  const supabase = createBrowserClient()
+  const [userRole, setUserRole] = useState<string | null>(null)
 
   useEffect(() => {
     async function fetchRequests() {
@@ -49,45 +49,25 @@ export default function RequestsPage() {
       setError(null)
 
       try {
-        let query = supabase
-          .from("purchase_requests")
-          .select(`
-            id,
-            status,
-            requested_at,
-            needed_by,
-            notes,
-            total_estimated_amount,
-            branches (name),
-            profiles:created_by (full_name),
-            purchase_items (id)
-          `)
-          .order("requested_at", { ascending: false })
+        const result = await getRequests(statusFilter)
 
-        if (statusFilter !== "all") {
-          query = query.eq("status", statusFilter)
-        }
-
-        const { data, error: queryError } = await query
-
-        console.log("[v0] Purchase requests query result:", { data, error: queryError })
-
-        if (queryError) {
-          console.error("[v0] Query error:", queryError)
-          setError(queryError.message)
+        if (result.error) {
+          setError(result.error)
           setRequests([])
         } else {
-          setRequests((data as unknown as PurchaseRequest[]) || [])
+          setRequests((result.requests as unknown as PurchaseRequest[]) || [])
+          setUserRole(result.userRole || null)
         }
+
       } catch (err) {
-        console.error("[v0] Fetch error:", err)
+        console.error("Fetch error:", err)
         setError(err instanceof Error ? err.message : "Gagal mengambil permintaan")
       } finally {
         setLoading(false)
       }
     }
     fetchRequests()
-  }, [statusFilter, supabase])
+  }, [statusFilter])
 
   const filteredRequests = requests.filter(
     (r) =>
@@ -109,12 +89,14 @@ export default function RequestsPage() {
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Permintaan Pembelian</h1>
           <p className="text-muted-foreground">Kelola dan lacak semua permintaan pembelian</p>
         </div>
-        <Button asChild>
-          <Link href="/requests/new">
-            <Plus className="mr-2 h-4 w-4" />
-            Permintaan Baru
-          </Link>
-        </Button>
+        {(userRole === 'admin' || userRole === 'branch') && (
+          <Button asChild>
+            <Link href="/requests/new">
+              <Plus className="mr-2 h-4 w-4" />
+              Permintaan Baru
+            </Link>
+          </Button>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
@@ -242,4 +224,3 @@ export default function RequestsPage() {
     </div>
   )
 }
-

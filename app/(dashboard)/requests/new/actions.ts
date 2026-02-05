@@ -19,12 +19,19 @@ export async function getInitialData() {
 
     if (profile) {
         userRole = profile.role
+        // Restriction: Only 'admin' and 'branch' can access
+        if (userRole !== 'admin' && userRole !== 'branch') {
+            return { error: "Unauthorized access" }
+        }
+
         if (profile.role === "branch") {
             const { data: branchUser } = await supabase.from("branch_users").select("branch_id").eq("user_id", user.id).single()
             if (branchUser) {
                 userBranchId = branchUser.branch_id
             }
         }
+    } else {
+        return { error: "Profile not found" }
     }
 
     const [branchRes, productRes] = await Promise.all([
@@ -58,6 +65,10 @@ export async function createPurchaseRequest(branchIdInput: string, neededBy: str
     // 2. Role Check
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
     if (!profile) return { error: "Profile not found" }
+
+    if (profile.role !== 'admin' && profile.role !== 'branch') {
+        return { error: "Unauthorized access" }
+    }
 
     let finalBranchId = branchIdInput
 

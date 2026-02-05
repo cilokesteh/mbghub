@@ -59,9 +59,11 @@ export default function NewRequestPage() {
 
         if (data.error) {
           console.error(data.error)
-          // Redirect to login if unauthenticated or handle error
           if (data.error === "User not authenticated") {
             router.push("/auth/login")
+          } else if (data.error === "Unauthorized access") {
+            // Redirect to requests list if unauthorized
+            router.push("/requests")
           }
           return
         }
