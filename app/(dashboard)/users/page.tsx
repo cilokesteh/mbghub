@@ -1,29 +1,483 @@
-import { createServerClient } from "@/lib/supabase/server"
-import { redirect } from "next/navigation"
-import { UsersClient } from "./client"
+"use client"
 
-export default async function UsersPage() {
-  const supabase = await createServerClient()
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { Badge } from "@/components/ui/badge"
+import { Search, MoreHorizontal, Pencil, Trash2, Users, Shield, Building2, Truck, School, NotebookPen, Landmark, Loader2 } from "lucide-react"
+import { getUsers, updateUser, deleteUser } from "./actions"
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) {
-    redirect("/auth/login")
+interface User {
+  id: string
+  email: string
+  full_name: string | null
+  role: string
+  phone: string | null
+  avatar_url: string | null
+  created_at: string
+}
+
+const roles = [
+  { value: "admin", label: "Administrator", icon: Shield },
+  { value: "organization", label: "Yayasan", icon: Landmark },
+  { value: "branch", label: "Staf SPPG", icon: Building2 },
+  { value: "supplier", label: "Pemasok", icon: Truck },
+  { value: "school", label: "Sekolah", icon: School },
+  { value: "central_supervisor", label: "BGN", icon: NotebookPen },
+  { value: "regional_supervisor", label: "Kepala Daerah", icon: NotebookPen },
+]
+
+export default function UsersPage() {
+  const router = useRouter()
+
+  const [users, setUsers] = useState<User[]>([])
+  const [currentUserRole, setCurrentUserRole] = useState<string>("")
+  const [loadingInitial, setLoadingInitial] = useState(true)
+
+  const [search, setSearch] = useState("")
+  const [roleFilter, setRoleFilter] = useState<string>("all")
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const [selectedUser, setSelectedUser] = useState<User | null>(null)
+  const [loading, setLoading] = useState(false)
+
+  // Form state
+  const [formData, setFormData] = useState({
+    full_name: "",
+    phone: "",
+    role: "",
+  })
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const res = await getUsers()
+
+        if (res.redirect) {
+          router.push(res.redirect)
+          return
+        }
+        if (res.error) {
+          console.error(res.error)
+          // Handle error state or redirect
+        } else {
+          setUsers(res.users || [])
+          setCurrentUserRole(res.currentUserRole || "")
+        }
+      } catch (error) {
+        console.error("Failed to fetch users", error)
+      } finally {
+        setLoadingInitial(false)
+      }
+    }
+    fetchData()
+  }, [])
+
+  // Filter users
+  const filteredUsers = users.filter((user) => {
+    const matchesSearch =
+      user.email.toLowerCase().includes(search.toLowerCase()) ||
+      (user.full_name?.toLowerCase().includes(search.toLowerCase()) ?? false)
+    const matchesRole = roleFilter === "all" || user.role === roleFilter
+    return matchesSearch && matchesRole
+  })
+
+  // Stats
+  const stats = {
+    total: users.length,
+    admins: users.filter((u) => u.role === "admin").length,
+    organizations: users.filter((u) => u.role === "organization").length,
+    branchStaff: users.filter((u) => u.role === "branch").length,
+    suppliers: users.filter((u) => u.role === "supplier").length,
+    schools: users.filter((u) => u.role === "school").length,
+    centralSupervisors: users.filter((u) => u.role === "central_supervisor").length,
+    regionalSupervisors: users.filter((u) => u.role === "regional_supervisor").length,
   }
 
-  // Check if user is admin
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-
-  if (profile?.role !== "admin") {
-    redirect("/dashboard")
+  const handleEditClick = (user: User) => {
+    setSelectedUser(user)
+    setFormData({
+      full_name: user.full_name || "",
+      phone: user.phone || "",
+      role: user.role,
+    })
+    setIsEditDialogOpen(true)
   }
 
-  // Fetch all users
-  const { data: users } = await supabase
-    .from("profiles")
-    .select("*")
-    .order("created_at", { ascending: false })
+  const handleDeleteClick = (user: User) => {
+    setSelectedUser(user)
+    setIsDeleteDialogOpen(true)
+  }
 
-  return <UsersClient users={users || []} currentUserRole={profile?.role} />
+  const handleUpdateUser = async () => {
+    if (!selectedUser) return
+    setLoading(true)
+
+    const res = await updateUser(selectedUser.id, formData)
+
+    if (res?.success) {
+      // Update local state
+      setUsers(
+        users.map((u) =>
+          u.id === selectedUser.id
+            ? {
+              ...u,
+              full_name: formData.full_name || null,
+              phone: formData.phone || null,
+              role: formData.role,
+            }
+            : u,
+        ),
+      )
+      setIsEditDialogOpen(false)
+      setSelectedUser(null)
+    } else {
+      alert(res?.error || "Gagal mengupdate pengguna")
+    }
+
+    setLoading(false)
+  }
+
+  const handleDeleteUser = async () => {
+    if (!selectedUser) return
+    setLoading(true)
+
+    const res = await deleteUser(selectedUser.id)
+
+    if (res?.success) {
+      setUsers(users.filter((u) => u.id !== selectedUser.id))
+      setIsDeleteDialogOpen(false)
+      setSelectedUser(null)
+    } else {
+      alert(res?.error || "Gagal menghapus pengguna")
+    }
+
+    setLoading(false)
+  }
+
+  const getRoleBadgeVariant = (role: string) => {
+    if (role == "admin") {
+      return "secondary"
+    } if (role == "branch") {
+      return "default"
+    } else {
+      return "outline"
+    }
+  }
+
+  const formatRole = (role: string) => {
+    return role.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())
+  }
+
+  if (loadingInitial) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Manajemen Pengguna</h1>
+          <p className="text-muted-foreground">Kelola akun pengguna dan izin</p>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid gap-4 md:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Pengguna</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.total}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Administrator</CardTitle>
+            <Shield className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.admins}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Yayasan</CardTitle>
+            <Landmark className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.organizations}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Staf SPPG</CardTitle>
+            <Building2 className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.branchStaff}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Pemasok</CardTitle>
+            <Truck className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.suppliers}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Sekolah</CardTitle>
+            <School className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.schools}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">BGN</CardTitle>
+            <NotebookPen className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.centralSupervisors}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Kepala Daerah</CardTitle>
+            <NotebookPen className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.regionalSupervisors}</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Filters */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Semua Pengguna</CardTitle>
+          <CardDescription>Lihat dan kelola akun pengguna di seluruh sistem</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Cari nama atau email..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+            <Select value={roleFilter} onValueChange={setRoleFilter}>
+              <SelectTrigger className="w-full sm:w-[180px]">
+                <SelectValue placeholder="Filter berdasarkan peran" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Semua Peran</SelectItem>
+                {roles.map((role) => (
+                  <SelectItem key={role.value} value={role.value}>
+                    {role.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Users Table */}
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Pengguna</TableHead>
+                  <TableHead>Peran</TableHead>
+                  <TableHead>Telepon</TableHead>
+                  <TableHead>Bergabung</TableHead>
+                  <TableHead className="w-[70px]"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredUsers.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                      Tidak ada pengguna ditemukan
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredUsers.map((user) => (
+                    <TableRow key={user.id}>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-medium">
+                            {user.full_name?.charAt(0) || user.email.charAt(0).toUpperCase()}
+                          </div>
+                          <div>
+                            <p className="font-medium">{user.full_name || "Tanpa nama"}</p>
+                            <p className="text-sm text-muted-foreground">{user.email}</p>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={getRoleBadgeVariant(user.role)}>{formatRole(user.role)}</Badge>
+                      </TableCell>
+                      <TableCell>{user.phone || <span className="text-muted-foreground">-</span>}</TableCell>
+                      <TableCell>{new Date(user.created_at).toLocaleDateString()}</TableCell>
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleEditClick(user)}>
+                              <Pencil className="h-4 w-4 mr-2" />
+                              Ubah
+                            </DropdownMenuItem>
+                            {currentUserRole === "admin" && (
+                              <DropdownMenuItem onClick={() => handleDeleteClick(user)} className="text-destructive">
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                Hapus
+                              </DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Edit User Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Ubah Pengguna</DialogTitle>
+            <DialogDescription>Perbarui informasi dan izin pengguna</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input id="email" value={selectedUser?.email || ""} disabled className="bg-muted" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="full_name">Nama Lengkap</Label>
+              <Input
+                id="full_name"
+                value={formData.full_name}
+                onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                placeholder="Masukkan nama lengkap"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="phone">Telepon</Label>
+              <Input
+                id="phone"
+                value={formData.phone}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                placeholder="Masukkan nomor telepon"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="role">Peran</Label>
+              <Select value={formData.role} onValueChange={(value) => setFormData({ ...formData, role: value })}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Pilih peran" />
+                </SelectTrigger>
+                <SelectContent>
+                  {roles.map((role) => (
+                    <SelectItem key={role.value} value={role.value}>
+                      {role.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+              Batal
+            </Button>
+            <Button onClick={handleUpdateUser} disabled={loading}>
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Menyimpan...
+                </>
+              ) : (
+                "Simpan Perubahan"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus Pengguna</AlertDialogTitle>
+            <AlertDialogDescription>
+              Apakah Anda yakin ingin menghapus {selectedUser?.full_name || selectedUser?.email}? Tindakan ini tidak dapat
+              dibatalkan.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteUser}
+              className="bg-destructive hover:bg-destructive/90"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Menghapus...
+                </>
+              ) : (
+                "Hapus"
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  )
 }
