@@ -1,11 +1,8 @@
 "use client"
 
-import type React from "react"
-
 import { useState, useEffect, use, useActionState } from "react"
 import { useFormStatus } from "react-dom"
 import { useRouter } from "next/navigation"
-import { createClient } from "@/lib/supabase/client"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,7 +11,7 @@ import { Switch } from "@/components/ui/switch"
 import { ArrowLeft, Loader2, MapPin, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { updateBranch } from "./actions"
+import { updateBranch, getBranchInitialData, getLocations, deleteBranch } from "./actions"
 
 import {
   AlertDialog,
@@ -34,11 +31,10 @@ export default function EditBranchPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = use(params)
-  const router = useRouter()
   // Local loading for data fetching. Submission loading handled by form status.
-  const [isLoading, setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   const [isDeleting, setIsDeleting] = useState(false)
-  // const [error, setError] = useState<string | null>(null) // Replaced by action state error
+  const [fetchError, setFetchError] = useState<string | null>(null)
 
   // Location Data States
   const [provinces, setProvinces] = useState<{ id: string; name: string }[]>([])
@@ -63,81 +59,53 @@ export default function EditBranchPage({
   const [organizations, setOrganizations] = useState<{ id: string; name: string }[]>([])
   const [userRole, setUserRole] = useState<string | null>(null)
 
-  const supabase = createClient()
-
   const updateBranchWithId = updateBranch.bind(null, id)
   const [state, formAction] = useActionState(updateBranchWithId, null)
 
   useEffect(() => {
-    async function fetchData() {
-      // Check ownership first
-      const { data: { user } } = await supabase.auth.getUser()
-      if (user) {
-        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-        if (profile) setUserRole(profile.role)
-
-        if (profile?.role === "organization") {
-          const { data: orgUser } = await supabase
-            .from("organization_users")
-            .select("organization_id")
-            .eq("user_id", user.id)
-            .single()
-
-          // We need to fetch the branch to check organization_id early
-          const { data: checkBranch } = await supabase.from("branches").select("organization_id").eq("id", id).single()
-
-          if (checkBranch && checkBranch.organization_id !== orgUser?.organization_id) {
-            router.push("/branches")
-            return
-          }
-        }
-      }
-
-      // Load provinces first
-      const { data: provData } = await supabase.from("provinces").select("id, name").order("name")
-      if (provData) setProvinces(provData)
-
-      const { data: orgData } = await supabase.from("organizations").select("id, name").eq("is_active", true).order("name")
-      if (orgData) setOrganizations(orgData)
-
-      // Load Branch
-      const { data: branch } = await supabase.from("branches").select("*").eq("id", id).single()
-
-      if (branch) {
-        setFormData({
-          name: branch.name || "",
-          address: branch.address || "",
-          subdistrict_id: branch.subdistrict_id || "",
-          district_id: branch.district_id || "",
-          city_id: branch.city_id || "",
-          province_id: branch.province_id || "",
-          country: branch.country || "Indonesia",
-          phone: branch.phone || "",
-          email: branch.email || "",
-          timezone: branch.timezone || "Asia/Jakarta",
-          is_active: branch.is_active ?? true,
-          organization_id: branch.organization_id || "",
-        })
-
-        // Cascade Load
-        if (branch.province_id) {
-          const { data: cityData } = await supabase.from("cities").select("id, name").eq("province_id", branch.province_id).order("name")
-          if (cityData) setCities(cityData)
+    async function init() {
+      setIsLoading(true)
+      setFetchError(null)
+      try {
+        const data = await getBranchInitialData(id)
+        if (data.error) {
+          setFetchError(data.error)
+          return
         }
 
-        if (branch.city_id) {
-          const { data: distData } = await supabase.from("districts").select("id, name").eq("city_id", branch.city_id).order("name")
-          if (distData) setDistricts(distData)
+        if (data.userRole) setUserRole(data.userRole)
+        if (data.provinces) setProvinces(data.provinces)
+        if (data.organizations) setOrganizations(data.organizations)
+        if (data.cities) setCities(data.cities)
+        if (data.districts) setDistricts(data.districts)
+        if (data.subdistricts) setSubdistricts(data.subdistricts)
+
+        if (data.branch) {
+          setFormData({
+            name: data.branch.name || "",
+            address: data.branch.address || "",
+            subdistrict_id: data.branch.subdistrict_id || "",
+            district_id: data.branch.district_id || "",
+            city_id: data.branch.city_id || "",
+            province_id: data.branch.province_id || "",
+            country: data.branch.country || "Indonesia",
+            phone: data.branch.phone || "",
+            email: data.branch.email || "",
+            timezone: data.branch.timezone || "Asia/Jakarta",
+            is_active: data.branch.is_active ?? true,
+            organization_id: data.branch.organization_id || "",
+          })
         }
 
-        if (branch.district_id) {
-          const { data: subData } = await supabase.from("subdistricts").select("id, name").eq("district_id", branch.district_id).order("name")
-          if (subData) setSubdistricts(subData)
-        }
+      } catch (err) {
+        console.error(err)
+        setFetchError("Failed to load branch data")
+      } finally {
+        setIsLoading(false)
       }
     }
 
-    fetchData()
+    init()
   }, [id])
 
   // Handle Location Changes
@@ -147,7 +115,7 @@ export default function EditBranchPage({
     setDistricts([])
     setSubdistricts([])
 
-    const { data } = await supabase.from("cities").select("id, name").eq("province_id", provinceId).order("name")
+    const data = await getLocations('city', provinceId)
     if (data) setCities(data)
   }
 
@@ -156,7 +124,7 @@ export default function EditBranchPage({
     setDistricts([])
     setSubdistricts([])
 
-    const { data } = await supabase.from("districts").select("id, name").eq("city_id", cityId).order("name")
+    const data = await getLocations('district', cityId)
     if (data) setDistricts(data)
   }
 
@@ -164,27 +132,21 @@ export default function EditBranchPage({
     setFormData(prev => ({ ...prev, district_id: districtId, subdistrict_id: "" }))
     setSubdistricts([])
 
-    const { data } = await supabase.from("subdistricts").select("id, name").eq("district_id", districtId).order("name")
+    const data = await getLocations('subdistrict', districtId)
     if (data) setSubdistricts(data)
   }
 
-  // const handleSubmit is removed in favor of Server Action
 
   const handleDelete = async () => {
     setIsDeleting(true)
-    const supabase = createClient()
-
     try {
-      const { error: deleteError } = await supabase.from("branches").delete().eq("id", id)
-
-      if (deleteError) throw deleteError
-
-      router.push("/branches")
-      router.refresh()
+      const result = await deleteBranch(id)
+      if (result?.error) {
+        alert(result.error)
+        setIsDeleting(false)
+      }
+      // If success, redirect happens in server action
     } catch (err) {
-      //   setError(err instanceof Error ? err.message : "Gagal menghapus cabang")
-      // Since we removed local error state for submission, we might need to alert or re-add it.
-      // For simplicity, we can use window.alert or console error since this is distinct from the form update action.
       console.error(err)
       alert("Gagal menghapus cabang")
       setIsDeleting(false)
@@ -196,6 +158,26 @@ export default function EditBranchPage({
   const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
   const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
   const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
+
+  if (fetchError) {
+    return (
+      <div className="p-8 text-center text-destructive">
+        <h2 className="text-lg font-bold">Error</h2>
+        <p>{fetchError}</p>
+        <Link href="/branches">
+          <Button variant="outline" className="mt-4">Back to Branches</Button>
+        </Link>
+      </div>
+    )
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">

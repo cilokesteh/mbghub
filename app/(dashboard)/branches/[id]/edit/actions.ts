@@ -24,6 +24,114 @@ const branchSchema = z.object({
     organization_id: z.string().optional(),
 })
 
+export async function getBranchInitialData(id: string) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+        return { error: "Unauthorized" }
+    }
+
+    // Get user profile/role
+    const { data: profile } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .single()
+
+    const userRole = profile?.role
+    let userOrgId = null
+
+    if (userRole === "organization") {
+        const { data: orgUser } = await supabase
+            .from("organization_users")
+            .select("organization_id")
+            .eq("user_id", user.id)
+            .single()
+        userOrgId = orgUser?.organization_id
+    }
+
+    // Get Branch Data
+    const { data: branch, error: branchError } = await supabase
+        .from("branches")
+        .select("*")
+        .eq("id", id)
+        .single()
+
+    if (branchError || !branch) {
+        return { error: "Branch not found" }
+    }
+
+    // Access Check
+    if (userRole === "organization") {
+        if (branch.organization_id !== userOrgId) {
+            return { error: "Unauthorized access to this branch" }
+        }
+    }
+
+    // Initial Dropdown Data
+    const { data: provinces } = await supabase.from("provinces").select("id, name").order("name")
+    const { data: organizations } = await supabase.from("organizations").select("id, name").eq("is_active", true).order("name")
+
+    // Cascade Loads for Initial State
+    let cities: { id: string, name: string }[] = []
+    let districts: { id: string, name: string }[] = []
+    let subdistricts: { id: string, name: string }[] = []
+
+    if (branch.province_id) {
+        const { data } = await supabase.from("cities").select("id, name").eq("province_id", branch.province_id).order("name")
+        if (data) cities = data
+    }
+    if (branch.city_id) {
+        const { data } = await supabase.from("districts").select("id, name").eq("city_id", branch.city_id).order("name")
+        if (data) districts = data
+    }
+    if (branch.district_id) {
+        const { data } = await supabase.from("subdistricts").select("id, name").eq("district_id", branch.district_id).order("name")
+        if (data) subdistricts = data
+    }
+
+    return {
+        branch,
+        userRole,
+        provinces: provinces || [],
+        organizations: organizations || [],
+        cities,
+        districts,
+        subdistricts,
+    }
+}
+
+export async function getLocations(type: 'city' | 'district' | 'subdistrict', parentId: string) {
+    const supabase = await createClient()
+    let query;
+
+    if (type === 'city') {
+        query = supabase.from("cities").select("id, name").eq("province_id", parentId).order("name")
+    } else if (type === 'district') {
+        query = supabase.from("districts").select("id, name").eq("city_id", parentId).order("name")
+    } else if (type === 'subdistrict') {
+        query = supabase.from("subdistricts").select("id, name").eq("district_id", parentId).order("name")
+    } else {
+        return []
+    }
+
+    const { data } = await query
+    return data || []
+}
+
+export async function deleteBranch(id: string) {
+    const supabase = await createClient()
+    const { error } = await supabase.from("branches").delete().eq("id", id)
+
+    if (error) {
+        return { error: error.message }
+    }
+
+    revalidatePath("/branches")
+    redirect("/branches")
+}
+
 export async function updateBranch(id: string, prevState: any, formData: FormData) {
     const supabase = await createClient()
 
