@@ -1,10 +1,8 @@
 "use client"
 
-import type React from "react"
-
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
-import { createClient } from "@/lib/supabase/client"
+import { useState, useEffect, useActionState } from "react"
+import { useFormStatus } from "react-dom"
+import { useRouter } from "next/navigation" // In server actions we redirect, but we might keep this for Cancel button
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -13,11 +11,12 @@ import { Switch } from "@/components/ui/switch"
 import { ArrowLeft, Loader2, MapPin } from "lucide-react"
 import Link from "next/link"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { getOrganizationInitialData, getLocations, createOrganization } from "./actions"
 
 export default function NewOrganizationPage() {
-    const router = useRouter()
-    const [isLoading, setIsLoading] = useState(false)
-    const [error, setError] = useState<string | null>(null)
+    // const router = useRouter() // Not strictly needed if we use Links for navigation, but good for "Cancel"
+    const [isLoading, setIsLoading] = useState(true)
+    const [fetchError, setFetchError] = useState<string | null>(null)
 
     // Location Data States
     const [provinces, setProvinces] = useState<{ id: string; name: string }[]>([])
@@ -41,29 +40,25 @@ export default function NewOrganizationPage() {
         is_active: true,
     })
 
-    const supabase = createClient()
-    const [userId, setUserId] = useState<string | null>(null)
-    const [userRole, setUserRole] = useState<string | null>(null)
+    // const [userId, setUserId] = useState<string | null>(null) // handled in server action
+    // const [userRole, setUserRole] = useState<string | null>(null) // handled in server action logic mostly, but good to have if we need UI logic
+
+    const [state, formAction] = useActionState(createOrganization, null)
 
     useEffect(() => {
-        async function getUser() {
-            const { data: { user } } = await supabase.auth.getUser()
-            if (user) {
-                setUserId(user.id)
-                const { data } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-                if (data) setUserRole(data.role)
+        async function init() {
+            try {
+                const data = await getOrganizationInitialData()
+                if (data.provinces) setProvinces(data.provinces)
+                // We might use userRole if we needed to show/hide specific UI elements, but here it's mostly backend logic.
+            } catch (err) {
+                console.error(err)
+                setFetchError("Gagal memuat data awal")
+            } finally {
+                setIsLoading(false)
             }
         }
-        getUser()
-    }, [])
-
-    // Fetch Provinces on Load
-    useEffect(() => {
-        async function fetchProvinces() {
-            const { data } = await supabase.from("provinces").select("id, name").order("name")
-            if (data) setProvinces(data)
-        }
-        fetchProvinces()
+        init()
     }, [])
 
     // Handle Location Changes
@@ -73,7 +68,7 @@ export default function NewOrganizationPage() {
         setDistricts([])
         setSubdistricts([])
 
-        const { data } = await supabase.from("cities").select("id, name").eq("province_id", provinceId).order("name")
+        const data = await getLocations('city', provinceId)
         if (data) setCities(data)
     }
 
@@ -82,7 +77,7 @@ export default function NewOrganizationPage() {
         setDistricts([])
         setSubdistricts([])
 
-        const { data } = await supabase.from("districts").select("id, name").eq("city_id", cityId).order("name")
+        const data = await getLocations('district', cityId)
         if (data) setDistricts(data)
     }
 
@@ -90,80 +85,22 @@ export default function NewOrganizationPage() {
         setFormData(prev => ({ ...prev, district_id: districtId, subdistrict_id: "" }))
         setSubdistricts([])
 
-        const { data } = await supabase.from("subdistricts").select("id, name").eq("district_id", districtId).order("name")
+        const data = await getLocations('subdistrict', districtId)
         if (data) setSubdistricts(data)
     }
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        setIsLoading(true)
-        setError(null)
+    // Get names for hidden inputs
+    const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
+    const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
+    const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
+    const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
 
-        // Validate coordinates
-        const lat = Number.parseFloat(formData.latitude)
-        const lng = Number.parseFloat(formData.longitude)
-
-        if (isNaN(lat) || isNaN(lng)) {
-            setError("Harap masukkan koordinat yang valid")
-            setIsLoading(false)
-            return
-        }
-
-        if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-            setError("Koordinat di luar jangkauan")
-            setIsLoading(false)
-            return
-        }
-
-        try {
-            // Get names for the IDs to populate text columns
-            const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
-            const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
-            const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
-            const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
-
-            const { data: newOrg, error: insertError } = await supabase.from("organizations").insert({
-                name: formData.name,
-                address: formData.address,
-                subdistrict_id: formData.subdistrict_id || null,
-                district_id: formData.district_id || null,
-                city_id: formData.city_id || null,
-                province_id: formData.province_id || null,
-                subdistrict: subdistrictName,
-                district: districtName,
-                city: cityName,
-                province: provinceName,
-                country: formData.country,
-                contact_name: formData.contact_name,
-                contact_phone: formData.contact_phone,
-                email: formData.email,
-                coords: `SRID=4326;POINT(${lng} ${lat})`,
-                is_active: formData.is_active,
-            })
-                .select("id")
-                .single()
-
-            if (insertError) throw insertError
-
-            if (newOrg && userId && userRole === "organization") {
-                const { error: userError } = await supabase.from("organization_users").insert({
-                    organization_id: newOrg.id,
-                    user_id: userId,
-                    role: "owner"
-                })
-
-                if (userError) {
-                    console.error("Error linking user to organization:", userError)
-                }
-            }
-
-            router.push("/organizations")
-            router.refresh()
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Gagal membuat Yayasan")
-        } finally {
-            setIsLoading(false)
-        }
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center p-12">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        )
     }
 
     return (
@@ -180,7 +117,14 @@ export default function NewOrganizationPage() {
                 </div>
             </div>
 
-            <form onSubmit={handleSubmit}>
+            <form action={formAction}>
+                {/* Hidden Inputs */}
+                <input type="hidden" name="province" value={provinceName} />
+                <input type="hidden" name="city" value={cityName} />
+                <input type="hidden" name="district" value={districtName} />
+                <input type="hidden" name="subdistrict" value={subdistrictName} />
+                <input type="hidden" name="is_active" value={String(formData.is_active)} />
+
                 <div className="grid gap-6 lg:grid-cols-2">
                     {/* Basic Information */}
                     <Card>
@@ -193,6 +137,7 @@ export default function NewOrganizationPage() {
                                 <Label htmlFor="name">Nama Yayasan *</Label>
                                 <Input
                                     id="name"
+                                    name="name"
                                     required
                                     value={formData.name}
                                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -203,6 +148,7 @@ export default function NewOrganizationPage() {
                                 <Label htmlFor="address">Alamat</Label>
                                 <Input
                                     id="address"
+                                    name="address"
                                     value={formData.address}
                                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                                     placeholder="Alamat jalan"
@@ -212,7 +158,11 @@ export default function NewOrganizationPage() {
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="grid gap-2">
                                     <Label htmlFor="province">Provinsi *</Label>
-                                    <Select value={formData.province_id} onValueChange={handleProvinceChange} required>
+                                    <Select
+                                        value={formData.province_id}
+                                        onValueChange={handleProvinceChange}
+                                        required
+                                    >
                                         <SelectTrigger>
                                             <SelectValue placeholder="Pilih Provinsi" />
                                         </SelectTrigger>
@@ -222,10 +172,16 @@ export default function NewOrganizationPage() {
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="province_id" value={formData.province_id} />
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="city">Kota/Kabupaten *</Label>
-                                    <Select value={formData.city_id} onValueChange={handleCityChange} disabled={!formData.province_id} required>
+                                    <Select
+                                        value={formData.city_id}
+                                        onValueChange={handleCityChange}
+                                        disabled={!formData.province_id}
+                                        required
+                                    >
                                         <SelectTrigger>
                                             <SelectValue placeholder="Pilih Kota" />
                                         </SelectTrigger>
@@ -235,13 +191,18 @@ export default function NewOrganizationPage() {
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="city_id" value={formData.city_id} />
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="grid gap-2">
                                     <Label htmlFor="district">Kecamatan</Label>
-                                    <Select value={formData.district_id} onValueChange={handleDistrictChange} disabled={!formData.city_id}>
+                                    <Select
+                                        value={formData.district_id}
+                                        onValueChange={handleDistrictChange}
+                                        disabled={!formData.city_id}
+                                    >
                                         <SelectTrigger>
                                             <SelectValue placeholder="Pilih Kecamatan" />
                                         </SelectTrigger>
@@ -251,10 +212,15 @@ export default function NewOrganizationPage() {
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="district_id" value={formData.district_id} />
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="subdistrict">Kelurahan/Desa</Label>
-                                    <Select value={formData.subdistrict_id} onValueChange={(val) => setFormData({ ...formData, subdistrict_id: val })} disabled={!formData.district_id}>
+                                    <Select
+                                        value={formData.subdistrict_id}
+                                        onValueChange={(val) => setFormData({ ...formData, subdistrict_id: val })}
+                                        disabled={!formData.district_id}
+                                    >
                                         <SelectTrigger>
                                             <SelectValue placeholder="Pilih Kelurahan" />
                                         </SelectTrigger>
@@ -264,6 +230,7 @@ export default function NewOrganizationPage() {
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="subdistrict_id" value={formData.subdistrict_id} />
                                 </div>
                             </div>
 
@@ -271,6 +238,7 @@ export default function NewOrganizationPage() {
                                 <Label htmlFor="country">Negara</Label>
                                 <Input
                                     id="country"
+                                    name="country"
                                     value={formData.country}
                                     onChange={(e) => setFormData({ ...formData, country: e.target.value })}
                                 />
@@ -289,6 +257,7 @@ export default function NewOrganizationPage() {
                                 <Label htmlFor="contact_name">Nama Kontak</Label>
                                 <Input
                                     id="contact_name"
+                                    name="contact_name"
                                     value={formData.contact_name}
                                     onChange={(e) => setFormData({ ...formData, contact_name: e.target.value })}
                                     placeholder="Nama Penanggung Jawab"
@@ -298,6 +267,7 @@ export default function NewOrganizationPage() {
                                 <Label htmlFor="contact_phone">Telepon Kontak</Label>
                                 <Input
                                     id="contact_phone"
+                                    name="contact_phone"
                                     type="tel"
                                     value={formData.contact_phone}
                                     onChange={(e) => setFormData({ ...formData, contact_phone: e.target.value })}
@@ -308,6 +278,7 @@ export default function NewOrganizationPage() {
                                 <Label htmlFor="email">Email</Label>
                                 <Input
                                     id="email"
+                                    name="email"
                                     type="email"
                                     value={formData.email}
                                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -319,6 +290,7 @@ export default function NewOrganizationPage() {
                                     <Label htmlFor="latitude">Latitude *</Label>
                                     <Input
                                         id="latitude"
+                                        name="latitude"
                                         required
                                         type="number"
                                         step="any"
@@ -331,6 +303,7 @@ export default function NewOrganizationPage() {
                                     <Label htmlFor="longitude">Longitude *</Label>
                                     <Input
                                         id="longitude"
+                                        name="longitude"
                                         required
                                         type="number"
                                         step="any"
@@ -361,19 +334,12 @@ export default function NewOrganizationPage() {
                     </Card>
                 </div>
 
-                {error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
+                {state?.error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{state.error}</div>}
+
+                {fetchError && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{fetchError}</div>}
 
                 <div className="mt-6 flex items-center gap-4">
-                    <Button type="submit" disabled={isLoading}>
-                        {isLoading ? (
-                            <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Membuat...
-                            </>
-                        ) : (
-                            "Buat Yayasan"
-                        )}
-                    </Button>
+                    <SubmitButton />
                     <Link href="/organizations">
                         <Button type="button" variant="outline">
                             Batal
@@ -382,5 +348,21 @@ export default function NewOrganizationPage() {
                 </div>
             </form>
         </div>
+    )
+}
+
+function SubmitButton() {
+    const { pending } = useFormStatus()
+    return (
+        <Button type="submit" disabled={pending}>
+            {pending ? (
+                <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Membuat...
+                </>
+            ) : (
+                "Buat Yayasan"
+            )}
+        </Button>
     )
 }
