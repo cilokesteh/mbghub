@@ -8,8 +8,19 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Plus, Search, FileText, Clock, Package, CheckCircle } from "lucide-react"
-import { getRequests } from "./actions"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { Plus, Search, FileText, Clock, Package, CheckCircle, Ban, Loader2 } from "lucide-react"
+import { getRequests, cancelRequest } from "./actions"
+import { useRouter } from "next/navigation"
 
 type PurchaseRequest = {
   id: string
@@ -19,6 +30,7 @@ type PurchaseRequest = {
   notes: string | null
   total_estimated_amount: number | null
   branches: { name: string } | null
+  branch_id?: string
   profiles: { full_name: string } | null
   purchase_items: { id: string }[]
 }
@@ -36,38 +48,78 @@ const statusConfig: Record<string, { label: string; variant: "default" | "second
 }
 
 export default function RequestsPage() {
+  const router = useRouter()
   const [requests, setRequests] = useState<PurchaseRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [error, setError] = useState<string | null>(null)
   const [userRole, setUserRole] = useState<string | null>(null)
+  const [userBranchId, setUserBranchId] = useState<string | null>(null)
+
+  // Cancellation State
+  const [requestToCancel, setRequestToCancel] = useState<string | null>(null)
+  const [isCancelling, setIsCancelling] = useState(false)
+
+  async function fetchRequests() {
+    setLoading(true)
+    setError(null)
+
+    try {
+      const result = await getRequests(statusFilter)
+
+      if (result.error) {
+        setError(result.error)
+        setRequests([])
+      } else {
+        setRequests((result.requests as unknown as PurchaseRequest[]) || [])
+        setUserRole(result.userRole || null)
+        setUserBranchId(result.userBranchId || null)
+      }
+
+    } catch (err) {
+      console.error("Fetch error:", err)
+      setError(err instanceof Error ? err.message : "Gagal mengambil permintaan")
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
-    async function fetchRequests() {
-      setLoading(true)
-      setError(null)
-
-      try {
-        const result = await getRequests(statusFilter)
-
-        if (result.error) {
-          setError(result.error)
-          setRequests([])
-        } else {
-          setRequests((result.requests as unknown as PurchaseRequest[]) || [])
-          setUserRole(result.userRole || null)
-        }
-
-      } catch (err) {
-        console.error("Fetch error:", err)
-        setError(err instanceof Error ? err.message : "Gagal mengambil permintaan")
-      } finally {
-        setLoading(false)
-      }
-    }
     fetchRequests()
   }, [statusFilter])
+
+  const handleCancelClick = (requestId: string) => {
+    setRequestToCancel(requestId)
+  }
+
+  const confirmCancel = async () => {
+    if (!requestToCancel) return
+    setIsCancelling(true)
+
+    const result = await cancelRequest(requestToCancel)
+
+    if (result.success) {
+      // Refresh list
+      await fetchRequests()
+      setRequestToCancel(null)
+    } else {
+      alert(result.error || "Gagal membatalkan permintaan")
+    }
+    setIsCancelling(false)
+  }
+
+  const canCancel = (request: PurchaseRequest) => {
+    // 1. Status Check
+    const cancellableStatuses = ["draft", "open", "matched"]
+    if (!cancellableStatuses.includes(request.status)) return false
+
+    // 2. Role Check
+    if (userRole === "admin") return true
+    if (userRole === "branch" && userBranchId === request.branch_id) return true
+
+    return false
+  }
 
   const filteredRequests = requests.filter(
     (r) =>
@@ -164,6 +216,7 @@ export default function RequestsPage() {
                   <SelectItem value="dispatched">Dikirim</SelectItem>
                   <SelectItem value="delivered">Terkirim</SelectItem>
                   <SelectItem value="received">Diterima</SelectItem>
+                  <SelectItem value="cancelled">Dibatalkan</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -209,7 +262,12 @@ export default function RequestsPage() {
                         {statusConfig[request.status]?.label || request.status}
                       </Badge>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="flex gap-2">
+                      {canCancel(request) && (
+                        <Button variant="ghost" size="sm" onClick={() => handleCancelClick(request.id)} className="text-destructive hover:text-destructive hover:bg-destructive/10">
+                          <Ban className="h-4 w-4 mr-1" /> Batal
+                        </Button>
+                      )}
                       <Button variant="ghost" size="sm" asChild>
                         <Link href={`/requests/${request.id}`}>Lihat</Link>
                       </Button>
@@ -221,6 +279,29 @@ export default function RequestsPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Cancel Confirmation Dialog */}
+      <AlertDialog open={!!requestToCancel} onOpenChange={(open) => !open && setRequestToCancel(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Batalkan Permintaan?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tindakan ini akan mengubah status permintaan ini menjadi "Dibatalkan". Apakah Anda yakin?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isCancelling}>Tidak</AlertDialogCancel>
+            <AlertDialogAction onClick={(e) => { e.preventDefault(); confirmCancel(); }} disabled={isCancelling} className="bg-destructive hover:bg-destructive/90">
+              {isCancelling ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Membatalkan...
+                </>
+              ) : "Ya, Batalkan"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
