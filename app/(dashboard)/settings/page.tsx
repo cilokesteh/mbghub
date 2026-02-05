@@ -1,8 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
-import { createBrowserClient } from "@/lib/supabase/client"
+import { useEffect, useState, useActionState } from "react"
+import { useFormStatus } from "react-dom"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -10,6 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { User, Mail, Shield, LogOut, Save, Lock as LockIcon } from "lucide-react"
+import { getProfile, updateProfile, changePassword, signOutAction } from "./actions"
 
 type Profile = {
   id: string
@@ -19,106 +19,22 @@ type Profile = {
 }
 
 export default function SettingsPage() {
-  const router = useRouter()
-  const supabase = createBrowserClient()
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [fullName, setFullName] = useState("")
+
+  const [profileState, profileAction] = useActionState(updateProfile, null)
+  const [passwordState, passwordAction] = useActionState(changePassword, null)
 
   useEffect(() => {
     async function fetchProfile() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-      if (!user) return
-
-      const { data } = await supabase
-        .from("profiles")
-        .select("id, email, full_name, role")
-        .eq("id", user.id)
-        .single()
-
-      if (data) {
-        setProfile(data as unknown as Profile)
-        setFullName(data.full_name || "")
+      const data = await getProfile()
+      if (data.profile) {
+        setProfile(data.profile as unknown as Profile)
       }
       setLoading(false)
     }
     fetchProfile()
-  }, [supabase])
-
-  async function handleSave() {
-    if (!profile) return
-    setSaving(true)
-
-    await supabase.from("profiles").update({ full_name: fullName }).eq("id", profile.id)
-
-    setProfile((prev) => (prev ? { ...prev, full_name: fullName } : null))
-    setSaving(false)
-  }
-
-  // Password Change State
-  const [currentPassword, setCurrentPassword] = useState("")
-  const [newPassword, setNewPassword] = useState("")
-  const [confirmPassword, setConfirmPassword] = useState("")
-  const [passwordLoading, setPasswordLoading] = useState(false)
-  const [passwordError, setPasswordError] = useState("")
-  const [passwordSuccess, setPasswordSuccess] = useState("")
-
-  async function handleChangePassword() {
-    setPasswordError("")
-    setPasswordSuccess("")
-
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      setPasswordError("Semua kolom harus diisi")
-      return
-    }
-
-    if (newPassword !== confirmPassword) {
-      setPasswordError("Konfirmasi password tidak cocok")
-      return
-    }
-
-    if (newPassword.length < 6) {
-      setPasswordError("Password baru minimal 6 karakter")
-      return
-    }
-
-    setPasswordLoading(true)
-
-    // Verify current password by signing in
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: profile?.email || "",
-      password: currentPassword,
-    })
-
-    if (signInError) {
-      setPasswordError("Password saat ini salah")
-      setPasswordLoading(false)
-      return
-    }
-
-    // Update password
-    const { error: updateError } = await supabase.auth.updateUser({
-      password: newPassword,
-    })
-
-    if (updateError) {
-      setPasswordError("Gagal memperbarui password: " + updateError.message)
-    } else {
-      setPasswordSuccess("Password berhasil diperbarui")
-      setCurrentPassword("")
-      setNewPassword("")
-      setConfirmPassword("")
-    }
-    setPasswordLoading(false)
-  }
-
-  async function handleSignOut() {
-    await supabase.auth.signOut()
-    router.push("/auth/login")
-  }
+  }, [])
 
   if (loading) {
     return <div className="flex items-center justify-center py-12 text-muted-foreground">Loading settings...</div>
@@ -131,6 +47,7 @@ export default function SettingsPage() {
         <p className="text-muted-foreground">Kelola pengaturan akun dan preferensi Anda</p>
       </div>
 
+      {/* Profile Form */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -139,30 +56,35 @@ export default function SettingsPage() {
           </CardTitle>
           <CardDescription>Perbarui informasi pribadi Anda</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="fullName">Nama Lengkap</Label>
-            <Input
-              id="fullName"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Masukkan nama lengkap"
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="email">Email</Label>
-            <div className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-muted-foreground" />
-              <span className="text-muted-foreground">{profile?.email}</span>
+        <CardContent>
+          <form action={profileAction} className="flex flex-col gap-4">
+            <input type="hidden" name="id" value={profile?.id || ""} />
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="fullName">Nama Lengkap</Label>
+              <Input
+                id="fullName"
+                name="fullName"
+                defaultValue={profile?.full_name || ""}
+                placeholder="Masukkan nama lengkap"
+              />
             </div>
-          </div>
-          <Button onClick={handleSave} disabled={saving} className="w-fit">
-            <Save className="mr-2 h-4 w-4" />
-            {saving ? "Menyimpan..." : "Simpan Perubahan"}
-          </Button>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="email">Email</Label>
+              <div className="flex items-center gap-2">
+                <Mail className="h-4 w-4 text-muted-foreground" />
+                <span className="text-muted-foreground">{profile?.email}</span>
+              </div>
+            </div>
+
+            {profileState?.error && <p className="text-sm text-destructive">{profileState.error}</p>}
+            {profileState?.success && <p className="text-sm text-green-600">{profileState.success}</p>}
+
+            <ProfileSubmitButton />
+          </form>
         </CardContent>
       </Card>
 
+      {/* Password Form */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -171,45 +93,41 @@ export default function SettingsPage() {
           </CardTitle>
           <CardDescription>Ganti kata sandi akun Anda</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="currentPassword">Password Saat Ini</Label>
-            <Input
-              id="currentPassword"
-              type="password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              placeholder="Masukkan password saat ini"
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="newPassword">Password Baru</Label>
-            <Input
-              id="newPassword"
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Masukkan password baru"
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="confirmPassword">Konfirmasi Password Baru</Label>
-            <Input
-              id="confirmPassword"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Ulangi password baru"
-            />
-          </div>
+        <CardContent>
+          <form action={passwordAction} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="currentPassword">Password Saat Ini</Label>
+              <Input
+                id="currentPassword"
+                name="currentPassword"
+                type="password"
+                placeholder="Masukkan password saat ini"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="newPassword">Password Baru</Label>
+              <Input
+                id="newPassword"
+                name="newPassword"
+                type="password"
+                placeholder="Masukkan password baru"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="confirmPassword">Konfirmasi Password Baru</Label>
+              <Input
+                id="confirmPassword"
+                name="confirmPassword"
+                type="password"
+                placeholder="Ulangi password baru"
+              />
+            </div>
 
-          {passwordError && <p className="text-sm text-destructive">{passwordError}</p>}
-          {passwordSuccess && <p className="text-sm text-green-600">{passwordSuccess}</p>}
+            {passwordState?.error && <p className="text-sm text-destructive">{passwordState.error}</p>}
+            {passwordState?.success && <p className="text-sm text-green-600">{passwordState.success}</p>}
 
-          <Button onClick={handleChangePassword} disabled={passwordLoading} className="w-fit">
-            <Save className="mr-2 h-4 w-4" />
-            {passwordLoading ? "Memproses..." : "Ganti Password"}
-          </Button>
+            <PasswordSubmitButton />
+          </form>
         </CardContent>
       </Card>
 
@@ -246,13 +164,36 @@ export default function SettingsPage() {
               <p className="font-medium">Keluar</p>
               <p className="text-sm text-muted-foreground">Keluar dari akun Anda</p>
             </div>
-            <Button variant="destructive" onClick={handleSignOut}>
-              <LogOut className="mr-2 h-4 w-4" />
-              Keluar
-            </Button>
+
+            <form action={signOutAction}>
+              <Button variant="destructive" type="submit">
+                <LogOut className="mr-2 h-4 w-4" />
+                Keluar
+              </Button>
+            </form>
           </div>
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+function ProfileSubmitButton() {
+  const { pending } = useFormStatus()
+  return (
+    <Button type="submit" disabled={pending} className="w-fit">
+      <Save className="mr-2 h-4 w-4" />
+      {pending ? "Menyimpan..." : "Simpan Perubahan"}
+    </Button>
+  )
+}
+
+function PasswordSubmitButton() {
+  const { pending } = useFormStatus()
+  return (
+    <Button type="submit" disabled={pending} className="w-fit">
+      <Save className="mr-2 h-4 w-4" />
+      {pending ? "Memproses..." : "Ganti Password"}
+    </Button>
   )
 }
