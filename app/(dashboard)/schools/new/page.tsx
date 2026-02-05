@@ -1,10 +1,7 @@
 "use client"
 
-import type React from "react"
-
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
-import { createClient } from "@/lib/supabase/client"
+import { useState, useEffect, useActionState } from "react"
+import { useFormStatus } from "react-dom"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -13,13 +10,12 @@ import { Switch } from "@/components/ui/switch"
 import { ArrowLeft, Loader2, MapPin } from "lucide-react"
 import Link from "next/link"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { createSchool, getSchoolInitialData, getLocations } from "./actions"
 
 export default function NewSchoolPage() {
-    const router = useRouter()
-    const [isLoading, setIsLoading] = useState(false)
-    const [error, setError] = useState<string | null>(null)
+    // const router = useRouter() // Replaced by server action redirect
+    const [isLoading, setIsLoading] = useState(true)
     const [branches, setBranches] = useState<{ id: string; name: string }[]>([])
-
     const [userRole, setUserRole] = useState<string | null>(null)
 
     // Location Data States
@@ -47,33 +43,31 @@ export default function NewSchoolPage() {
         is_active: true,
     })
 
-    const supabase = createClient()
+    const [state, formAction] = useActionState(createSchool, null)
 
     useEffect(() => {
-        async function fetchInitialData() {
-            // Fetch user role
-            const { data: { user } } = await supabase.auth.getUser()
-            if (user) {
-                const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-                if (profile) {
-                    setUserRole(profile.role)
-
-                    if (profile.role === "branch") {
-                        const { data: branchUser } = await supabase.from("branch_users").select("branch_id").eq("user_id", user.id).single()
-                        if (branchUser) {
-                            setFormData(prev => ({ ...prev, branch_id: branchUser.branch_id }))
-                        }
-                    }
+        async function init() {
+            setIsLoading(true)
+            try {
+                const data = await getSchoolInitialData()
+                if (data.error) {
+                    // Handle error (maybe redirect or show toast)
+                    console.error(data.error)
+                    return
                 }
+
+                if (data.userRole) setUserRole(data.userRole)
+                if (data.userBranchId) setFormData(prev => ({ ...prev, branch_id: data.userBranchId! }))
+                if (data.branches) setBranches(data.branches)
+                if (data.provinces) setProvinces(data.provinces)
+
+            } catch (err) {
+                console.error("Failed to load initial data", err)
+            } finally {
+                setIsLoading(false)
             }
-
-            const { data: branchData } = await supabase.from("branches").select("id, name").eq("is_active", true).order("name")
-            if (branchData) setBranches(branchData)
-
-            const { data: provData } = await supabase.from("provinces").select("id, name").order("name")
-            if (provData) setProvinces(provData)
         }
-        fetchInitialData()
+        init()
     }, [])
 
     // Handle Location Changes
@@ -83,7 +77,7 @@ export default function NewSchoolPage() {
         setDistricts([])
         setSubdistricts([])
 
-        const { data } = await supabase.from("cities").select("id, name").eq("province_id", provinceId).order("name")
+        const data = await getLocations('city', provinceId)
         if (data) setCities(data)
     }
 
@@ -92,7 +86,7 @@ export default function NewSchoolPage() {
         setDistricts([])
         setSubdistricts([])
 
-        const { data } = await supabase.from("districts").select("id, name").eq("city_id", cityId).order("name")
+        const data = await getLocations('district', cityId)
         if (data) setDistricts(data)
     }
 
@@ -100,64 +94,24 @@ export default function NewSchoolPage() {
         setFormData(prev => ({ ...prev, district_id: districtId, subdistrict_id: "" }))
         setSubdistricts([])
 
-        const { data } = await supabase.from("subdistricts").select("id, name").eq("district_id", districtId).order("name")
+        const data = await getLocations('subdistrict', districtId)
         if (data) setSubdistricts(data)
     }
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        setIsLoading(true)
-        setError(null)
+    // Get names for hidden inputs
+    const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
+    const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
+    const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
+    const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
 
-        // Validate coordinates
-        const lat = Number.parseFloat(formData.latitude)
-        const lng = Number.parseFloat(formData.longitude)
-
-        if (isNaN(lat) || isNaN(lng)) {
-            setError("Harap masukkan koordinat yang valid")
-            setIsLoading(false)
-            return
-        }
-
-        try {
-            // Get names
-            const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
-            const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
-            const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
-            const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
-
-            const { error: insertError } = await supabase.from("schools").insert({
-                name: formData.name,
-                branch_id: formData.branch_id || null,
-                npsn: formData.npsn,
-                address: formData.address,
-                subdistrict_id: formData.subdistrict_id || null,
-                district_id: formData.district_id || null,
-                city_id: formData.city_id || null,
-                province_id: formData.province_id || null,
-                subdistrict: subdistrictName,
-                district: districtName,
-                city: cityName,
-                province: provinceName,
-                country: formData.country,
-                contact_name: formData.contact_name,
-                contact_phone: formData.contact_phone,
-                email: formData.email,
-                total_students: formData.total_students,
-                coords: `SRID=4326;POINT(${lng} ${lat})`,
-                is_active: formData.is_active,
-            })
-
-            if (insertError) throw insertError
-
-            router.push("/schools")
-            router.refresh()
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Gagal membuat Sekolah")
-        } finally {
-            setIsLoading(false)
-        }
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center p-12">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        )
     }
+
 
     return (
         <div className="space-y-6">
@@ -173,7 +127,13 @@ export default function NewSchoolPage() {
                 </div>
             </div>
 
-            <form onSubmit={handleSubmit}>
+            <form action={formAction}>
+                {/* Hidden Inputs for Names */}
+                <input type="hidden" name="province" value={provinceName} />
+                <input type="hidden" name="city" value={cityName} />
+                <input type="hidden" name="district" value={districtName} />
+                <input type="hidden" name="subdistrict" value={subdistrictName} />
+
                 <div className="grid gap-6 lg:grid-cols-2">
                     {/* Basic Information */}
                     <Card>
@@ -201,13 +161,18 @@ export default function NewSchoolPage() {
                                                 ))}
                                             </SelectContent>
                                         </Select>
+                                        <input type="hidden" name="branch_id" value={formData.branch_id} />
                                     </>
+                                )}
+                                {userRole === "branch" && (
+                                    <input type="hidden" name="branch_id" value={formData.branch_id} />
                                 )}
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Nama Sekolah *</Label>
                                 <Input
                                     id="name"
+                                    name="name"
                                     required
                                     value={formData.name}
                                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -218,6 +183,7 @@ export default function NewSchoolPage() {
                                 <Label htmlFor="npsn">NPSN</Label>
                                 <Input
                                     id="npsn"
+                                    name="npsn"
                                     value={formData.npsn}
                                     onChange={(e) => setFormData({ ...formData, npsn: e.target.value })}
                                     placeholder="Nomor Pokok Sekolah Nasional"
@@ -227,6 +193,7 @@ export default function NewSchoolPage() {
                                 <Label htmlFor="address">Alamat</Label>
                                 <Input
                                     id="address"
+                                    name="address"
                                     value={formData.address}
                                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                                     placeholder="Alamat jalan"
@@ -246,6 +213,7 @@ export default function NewSchoolPage() {
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="province_id" value={formData.province_id} />
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="city">Kota/Kabupaten *</Label>
@@ -259,6 +227,7 @@ export default function NewSchoolPage() {
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="city_id" value={formData.city_id} />
                                 </div>
                             </div>
 
@@ -275,6 +244,7 @@ export default function NewSchoolPage() {
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="district_id" value={formData.district_id} />
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="subdistrict">Kelurahan/Desa</Label>
@@ -288,6 +258,7 @@ export default function NewSchoolPage() {
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <input type="hidden" name="subdistrict_id" value={formData.subdistrict_id} />
                                 </div>
                             </div>
 
@@ -295,6 +266,7 @@ export default function NewSchoolPage() {
                                 <Label htmlFor="country">Negara</Label>
                                 <Input
                                     id="country"
+                                    name="country"
                                     value={formData.country}
                                     onChange={(e) => setFormData({ ...formData, country: e.target.value })}
                                 />
@@ -313,6 +285,7 @@ export default function NewSchoolPage() {
                                 <Label htmlFor="contact_name">Nama Kontak</Label>
                                 <Input
                                     id="contact_name"
+                                    name="contact_name"
                                     value={formData.contact_name}
                                     onChange={(e) => setFormData({ ...formData, contact_name: e.target.value })}
                                     placeholder="Kepala Sekolah / Admin"
@@ -322,6 +295,7 @@ export default function NewSchoolPage() {
                                 <Label htmlFor="contact_phone">Telepon</Label>
                                 <Input
                                     id="contact_phone"
+                                    name="contact_phone"
                                     type="tel"
                                     value={formData.contact_phone}
                                     onChange={(e) => setFormData({ ...formData, contact_phone: e.target.value })}
@@ -332,6 +306,7 @@ export default function NewSchoolPage() {
                                 <Label htmlFor="email">Email</Label>
                                 <Input
                                     id="email"
+                                    name="email"
                                     type="email"
                                     value={formData.email}
                                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -341,6 +316,7 @@ export default function NewSchoolPage() {
                                 <Label htmlFor="total_students">Total Siswa</Label>
                                 <Input
                                     id="total_students"
+                                    name="total_students"
                                     type="number"
                                     value={formData.total_students}
                                     onChange={(e) => setFormData({ ...formData, total_students: parseInt(e.target.value) || 0 })}
@@ -351,6 +327,7 @@ export default function NewSchoolPage() {
                                     <Label htmlFor="latitude">Latitude *</Label>
                                     <Input
                                         id="latitude"
+                                        name="latitude"
                                         required
                                         type="number"
                                         step="any"
@@ -363,6 +340,7 @@ export default function NewSchoolPage() {
                                     <Label htmlFor="longitude">Longitude *</Label>
                                     <Input
                                         id="longitude"
+                                        name="longitude"
                                         required
                                         type="number"
                                         step="any"
@@ -388,24 +366,16 @@ export default function NewSchoolPage() {
                                     checked={formData.is_active}
                                     onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
                                 />
+                                <input type="hidden" name="is_active" value={String(formData.is_active)} />
                             </div>
                         </CardContent>
                     </Card>
                 </div>
 
-                {error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
+                {state?.error && <div className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{state.error}</div>}
 
                 <div className="mt-6 flex items-center gap-4">
-                    <Button type="submit" disabled={isLoading}>
-                        {isLoading ? (
-                            <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Membuat...
-                            </>
-                        ) : (
-                            "Buat Sekolah"
-                        )}
-                    </Button>
+                    <SubmitButton />
                     <Link href="/schools">
                         <Button type="button" variant="outline">
                             Batal
@@ -414,5 +384,21 @@ export default function NewSchoolPage() {
                 </div>
             </form>
         </div>
+    )
+}
+
+function SubmitButton() {
+    const { pending } = useFormStatus()
+    return (
+        <Button type="submit" disabled={pending}>
+            {pending ? (
+                <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Membuat...
+                </>
+            ) : (
+                "Buat Sekolah"
+            )}
+        </Button>
     )
 }
