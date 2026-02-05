@@ -24,6 +24,7 @@ import { useRouter } from "next/navigation"
 
 type PurchaseRequest = {
   id: string
+  request_number: string
   status: string
   requested_at: string
   needed_by: string | null
@@ -238,7 +239,7 @@ export default function RequestsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>ID Permintaan</TableHead>
+                  <TableHead>Request Number</TableHead>
                   <TableHead>Cabang</TableHead>
                   <TableHead>Dibuat Oleh</TableHead>
                   <TableHead>Item</TableHead>
@@ -251,7 +252,7 @@ export default function RequestsPage() {
               <TableBody>
                 {filteredRequests.map((request) => (
                   <TableRow key={request.id}>
-                    <TableCell className="font-mono text-xs">{request.id.slice(0, 8)}...</TableCell>
+                    <TableCell className="font-mono text-xs">{request.request_number || request.id.slice(0, 8)}</TableCell>
                     <TableCell className="font-medium">{request.branches?.name || "—"}</TableCell>
                     <TableCell>{request.profiles?.full_name || "—"}</TableCell>
                     <TableCell>{request.purchase_items?.length || 0} item</TableCell>

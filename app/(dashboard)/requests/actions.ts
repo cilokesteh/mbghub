@@ -29,6 +29,7 @@ export async function getRequests(statusFilter: string = "all", search: string =
         .from("purchase_requests")
         .select(`
       id,
+      request_number,
       status,
       requested_at,
       needed_by,
