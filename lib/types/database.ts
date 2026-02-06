@@ -1,4 +1,39 @@
-export type UserRole = "admin" | "organization" | "branch" | "supplier" | "school" | "central_supervisor" | "regional_supervisor"
+export type NotificationType =
+  | "order"
+  | "delivery"
+  | "review"
+  | "system"
+  | "alert"
+
+export type SchoolAccreditation =
+  | "A"
+  | "B"
+  | "C"
+  | "Terakreditasi"
+  | "Tidak Terakreditasi"
+
+export type SchoolEducationType =
+  | "SD"
+  | "SMP"
+  | "SMA"
+  | "SMK"
+  | "MI"
+  | "MTs"
+  | "MA"
+
+export type UserRole =
+  | "admin"
+  | "organization"
+  | "branch"
+  | "supplier"
+  | "school"
+  | "central_supervisor"
+  | "regional_supervisor"
+
+export type UserSubRole =
+  | "owner"
+  | "manager"
+  | "staff"
 
 export type OrderStatus =
   | "pending"
@@ -17,9 +52,6 @@ export type PurchaseRequestStatus =
   | "matched"
   | "ordered"
   | "partially_ordered"
-  | "dispatched"
-  | "delivered"
-  | "received"
   | "rejected"
   | "cancelled"
 
@@ -36,10 +68,56 @@ export interface Profile {
   updated_at: string
 }
 
+export interface Organization {
+  id: string
+  subdistrict_id: string
+  district_id: string
+  city_id: string
+  province_id: string
+  name: string
+  contact_name: string | null
+  contact_phone: string | null
+  email: string | null
+  address: string | null
+  subdistrict: string | null
+  district: string | null
+  city: string | null
+  province: string | null
+  country: string
+  coords: unknown // PostGIS geography type
+  timezone: string
+  is_active: boolean
+  rating: number
+  reliability_score: number
+  total_orders: number
+  on_time_rate: number
+  spoilage_rate: number
+  notes: string | null
+  created_at: string
+  updated_at: string
+  branches?: Branch[]
+  users?: OrganizationUser[]
+}
+
+export interface OrganizationUser {
+  id: string
+  organization_id: string
+  user_id: string
+  role: UserSubRole
+  created_at: string
+}
+
 export interface Branch {
   id: string
+  organization_id: string
+  subdistrict_id: string
+  district_id: string
+  city_id: string
+  province_id: string
   name: string
   address: string | null
+  subdistrict: string | null
+  district: string | null
   city: string | null
   province: string | null
   country: string
@@ -50,15 +128,31 @@ export interface Branch {
   is_active: boolean
   created_at: string
   updated_at: string
+  schools?: School[]
+  users?: BranchUser[]
+}
+
+export interface BranchUser {
+  id: string
+  branch_id: string
+  user_id: string
+  role: UserSubRole
+  created_at: string
 }
 
 export interface Supplier {
   id: string
+  subdistrict_id: string
+  district_id: string
+  city_id: string
+  province_id: string
   name: string
   contact_name: string | null
   contact_phone: string | null
   email: string | null
   address: string | null
+  subdistrict: string | null
+  district: string | null
   city: string | null
   province: string | null
   country: string
@@ -73,6 +167,56 @@ export interface Supplier {
   notes: string | null
   created_at: string
   updated_at: string
+  users?: SupplierUser[]
+}
+
+export interface SupplierUser {
+  id: string
+  supplier_id: string
+  user_id: string
+  role: UserSubRole
+  created_at: string
+}
+
+export interface School {
+  id: string
+  branch_id: string
+  subdistrict_id: string
+  district_id: string
+  city_id: string
+  province_id: string
+  code: string | null
+  name: string
+  npsn: string | null
+  accreditation: SchoolAccreditation | null
+  education_type: SchoolEducationType | null
+  contact_name: string | null
+  contact_phone: string | null
+  email: string | null
+  post_code: string | null
+  address: string | null
+  subdistrict: string | null
+  district: string | null
+  city: string | null
+  province: string | null
+  country: string
+  coords: unknown // PostGIS geography type
+  total_students: number
+  total_female_students: number
+  total_male_students: number
+  status: string
+  is_active: boolean
+  created_at: string
+  updated_at: string
+  users?: SchoolUser[]
+}
+
+export interface SchoolUser {
+  id: string
+  school_id: string
+  user_id: string
+  role: UserSubRole
+  created_at: string
 }
 
 export interface Product {
@@ -201,12 +345,26 @@ export interface Review {
   created_at: string
 }
 
+export interface SupplierPerformance {
+  id: string
+  supplier_id: string
+  date: string
+  on_time_deliveries: number | null
+  late_deliveries: number | null
+  spoilage_incidents: number | null
+  total_orders: number | null
+  total_revenue: number | null
+  avg_lead_time_hours: number | null
+  avg_rating: number | null
+  created_at: string
+}
+
 export interface Notification {
   id: string
   user_id: string
   title: string
   message: string | null
-  type: "order" | "delivery" | "review" | "system" | "alert"
+  type: NotificationType
   related_entity_type: string | null
   related_entity_id: string | null
   is_read: boolean
@@ -228,4 +386,39 @@ export interface SupplierRecommendation {
   total_products_requested: number
   can_meet_deadline: boolean
   recommendation_score: number
+}
+
+export interface Province {
+  id: string
+  code: string | null
+  name: string
+  created_at: string
+  updated_at: string
+}
+
+export interface City {
+  id: string
+  province_id: string
+  code: string | null
+  name: string
+  created_at: string
+  updated_at: string
+}
+
+export interface District {
+  id: string
+  city_id: string
+  code: string | null
+  name: string
+  created_at: string
+  updated_at: string
+}
+
+export interface SubDistrict {
+  id: string
+  district_id: string
+  code: string | null
+  name: string
+  created_at: string
+  updated_at: string
 }

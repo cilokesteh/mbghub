@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS public.purchase_requests (
   created_by UUID REFERENCES public.profiles(id),
   status TEXT CHECK (status IN (
     'draft', 'open', 'matched', 'ordered', 'partially_ordered',
-    'dispatched', 'delivered', 'received', 'rejected', 'cancelled'
+    'rejected', 'cancelled'
   )) DEFAULT 'draft',
   priority TEXT CHECK (priority IN ('low', 'normal', 'high', 'urgent')) DEFAULT 'normal',
   requested_at TIMESTAMPTZ DEFAULT NOW(),

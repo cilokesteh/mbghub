@@ -32,22 +32,6 @@ CREATE TABLE IF NOT EXISTS public.supplier_products (
   UNIQUE(supplier_id, product_id)
 );
 
--- Branch products (what each branch had in stock)
-CREATE TABLE IF NOT EXISTS public.branch_products (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  branch_id UUID REFERENCES public.branches(id) ON DELETE CASCADE,
-  product_id UUID REFERENCES public.products(id) ON DELETE CASCADE,
-  stock NUMERIC(12,2) NOT NULL,
-  stock NUMERIC DEFAULT 0,
-  max_daily_capacity NUMERIC, -- Maximum units supplier can provide per day
-  lead_time_hours INT DEFAULT 24, -- How long to prepare/deliver
-  available BOOLEAN DEFAULT TRUE,
-  notes TEXT,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW(),
-  UNIQUE(supplier_id, product_id)
-);
-
 CREATE INDEX IF NOT EXISTS supplier_products_supplier_idx ON public.supplier_products (supplier_id);
 CREATE INDEX IF NOT EXISTS supplier_products_product_idx ON public.supplier_products (product_id);
 CREATE INDEX IF NOT EXISTS supplier_products_available_idx ON public.supplier_products (available);

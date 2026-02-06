@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS public.schools (
   total_students INT DEFAULT 0,
   total_female_students INT DEFAULT 0,
   total_male_students INT DEFAULT 0,
-  status CHAR(1) DEFAULT 'A' CHECK (status IN ('A', 'S'),
+  status CHAR(1) DEFAULT 'N' CHECK (status IN ('N', 'S'),
   is_active BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
