@@ -18,7 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Plus, Search, FileText, Clock, Package, CheckCircle, Ban, Loader2 } from "lucide-react"
+import { Plus, Search, FileText, Clock, Package, CheckCircle, CircleX, ClipboardList, Loader2 } from "lucide-react"
 import { getRequests, cancelRequest } from "./actions"
 import { useRouter } from "next/navigation"
 
@@ -263,14 +263,14 @@ export default function RequestsPage() {
                         {statusConfig[request.status]?.label || request.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="flex gap-2">
+                    <TableCell className="flex">
                       {canCancel(request) && (
                         <Button variant="ghost" size="sm" onClick={() => handleCancelClick(request.id)} className="text-destructive hover:text-destructive hover:bg-destructive/10">
-                          <Ban className="h-4 w-4 mr-1" /> Batal
+                          <CircleX className="h-4 w-4 mr-1" />
                         </Button>
                       )}
                       <Button variant="ghost" size="sm" asChild>
-                        <Link href={`/requests/${request.id}`}>Lihat</Link>
+                        <Link href={`/requests/${request.id}`}><ClipboardList className="h-4 w-4 mr-1" /></Link>
                       </Button>
                     </TableCell>
                   </TableRow>
