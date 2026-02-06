@@ -143,3 +143,17 @@ Teacher Validation
 - Update landing page with background image slider and new design.
 - Fix sidebar menu for mobile view.
 - Optimize new branches page faster loading.
+
+### Version 1.0.3
+
+- Optimize organizations page faster loading.
+- Optimize products page faster loading.
+- Optimize schools page faster loading.
+- Optimize suppliers page faster loading.
+- Optimize settings page faster loading.
+- Optimize users page faster loading.
+- Optimize purchase request page faster loading.
+- Update ui and logic purchase request authorization only admin and branch.
+- Add new feature cancel on purchase request.
+- Change list of purchase request from "Request ID" to "Request Number".
+- Update command ui of list of purchase more simplified.
