@@ -23,6 +23,7 @@ export default function NewOrganizationPage() {
     const [cities, setCities] = useState<{ id: string; name: string }[]>([])
     const [districts, setDistricts] = useState<{ id: string; name: string }[]>([])
     const [subdistricts, setSubdistricts] = useState<{ id: string; name: string }[]>([])
+    const [userRole, setUserRole] = useState<string | null>(null)
 
     const [formData, setFormData] = useState({
         name: "",
@@ -50,7 +51,7 @@ export default function NewOrganizationPage() {
             try {
                 const data = await getOrganizationInitialData()
                 if (data.provinces) setProvinces(data.provinces)
-                // We might use userRole if we needed to show/hide specific UI elements, but here it's mostly backend logic.
+                if (data.userRole) setUserRole(data.userRole)
             } catch (err) {
                 console.error(err)
                 setFetchError("Gagal memuat data awal")
@@ -106,11 +107,13 @@ export default function NewOrganizationPage() {
     return (
         <div className="space-y-6">
             <div className="flex items-center gap-4">
-                <Link href="/organizations">
-                    <Button variant="ghost" size="icon">
-                        <ArrowLeft className="h-5 w-5" />
-                    </Button>
-                </Link>
+                {userRole !== "organization" && (
+                    <Link href="/organizations">
+                        <Button variant="ghost" size="icon">
+                            <ArrowLeft className="h-5 w-5" />
+                        </Button>
+                    </Link>
+                )}
                 <div>
                     <h1 className="text-2xl font-bold text-foreground">Tambah Yayasan Baru</h1>
                     <p className="text-muted-foreground">Daftarkan Yayasan baru ke dalam sistem</p>
@@ -340,11 +343,13 @@ export default function NewOrganizationPage() {
 
                 <div className="mt-6 flex items-center gap-4">
                     <SubmitButton />
-                    <Link href="/organizations">
-                        <Button type="button" variant="outline">
-                            Batal
-                        </Button>
-                    </Link>
+                    {userRole !== "organization" && (
+                        <Link href="/organizations">
+                            <Button type="button" variant="outline">
+                                Batal
+                            </Button>
+                        </Link>
+                    )}
                 </div>
             </form>
         </div>

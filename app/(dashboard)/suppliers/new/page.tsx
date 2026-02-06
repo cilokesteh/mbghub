@@ -21,6 +21,7 @@ export default function NewSupplierPage() {
   const [cities, setCities] = useState<{ id: string; name: string }[]>([])
   const [districts, setDistricts] = useState<{ id: string; name: string }[]>([])
   const [subdistricts, setSubdistricts] = useState<{ id: string; name: string }[]>([])
+  const [userRole, setUserRole] = useState<string | null>(null)
 
   const [formData, setFormData] = useState({
     name: "",
@@ -48,6 +49,7 @@ export default function NewSupplierPage() {
       try {
         const data = await getSupplierInitialData()
         if (data.provinces) setProvinces(data.provinces)
+        if (data.userRole) setUserRole(data.userRole)
       } catch (err) {
         console.error("Failed to load initial data", err)
       } finally {
@@ -102,11 +104,13 @@ export default function NewSupplierPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Link href="/suppliers">
-          <Button variant="ghost" size="icon">
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-        </Link>
+        {userRole !== "supplier" && (
+          <Link href="/suppliers">
+            <Button variant="ghost" size="icon">
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+          </Link>
+        )}
         <div>
           <h1 className="text-2xl font-bold text-foreground">Tambah Pemasok Baru</h1>
           <p className="text-muted-foreground">Daftarkan pemasok baru di jaringan Anda</p>
@@ -342,11 +346,13 @@ export default function NewSupplierPage() {
 
         <div className="mt-6 flex items-center gap-4">
           <SubmitButton />
-          <Link href="/suppliers">
-            <Button type="button" variant="outline">
-              Batal
-            </Button>
-          </Link>
+          {userRole !== "supplier" && (
+            <Link href="/suppliers">
+              <Button type="button" variant="outline">
+                Batal
+              </Button>
+            </Link>
+          )}
         </div>
       </form>
     </div>

@@ -61,10 +61,6 @@ export default function NewBranchPage() {
       const role = await getUserRole()
       if (role) setUserRole(role)
     }
-    getUser()
-  }, [])
-
-  useEffect(() => {
     async function fetchData() {
       const orgData = await getOrganizations()
       setOrganizations(orgData)
@@ -72,6 +68,7 @@ export default function NewBranchPage() {
       const provData = await getProvinces()
       setProvinces(provData)
     }
+    getUser()
     fetchData()
   }, [])
 
@@ -112,11 +109,13 @@ export default function NewBranchPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Link href="/branches">
-          <Button variant="ghost" size="icon">
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-        </Link>
+        {userRole !== "branch" && (
+          <Link href="/branches">
+            <Button variant="ghost" size="icon">
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+          </Link>
+        )}
         <div>
           <h1 className="text-2xl font-bold text-foreground">Tambah SPPG Baru</h1>
           <p className="text-muted-foreground">Buat lokasi SPPG baru untuk bisnis Anda</p>

@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -26,20 +26,22 @@ export default async function SchoolDetailPage({
 
     // Ownership check
     const { data: { user } } = await supabase.auth.getUser()
-    if (user) {
-        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-        if (profile?.role === "branch") {
-            const { data: branchUser } = await supabase
-                .from("branch_users")
-                .select("branch_id")
-                .eq("user_id", user.id)
-                .single()
+    if (!user) {
+        redirect("/login")
+    }
 
-            if (school.branch_id !== branchUser?.branch_id) {
-                // Redirect if trying to access another branch's school
-                const { redirect } = await import("next/navigation")
-                redirect("/schools")
-            }
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (profile?.role === "branch") {
+        const { data: branchUser } = await supabase
+            .from("branch_users")
+            .select("branch_id")
+            .eq("user_id", user.id)
+            .single()
+
+        if (school.branch_id !== branchUser?.branch_id) {
+            // Redirect if trying to access another branch's school
+            const { redirect } = await import("next/navigation")
+            redirect("/schools")
         }
     }
 
@@ -53,11 +55,13 @@ export default async function SchoolDetailPage({
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                    <Link href="/schools">
-                        <Button variant="ghost" size="icon">
-                            <ArrowLeft className="h-5 w-5" />
-                        </Button>
-                    </Link>
+                    {(profile?.role === "school") ? null : (
+                        <Link href="/schools">
+                            <Button variant="ghost" size="icon">
+                                <ArrowLeft className="h-5 w-5" />
+                            </Button>
+                        </Link>
+                    )}
                     <div>
                         <div className="flex items-center gap-3">
                             <h1 className="text-2xl font-bold text-foreground">{school.name}</h1>

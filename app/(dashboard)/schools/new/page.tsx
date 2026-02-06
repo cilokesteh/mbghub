@@ -116,11 +116,13 @@ export default function NewSchoolPage() {
     return (
         <div className="space-y-6">
             <div className="flex items-center gap-4">
-                <Link href="/schools">
-                    <Button variant="ghost" size="icon">
-                        <ArrowLeft className="h-5 w-5" />
-                    </Button>
-                </Link>
+                {userRole !== "school" && (
+                    <Link href="/schools">
+                        <Button variant="ghost" size="icon">
+                            <ArrowLeft className="h-5 w-5" />
+                        </Button>
+                    </Link>
+                )}
                 <div>
                     <h1 className="text-2xl font-bold text-foreground">Tambah Sekolah Baru</h1>
                     <p className="text-muted-foreground">Daftarkan Sekolah baru ke dalam sistem</p>
@@ -376,11 +378,13 @@ export default function NewSchoolPage() {
 
                 <div className="mt-6 flex items-center gap-4">
                     <SubmitButton />
-                    <Link href="/schools">
-                        <Button type="button" variant="outline">
-                            Batal
-                        </Button>
-                    </Link>
+                    {userRole !== "school" && (
+                        <Link href="/schools">
+                            <Button type="button" variant="outline">
+                                Batal
+                            </Button>
+                        </Link>
+                    )}
                 </div>
             </form>
         </div>

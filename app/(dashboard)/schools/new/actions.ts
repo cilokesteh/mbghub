@@ -83,6 +83,14 @@ export async function getLocations(type: 'city' | 'district' | 'subdistrict', pa
 
 export async function createSchool(prevState: any, formData: FormData) {
     const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+        return { error: "Unauthorized" }
+    }
+
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    const userRole = profile?.role
 
     const rawData = {
         name: formData.get("name"),
@@ -124,7 +132,7 @@ export async function createSchool(prevState: any, formData: FormData) {
     }
 
     try {
-        const { error: insertError } = await supabase.from("schools").insert({
+        const { data: newSch, error: insertError } = await supabase.from("schools").insert({
             name: data.name,
             branch_id: data.branch_id || null,
             npsn: data.npsn || null,
@@ -145,10 +153,25 @@ export async function createSchool(prevState: any, formData: FormData) {
             coords: `SRID=4326;POINT(${lng} ${lat})`,
             is_active: data.is_active,
         })
+            .select("id")
+            .single()
 
         if (insertError) {
             console.error("Insert School Error:", insertError)
             return { error: insertError.message }
+        }
+
+        if (newSch && userRole === "school") {
+            const { error: userError } = await supabase.from("school_users").insert({
+                school_id: newSch.id,
+                user_id: user.id,
+                role: "owner"
+            })
+
+            if (userError) {
+                console.error("Error linking user to school:", userError)
+                // We don't fail the whole request here, but we log it.
+            }
         }
 
     } catch (err: any) {

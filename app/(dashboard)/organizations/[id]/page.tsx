@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -20,27 +20,30 @@ export default async function OrganizationDetailPage({
         notFound()
     }
 
+    // Ownership check
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) {
+        redirect("/login")
+    }
+
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
     // Fetch related branches (SPPG)
     const { data: branches } = await supabase
         .from("branches")
         .select("*")
         .eq("organization_id", id)
 
-    // Fetch related users (Org users)
-    const { data: orgUsers } = await supabase
-        .from("organization_users")
-        .select("*, profiles(*)")
-        .eq("organization_id", id)
-
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                    <Link href="/organizations">
-                        <Button variant="ghost" size="icon">
-                            <ArrowLeft className="h-5 w-5" />
-                        </Button>
-                    </Link>
+                    {(profile?.role === "organization") ? null : (
+                        <Link href="/organizations">
+                            <Button variant="ghost" size="icon">
+                                <ArrowLeft className="h-5 w-5" />
+                            </Button>
+                        </Link>
+                    )}
                     <div>
                         <div className="flex items-center gap-3">
                             <h1 className="text-2xl font-bold text-foreground">{organization.name}</h1>
