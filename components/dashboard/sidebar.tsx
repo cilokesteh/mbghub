@@ -23,8 +23,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
-import { createClient } from "@/lib/supabase/client"
-import { useRouter } from "next/navigation"
+import { signOut } from "./actions"
 import type { Profile } from "@/lib/types/database"
 
 interface SidebarProps {
@@ -52,12 +51,9 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
   const pathname = usePathname()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const router = useRouter()
 
   const handleSignOut = async () => {
-    const supabase = createClient()
-    await supabase.auth.signOut()
-    router.push("/auth/login")
+    await signOut()
   }
 
   const isAdmin = user?.role === "admin"
@@ -90,7 +86,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
     )
   } else if (isBranch) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/schools", "/products", "/requests"].includes(item.href),
+      ["/dashboard", "/schools", "/products", "/requests", "/orders"].includes(item.href),
     )
   }
 
