@@ -157,3 +157,13 @@ Teacher Validation
 - Add new feature cancel on purchase request.
 - Change list of purchase request from "Request ID" to "Request Number".
 - Update command ui of list of purchase more simplified.
+
+### Version 1.0.4
+
+- Fix schools table status value.
+- Remove unused table branch products.
+- Update purchase request status check.
+- Update database interface.
+- Fix ui back button on new and detail page when openned by owner user, include user role: branches, organizations, suppliers and schools.
+
+

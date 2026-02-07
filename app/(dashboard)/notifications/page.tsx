@@ -3,21 +3,17 @@
 import type React from "react"
 
 import { useEffect, useState } from "react"
-import { createBrowserClient } from "@/lib/supabase/client"
+import {
+  getNotifications,
+  markNotificationAsRead,
+  markAllNotificationsAsRead,
+  deleteNotification as deleteNotificationAction,
+  Notification,
+} from "./actions"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Bell, Package, Truck, CheckCircle, AlertTriangle, Info, Trash2 } from "lucide-react"
-
-type Notification = {
-  id: string
-  type: string
-  title: string
-  message: string
-  is_read: boolean
-  created_at: string
-  data: Record<string, unknown>
-}
 
 const typeIcons: Record<string, React.ReactNode> = {
   new_order: <Package className="h-5 w-5 text-primary" />,
@@ -28,49 +24,48 @@ const typeIcons: Record<string, React.ReactNode> = {
 }
 
 export default function NotificationsPage() {
-  const supabase = createBrowserClient()
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     async function fetchNotifications() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-      if (!user) return
-
-      const { data } = await supabase
-        .from("notifications")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(50)
-
-      setNotifications((data as Notification[]) || [])
-      setLoading(false)
+      try {
+        const data = await getNotifications()
+        setNotifications(data)
+      } catch (error) {
+        console.error("Failed to fetch notifications:", error)
+      } finally {
+        setLoading(false)
+      }
     }
     fetchNotifications()
-  }, [supabase])
+  }, [])
 
   async function markAsRead(id: string) {
-    await supabase.from("notifications").update({ is_read: true }).eq("id", id)
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)))
+    try {
+      await markNotificationAsRead(id)
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)))
+    } catch (error) {
+      console.error("Failed to mark as read:", error)
+    }
   }
 
   async function markAllAsRead() {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-    if (!user) return
-
-    await supabase.from("notifications").update({ is_read: true }).eq("user_id", user.id).eq("is_read", false)
-
-    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })))
+    try {
+      await markAllNotificationsAsRead()
+      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })))
+    } catch (error) {
+      console.error("Failed to mark all as read:", error)
+    }
   }
 
   async function deleteNotification(id: string) {
-    await supabase.from("notifications").delete().eq("id", id)
-    setNotifications((prev) => prev.filter((n) => n.id !== id))
+    try {
+      await deleteNotificationAction(id)
+      setNotifications((prev) => prev.filter((n) => n.id !== id))
+    } catch (error) {
+      console.error("Failed to delete notification:", error)
+    }
   }
 
   const unreadCount = notifications.filter((n) => !n.is_read).length
@@ -112,9 +107,8 @@ export default function NotificationsPage() {
               {notifications.map((notification) => (
                 <div
                   key={notification.id}
-                  className={`flex items-start gap-4 py-4 ${
-                    !notification.is_read ? "bg-primary/5 -mx-4 px-4 rounded-lg" : ""
-                  }`}
+                  className={`flex items-start gap-4 py-4 ${!notification.is_read ? "bg-primary/5 -mx-4 px-4 rounded-lg" : ""
+                    }`}
                 >
                   <div className="flex-shrink-0 mt-0.5">{typeIcons[notification.type] || typeIcons.info}</div>
                   <div className="flex-1 min-w-0">

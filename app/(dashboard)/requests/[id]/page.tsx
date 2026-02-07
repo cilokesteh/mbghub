@@ -3,52 +3,21 @@
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
-import { createBrowserClient } from "@/lib/supabase/client"
+import { getRequestDetails, updateRequestStatus, PurchaseRequestDetail, PurchaseItemDetail, OrderDetail } from "./actions"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ArrowLeft, MapPin, Calendar, User, Package, Sparkles, CheckCircle, Clock, Truck } from "lucide-react"
 
-type PurchaseRequest = {
-  id: string
-  status: string
-  requested_at: string
-  needed_by: string | null
-  notes: string | null
-  total_estimated_amount: number | null
-  branches: { id: string; name: string; address: string } | null
-  users: { full_name: string; email: string } | null
-}
-
-type PurchaseItem = {
-  id: string
-  qty: number
-  unit: string
-  products: { id: string; name: string; sku: string; perishability_score: number } | null
-  preferred_supplier_id: string | null
-}
-
-type Order = {
-  id: string
-  status: string
-  total_amount: number
-  created_at: string
-  accepted_at: string | null
-  dispatched_at: string | null
-  delivered_at: string | null
-  suppliers: { name: string } | null
-}
-
 const statusSteps = ["open", "matched", "ordered", "dispatched", "delivered", "received"]
 
 export default function RequestDetailPage() {
   const params = useParams()
   const router = useRouter()
-  const supabase = createBrowserClient()
-  const [request, setRequest] = useState<PurchaseRequest | null>(null)
-  const [items, setItems] = useState<PurchaseItem[]>([])
-  const [orders, setOrders] = useState<Order[]>([])
+  const [request, setRequest] = useState<PurchaseRequestDetail | null>(null)
+  const [items, setItems] = useState<PurchaseItemDetail[]>([])
+  const [orders, setOrders] = useState<OrderDetail[]>([])
   const [loading, setLoading] = useState(true)
 
   const requestId = typeof params.id === "string" ? params.id : undefined
@@ -60,45 +29,30 @@ export default function RequestDetailPage() {
         return
       }
 
-      const [requestRes, itemsRes, ordersRes] = await Promise.all([
-        supabase
-          .from("purchase_requests")
-          .select(`
-            id, status, requested_at, needed_by, notes, total_estimated_amount,
-            branches (id, name, address),
-            users:created_by (full_name, email)
-          `)
-          .eq("id", requestId)
-          .single(),
-        supabase
-          .from("purchase_items")
-          .select(`
-            id, qty, unit, preferred_supplier_id,
-            products (id, name, sku, perishability_score)
-          `)
-          .eq("purchase_request_id", requestId),
-        supabase
-          .from("orders")
-          .select(`
-            id, status, total_amount, created_at, accepted_at, dispatched_at, delivered_at,
-            suppliers (name)
-          `)
-          .eq("purchase_request_id", requestId)
-          .order("created_at", { ascending: false }),
-      ])
+      const { request, items, orders, error } = await getRequestDetails(requestId)
 
-      setRequest(requestRes.data as PurchaseRequest)
-      setItems((itemsRes.data as PurchaseItem[]) || [])
-      setOrders((ordersRes.data as Order[]) || [])
+      if (error) {
+        console.error("Error fetching request details:", error)
+      }
+
+      setRequest(request)
+      setItems(items)
+      setOrders(orders)
       setLoading(false)
     }
     fetchData()
-  }, [requestId, supabase])
+  }, [requestId])
 
   async function updateStatus(newStatus: string) {
     if (!requestId) return
-    await supabase.from("purchase_requests").update({ status: newStatus }).eq("id", requestId)
-    setRequest((prev) => (prev ? { ...prev, status: newStatus } : null))
+
+    const result = await updateRequestStatus(requestId, newStatus)
+
+    if (result.success) {
+      setRequest((prev) => (prev ? { ...prev, status: newStatus } : null))
+    } else {
+      console.error("Failed to update status:", result.error)
+    }
   }
 
   if (loading) {
@@ -162,9 +116,8 @@ export default function RequestDetailPage() {
             {statusSteps.map((step, index) => (
               <div key={step} className="flex flex-col items-center flex-1">
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium ${
-                    index <= currentStep ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                  }`}
+                  className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium ${index <= currentStep ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                    }`}
                 >
                   {index < currentStep ? (
                     <CheckCircle className="h-5 w-5" />
@@ -177,9 +130,8 @@ export default function RequestDetailPage() {
                 <span className="text-xs mt-2 capitalize">{step}</span>
                 {index < statusSteps.length - 1 && (
                   <div
-                    className={`absolute h-0.5 w-full top-5 left-1/2 ${
-                      index < currentStep ? "bg-primary" : "bg-muted"
-                    }`}
+                    className={`absolute h-0.5 w-full top-5 left-1/2 ${index < currentStep ? "bg-primary" : "bg-muted"
+                      }`}
                   />
                 )}
               </div>

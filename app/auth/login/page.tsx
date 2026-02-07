@@ -1,43 +1,33 @@
 "use client"
 
 import type React from "react"
-
-import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { Package, Loader2 } from "lucide-react"
 import Image from "next/image"
+import { login } from "./actions"
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const supabase = createClient()
+  const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     setIsLoading(true)
     setError(null)
 
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      })
-      if (error) throw error
-      router.push("/dashboard")
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "Terjadi kesalahan")
-    } finally {
+    const formData = new FormData(event.currentTarget)
+    const result = await login(formData)
+
+    if (result?.error) {
+      setError(result.error)
       setIsLoading(false)
     }
+    // Success will redirect from server action
   }
 
   return (
@@ -66,11 +56,10 @@ export default function LoginPage() {
                     </Label>
                     <Input
                       id="email"
+                      name="email"
                       type="email"
                       placeholder="name@company.com"
                       required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
                       className="bg-background border-input"
                     />
                   </div>
@@ -85,10 +74,9 @@ export default function LoginPage() {
                     </div>
                     <Input
                       id="password"
+                      name="password"
                       type="password"
                       required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
                       className="bg-background border-input"
                     />
                   </div>

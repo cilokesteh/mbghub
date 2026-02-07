@@ -1,32 +1,25 @@
 "use client"
 
 import type React from "react"
-
-import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { Package, Loader2 } from "lucide-react"
 import Image from "next/image"
+import { signUp } from "./actions"
 
 export default function SignUpPage() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [confirmPassword, setConfirmPassword] = useState("")
-  const [fullName, setFullName] = useState("")
-  const [role, setRole] = useState<string>("branch")
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
+  const [password, setPassword] = useState("")
+  const [confirmPassword, setConfirmPassword] = useState("")
 
-  const handleSignUp = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const supabase = createClient()
+  const handleSignUp = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     setIsLoading(true)
     setError(null)
 
@@ -36,29 +29,14 @@ export default function SignUpPage() {
       return
     }
 
-    if (password.length < 6) {
-      setError("Kata sandi harus minimal 6 karakter")
-      setIsLoading(false)
-      return
-    }
+    const formData = new FormData(event.currentTarget)
+    // password and confirmPassword specific checks are client side, 
+    // rest is handled by server action via formData
 
-    try {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `${window.location.origin}/dashboard`,
-          data: {
-            full_name: fullName,
-            role: role,
-          },
-        },
-      })
-      if (error) throw error
-      router.push("/auth/sign-up-success")
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "Terjadi kesalahan")
-    } finally {
+    const result = await signUp(formData)
+
+    if (result?.error) {
+      setError(result.error)
       setIsLoading(false)
     }
   }
@@ -89,11 +67,10 @@ export default function SignUpPage() {
                     </Label>
                     <Input
                       id="fullName"
+                      name="fullName"
                       type="text"
                       placeholder="John Doe"
                       required
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
                       className="bg-background border-input"
                     />
                   </div>
@@ -103,11 +80,10 @@ export default function SignUpPage() {
                     </Label>
                     <Input
                       id="email"
+                      name="email"
                       type="email"
                       placeholder="name@company.com"
                       required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
                       className="bg-background border-input"
                     />
                   </div>
@@ -115,7 +91,7 @@ export default function SignUpPage() {
                     <Label htmlFor="role" className="text-foreground">
                       Peran
                     </Label>
-                    <Select value={role} onValueChange={setRole}>
+                    <Select name="role" defaultValue="branch">
                       <SelectTrigger className="bg-background border-input">
                         <SelectValue placeholder="Pilih peran Anda" />
                       </SelectTrigger>
@@ -135,6 +111,7 @@ export default function SignUpPage() {
                     </Label>
                     <Input
                       id="password"
+                      name="password"
                       type="password"
                       required
                       value={password}

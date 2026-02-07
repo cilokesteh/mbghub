@@ -3,7 +3,13 @@
 import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
-import { createBrowserClient } from "@/lib/supabase/client"
+import {
+  getOrderDetail,
+  updateOrderStatus as updateOrderStatusAction,
+  submitDeliveryQC as submitDeliveryQCAction,
+  OrderDetail,
+  Delivery,
+} from "./actions"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -21,37 +27,9 @@ import {
 } from "@/components/ui/dialog"
 import { ArrowLeft, Building2, Truck, Package, Clock, CheckCircle, AlertTriangle, Star } from "lucide-react"
 
-type Order = {
-  id: string
-  status: string
-  total_amount: number
-  created_at: string
-  accepted_at: string | null
-  dispatched_at: string | null
-  delivered_at: string | null
-  tracking_info: Record<string, unknown>
-  suppliers: { id: string; name: string; contact_phone: string; address: string } | null
-  purchase_requests: {
-    id: string
-    needed_by: string | null
-    branches: { name: string; address: string } | null
-  } | null
-}
-
-type Delivery = {
-  id: string
-  driver_name: string | null
-  vehicle_plate: string | null
-  eta: string | null
-  actual_arrival: string | null
-  quality_passed: boolean | null
-  condition_notes: string | null
-}
-
 export default function OrderDetailPage() {
   const params = useParams()
-  const supabase = createBrowserClient()
-  const [order, setOrder] = useState<Order | null>(null)
+  const [order, setOrder] = useState<OrderDetail | null>(null)
   const [delivery, setDelivery] = useState<Delivery | null>(null)
   const [loading, setLoading] = useState(true)
   const [qcOpen, setQcOpen] = useState(false)
@@ -64,72 +42,63 @@ export default function OrderDetailPage() {
 
   useEffect(() => {
     async function fetchData() {
-      const [orderRes, deliveryRes] = await Promise.all([
-        supabase
-          .from("orders")
-          .select(`
-            id, status, total_amount, created_at, accepted_at, dispatched_at, delivered_at, tracking_info,
-            suppliers (id, name, contact_phone, address),
-            purchase_requests (id, needed_by, branches (name, address))
-          `)
-          .eq("id", orderId)
-          .single(),
-        supabase.from("deliveries").select("*").eq("order_id", orderId).maybeSingle(),
-      ])
-
-      setOrder(orderRes.data as Order)
-      setDelivery(deliveryRes.data as Delivery)
-      setLoading(false)
+      try {
+        const { order, delivery } = await getOrderDetail(orderId)
+        setOrder(order)
+        setDelivery(delivery)
+      } catch (error) {
+        console.error("Failed to fetch order details:", error)
+      } finally {
+        setLoading(false)
+      }
     }
     fetchData()
-  }, [orderId, supabase])
+  }, [orderId])
 
   async function updateOrderStatus(newStatus: string) {
-    const updates: Record<string, unknown> = { status: newStatus }
-    if (newStatus === "accepted") updates.accepted_at = new Date().toISOString()
-    if (newStatus === "dispatched") updates.dispatched_at = new Date().toISOString()
-    if (newStatus === "delivered") updates.delivered_at = new Date().toISOString()
+    if (!order) return
+    try {
+      await updateOrderStatusAction(orderId, newStatus, order.purchase_requests?.id)
+      setOrder((prev) => (prev ? { ...prev, status: newStatus } : null))
 
-    await supabase.from("orders").update(updates).eq("id", orderId)
-    setOrder((prev) => (prev ? { ...prev, ...updates, status: newStatus } : null))
+      // Optimistically update timestamps based on status
+      const now = new Date().toISOString()
+      if (newStatus === "accepted") setOrder((prev) => (prev ? { ...prev, accepted_at: now } : null))
+      if (newStatus === "dispatched") setOrder((prev) => (prev ? { ...prev, dispatched_at: now } : null))
+      if (newStatus === "delivered") setOrder((prev) => (prev ? { ...prev, delivered_at: now } : null))
 
-    // Update purchase request status
-    if (order?.purchase_requests?.id) {
-      await supabase
-        .from("purchase_requests")
-        .update({ status: newStatus === "delivered" ? "delivered" : "dispatched" })
-        .eq("id", order.purchase_requests.id)
+    } catch (error) {
+      console.error("Failed to update status:", error)
     }
   }
 
   async function submitQualityCheck() {
-    if (!order?.suppliers?.id || !order?.purchase_requests) return
+    if (!order?.suppliers?.id || !order?.purchase_requests?.id) return
 
-    // Create/update delivery record
-    await supabase.from("deliveries").upsert({
-      order_id: orderId,
-      actual_arrival: new Date().toISOString(),
-      quality_passed: qcPassed,
-      condition_notes: qcNotes,
-    })
+    try {
+      await submitDeliveryQCAction(orderId, order.suppliers.id, order.purchase_requests.id, {
+        passed: qcPassed,
+        notes: qcNotes,
+        spoilage: spoilageReport,
+        rating,
+      })
 
-    // Create review
-    await supabase.from("reviews").insert({
-      order_id: orderId,
-      supplier_id: order.suppliers.id,
-      branch_id: order.purchase_requests.branches ? undefined : undefined, // Would need branch_id
-      rating,
-      comment: qcNotes,
-      spoilage_report: spoilageReport,
-    })
+      // Update local state
+      setDelivery({
+        id: "", // ID not immediately available but not needed for display
+        driver_name: null,
+        vehicle_plate: null,
+        eta: null,
+        actual_arrival: new Date().toISOString(),
+        quality_passed: qcPassed,
+        condition_notes: qcNotes,
+      })
 
-    // Update order status
-    await updateOrderStatus("delivered")
-
-    // Update purchase request to received
-    await supabase.from("purchase_requests").update({ status: "received" }).eq("id", order.purchase_requests.id)
-
-    setQcOpen(false)
+      setOrder((prev) => (prev ? { ...prev, status: "delivered", delivered_at: new Date().toISOString() } : null))
+      setQcOpen(false)
+    } catch (error) {
+      console.error("Failed to submit QC:", error)
+    }
   }
 
   if (loading) {
@@ -212,9 +181,8 @@ export default function OrderDetailPage() {
                       {[1, 2, 3, 4, 5].map((star) => (
                         <button key={star} type="button" onClick={() => setRating(star)} className="p-1">
                           <Star
-                            className={`h-6 w-6 ${
-                              star <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground"
-                            }`}
+                            className={`h-6 w-6 ${star <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground"
+                              }`}
                           />
                         </button>
                       ))}

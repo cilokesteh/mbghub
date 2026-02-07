@@ -4,7 +4,7 @@ import type React from "react"
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { createBrowserClient } from "@/lib/supabase/client"
+import { getOrders, Order } from "./actions"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -12,18 +12,6 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Search, Package, Clock, Truck, CheckCircle, XCircle } from "lucide-react"
-
-type Order = {
-  id: string
-  status: string
-  total_amount: number
-  created_at: string
-  accepted_at: string | null
-  dispatched_at: string | null
-  delivered_at: string | null
-  suppliers: { name: string } | null
-  purchase_requests: { branches: { name: string } | null } | null
-}
 
 const statusConfig: Record<
   string,
@@ -42,35 +30,21 @@ export default function OrdersPage() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
-  const supabase = createBrowserClient()
 
   useEffect(() => {
     async function fetchOrders() {
-      let query = supabase
-        .from("orders")
-        .select(`
-          id,
-          status,
-          total_amount,
-          created_at,
-          accepted_at,
-          dispatched_at,
-          delivered_at,
-          suppliers (name),
-          purchase_requests (branches (name))
-        `)
-        .order("created_at", { ascending: false })
-
-      if (statusFilter !== "all") {
-        query = query.eq("status", statusFilter)
+      setLoading(true)
+      try {
+        const data = await getOrders(statusFilter)
+        setOrders(data)
+      } catch (error) {
+        console.error("Failed to fetch orders:", error)
+      } finally {
+        setLoading(false)
       }
-
-      const { data } = await query
-      setOrders((data as unknown as Order[]) || [])
-      setLoading(false)
     }
     fetchOrders()
-  }, [statusFilter, supabase])
+  }, [statusFilter])
 
   const filteredOrders = orders.filter(
     (o) =>

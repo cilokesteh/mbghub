@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { createBrowserClient } from "@/lib/supabase/client"
+import { getAnalyticsData, OrderTrendMetric, SupplierPerformanceMetric, BranchAnalyticsMetric } from "./actions"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -35,41 +35,7 @@ import {
   Building2,
 } from "lucide-react"
 
-type SupplierPerformance = {
-  supplier_id: string
-  supplier_name: string
-  total_orders: number
-  on_time_deliveries: number
-  late_deliveries: number
-  spoilage_incidents: number
-  rating: number
-}
-
-type BranchAnalytics = {
-  branch_id: string
-  branch_name: string
-  total_requests: number
-  total_orders: number
-  total_amount: number
-}
-
-type OrderTrend = {
-  date: string
-  orders: number
-  amount: number
-}
-
-const statusLabels: Record<string, string> = {
-  pending: "Tertunda",
-  accepted: "Diterima",
-  dispatched: "Dikirim",
-  delivered: "Terkirim",
-  cancelled: "Dibatalkan",
-  rejected: "Ditolak",
-}
-
 export default function AnalyticsPage() {
-  const supabase = createBrowserClient()
   const [period, setPeriod] = useState("30")
   const [loading, setLoading] = useState(true)
 
@@ -81,141 +47,35 @@ export default function AnalyticsPage() {
   const [avgLeadTime, setAvgLeadTime] = useState(0)
 
   // Chart data states
-  const [orderTrends, setOrderTrends] = useState<OrderTrend[]>([])
+  const [orderTrends, setOrderTrends] = useState<OrderTrendMetric[]>([])
   const [statusDistribution, setStatusDistribution] = useState<{ name: string; value: number }[]>([])
-  const [supplierPerformance, setSupplierPerformance] = useState<SupplierPerformance[]>([])
-  const [branchAnalytics, setBranchAnalytics] = useState<BranchAnalytics[]>([])
+  const [supplierPerformance, setSupplierPerformance] = useState<SupplierPerformanceMetric[]>([])
+  const [branchAnalytics, setBranchAnalytics] = useState<BranchAnalyticsMetric[]>([])
 
   useEffect(() => {
     async function fetchAnalytics() {
       setLoading(true)
-      const daysAgo = new Date()
-      daysAgo.setDate(daysAgo.getDate() - Number.parseInt(period))
+      try {
+        const data = await getAnalyticsData(period)
 
-      // Fetch orders
-      const { data: orders } = await supabase
-        .from("orders")
-        .select("id, status, total_amount, created_at, delivered_at, purchase_requests(needed_by)")
-        .gte("created_at", daysAgo.toISOString())
-
-      // Fetch supplier performance
-      const { data: performance } = await supabase
-        .from("supplier_performance")
-        .select(`
-          supplier_id,
-          on_time_deliveries,
-          late_deliveries,
-          spoilage_incidents,
-          total_orders,
-          suppliers (name, rating)
-        `)
-        .gte("date", daysAgo.toISOString().split("T")[0])
-
-      // Fetch branch data
-      const { data: branches } = await supabase.from("branches").select("id, name")
-
-      const { data: requests } = await supabase
-        .from("purchase_requests")
-        .select("id, branch_id, total_amount")
-        .gte("requested_at", daysAgo.toISOString())
-
-      // Calculate KPIs
-      const ordersData = orders || []
-      setTotalOrders(ordersData.length)
-      setTotalAmount(ordersData.reduce((sum, o) => sum + (o.total_amount || 0), 0))
-
-      // Calculate on-time rate
-      const deliveredOrders = ordersData.filter((o) => o.status === "delivered" && o.delivered_at)
-      let onTime = 0
-      deliveredOrders.forEach((o) => {
-        const pr = o.purchase_requests as { needed_by: string | null } | null
-        if (pr?.needed_by && new Date(o.delivered_at!) <= new Date(pr.needed_by)) {
-          onTime++
-        }
-      })
-      setOnTimeRate(deliveredOrders.length > 0 ? (onTime / deliveredOrders.length) * 100 : 100)
-
-      // Aggregate supplier performance
-      const perfData = performance || []
-      const supplierMap = new Map<string, SupplierPerformance>()
-      perfData.forEach((p) => {
-        const existing = supplierMap.get(p.supplier_id) || {
-          supplier_id: p.supplier_id,
-          supplier_name: (p.suppliers as { name: string; rating: number } | null)?.name || "Unknown",
-          total_orders: 0,
-          on_time_deliveries: 0,
-          late_deliveries: 0,
-          spoilage_incidents: 0,
-          rating: (p.suppliers as { name: string; rating: number } | null)?.rating || 0,
-        }
-        existing.total_orders += p.total_orders || 0
-        existing.on_time_deliveries += p.on_time_deliveries || 0
-        existing.late_deliveries += p.late_deliveries || 0
-        existing.spoilage_incidents += p.spoilage_incidents || 0
-        supplierMap.set(p.supplier_id, existing)
-      })
-      const suppliers = Array.from(supplierMap.values())
-      setSupplierPerformance(suppliers.sort((a, b) => b.total_orders - a.total_orders).slice(0, 10))
-
-      // Calculate spoilage rate
-      const totalSpoilage = suppliers.reduce((sum, s) => sum + s.spoilage_incidents, 0)
-      const totalSupplierOrders = suppliers.reduce((sum, s) => sum + s.total_orders, 0)
-      setSpoilageRate(totalSupplierOrders > 0 ? (totalSpoilage / totalSupplierOrders) * 100 : 0)
-
-      // Calculate average lead time (mock calculation)
-      setAvgLeadTime(24) // Would need delivery timestamps
-
-      // Order trends by date
-      const trendMap = new Map<string, { orders: number; amount: number }>()
-      ordersData.forEach((o) => {
-        const date = o.created_at.split("T")[0]
-        const existing = trendMap.get(date) || { orders: 0, amount: 0 }
-        existing.orders += 1
-        existing.amount += o.total_amount || 0
-        trendMap.set(date, existing)
-      })
-      const trends = Array.from(trendMap.entries())
-        .map(([date, data]) => ({ date, ...data }))
-        .sort((a, b) => a.date.localeCompare(b.date))
-      setOrderTrends(trends)
-
-      // Status distribution
-      const statusMap = new Map<string, number>()
-      ordersData.forEach((o) => {
-        statusMap.set(o.status, (statusMap.get(o.status) || 0) + 1)
-      })
-      setStatusDistribution(
-        Array.from(statusMap.entries()).map(([name, value]) => ({
-          name: statusLabels[name] || name,
-          value,
-        })),
-      )
-
-      // Branch analytics
-      const branchMap = new Map<string, BranchAnalytics>()
-        ; (branches || []).forEach((b) => {
-          branchMap.set(b.id, {
-            branch_id: b.id,
-            branch_name: b.name,
-            total_requests: 0,
-            total_orders: 0,
-            total_amount: 0,
-          })
-        })
-        ; (requests || []).forEach((r) => {
-          const existing = branchMap.get(r.branch_id)
-          if (existing) {
-            existing.total_requests += 1
-            existing.total_amount += r.total_amount || 0
-          }
-        })
-      setBranchAnalytics(Array.from(branchMap.values()).sort((a, b) => b.total_requests - a.total_requests))
-
-      setLoading(false)
+        setTotalOrders(data.totalOrders)
+        setTotalAmount(data.totalAmount)
+        setOnTimeRate(data.onTimeRate)
+        setSpoilageRate(data.spoilageRate)
+        setAvgLeadTime(data.avgLeadTime)
+        setOrderTrends(data.orderTrends)
+        setStatusDistribution(data.statusDistribution)
+        setSupplierPerformance(data.supplierPerformance)
+        setBranchAnalytics(data.branchAnalytics)
+      } catch (error) {
+        console.error("Failed to fetch analytics:", error)
+      } finally {
+        setLoading(false)
+      }
     }
 
     fetchAnalytics()
-  }, [period, supabase])
+  }, [period])
 
   const COLORS = [
     "hsl(var(--chart-1))",

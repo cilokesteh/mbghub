@@ -3,12 +3,19 @@
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
-import { createBrowserClient } from "@/lib/supabase/client"
+import {
+  getRecommendations,
+  createOrderFromRecommendation,
+  PurchaseRequest,
+  PurchaseItem,
+  Recommendation,
+} from "./actions"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
+import { AlertTriangle, ArrowLeft, CheckCircle, Clock, DollarSign, MapPin, Package, Sparkles, Star, TrendingUp, Truck } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Progress } from "@/components/ui/progress"
 import {
   Dialog,
   DialogContent,
@@ -17,64 +24,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import {
-  ArrowLeft,
-  MapPin,
-  Clock,
-  Star,
-  TrendingUp,
-  AlertTriangle,
-  CheckCircle,
-  DollarSign,
-  Package,
-  Truck,
-  Sparkles,
-} from "lucide-react"
-
-type PurchaseRequest = {
-  id: string
-  branch_id: string
-  needed_by: string | null
-  branches: { name: string } | null
-}
-
-type PurchaseItem = {
-  product_id: string
-  products: { name: string } | null
-}
-
-type Recommendation = {
-  supplier_id: string
-  supplier_name: string
-  address?: string
-  city?: string
-  distance_km: string | null
-  distance_meters: number | null
-  avg_price: number
-  avg_lead_time_hours: number
-  products_available: number
-  products_requested: number
-  rating: number
-  reliability_score: number
-  total_score: number
-  can_meet_deadline: boolean
-  estimated_delivery_hours: number
-  performance?: {
-    total_orders: number
-    on_time_rate: string | null
-    spoilage_rate: string | null
-  } | null
-  products: Array<{
-    price: number
-    lead_time_hours: number
-    products?: { name: string; sku: string; perishability_score: number } | null
-  }>
-}
 
 export default function RecommendationsPage() {
   const params = useParams()
   const router = useRouter()
-  const supabase = createBrowserClient()
   const requestId = params.id as string
 
   const [request, setRequest] = useState<PurchaseRequest | null>(null)
@@ -88,109 +41,33 @@ export default function RecommendationsPage() {
 
   useEffect(() => {
     async function fetchData() {
-      // Fetch request details
-      const { data: requestData } = await supabase
-        .from("purchase_requests")
-        .select("id, branch_id, needed_by, branches (name)")
-        .eq("id", requestId)
-        .single()
-
-      if (!requestData) {
-        setError("Request not found")
-        setLoading(false)
-        return
-      }
-
-      setRequest(requestData as PurchaseRequest)
-
-      // Fetch items
-      const { data: itemsData } = await supabase
-        .from("purchase_items")
-        .select("product_id, products (name)")
-        .eq("purchase_request_id", requestId)
-
-      setItems((itemsData as PurchaseItem[]) || [])
-
-      // Get recommendations
-      const productIds = (itemsData || []).map((i: PurchaseItem) => i.product_id)
-
       try {
-        const response = await fetch("/api/recommendations", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            branchId: requestData.branch_id,
-            productIds,
-            neededBy: requestData.needed_by,
-            limit: 10,
-          }),
-        })
+        const { request, items, recommendations } = await getRecommendations(requestId)
 
-        const data = await response.json()
-
-        if (data.error) {
-          setError(data.error)
-        } else {
-          setRecommendations(data.recommendations || [])
-        }
-      } catch {
-        setError("Failed to fetch recommendations")
+        setRequest(request)
+        setItems(items)
+        setRecommendations(recommendations)
+      } catch (err: any) {
+        setError(err.message || "Failed to fetch recommendations")
+      } finally {
+        setLoading(false)
       }
-
-      setLoading(false)
     }
 
     fetchData()
-  }, [requestId, supabase])
+  }, [requestId])
 
   async function createOrder(supplier: Recommendation) {
     setCreating(true)
-
-    // Calculate total amount from supplier's products
-    const totalAmount = supplier.products.reduce((sum, p) => sum + (p.price || 0), 0)
-
-    // Create order
-    const { data: order, error: orderError } = await supabase
-      .from("orders")
-      .insert({
-        purchase_request_id: requestId,
-        supplier_id: supplier.supplier_id,
-        status: "pending",
-        total_amount: totalAmount,
-      })
-      .select("id")
-      .single()
-
-    if (orderError || !order) {
-      console.error("Error creating order:", orderError)
+    try {
+      const orderId = await createOrderFromRecommendation(requestId, supplier)
+      router.push(`/orders/${orderId}`)
+    } catch (error) {
+      console.error("Error creating order:", error)
       setCreating(false)
-      return
+    } finally {
+      setConfirmOpen(false)
     }
-
-    // Update purchase request status
-    await supabase.from("purchase_requests").update({ status: "ordered" }).eq("id", requestId)
-
-    // Create notification for supplier
-    const { data: supplierUsers } = await supabase
-      .from("supplier_users")
-      .select("user_id")
-      .eq("supplier_id", supplier.supplier_id)
-
-    if (supplierUsers && supplierUsers.length > 0) {
-      await supabase.from("notifications").insert(
-        supplierUsers.map((su) => ({
-          user_id: su.user_id,
-          type: "new_order",
-          title: "New Order Received",
-          message: `You have a new order #${order.id.slice(0, 8)} waiting for confirmation.`,
-          data: { order_id: order.id },
-        })),
-      )
-    }
-
-    setCreating(false)
-    setConfirmOpen(false)
-    router.push(`/orders/${order.id}`)
   }
 
   const getOnTimeRate = (rec: Recommendation): string => {
@@ -286,9 +163,8 @@ export default function RecommendationsPage() {
           {recommendations.map((rec, index) => (
             <Card
               key={rec.supplier_id}
-              className={`relative overflow-hidden transition-all hover:shadow-lg cursor-pointer ${
-                index === 0 ? "ring-2 ring-primary" : ""
-              }`}
+              className={`relative overflow-hidden transition-all hover:shadow-lg cursor-pointer ${index === 0 ? "ring-2 ring-primary" : ""
+                }`}
               onClick={() => {
                 setSelectedSupplier(rec)
                 setConfirmOpen(true)
