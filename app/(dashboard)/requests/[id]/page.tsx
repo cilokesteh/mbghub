@@ -14,7 +14,6 @@ const statusSteps = ["open", "matched", "ordered", "dispatched", "delivered", "r
 
 export default function RequestDetailPage() {
   const params = useParams()
-  const router = useRouter()
   const [request, setRequest] = useState<PurchaseRequestDetail | null>(null)
   const [items, setItems] = useState<PurchaseItemDetail[]>([])
   const [orders, setOrders] = useState<OrderDetail[]>([])
@@ -57,22 +56,31 @@ export default function RequestDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12 text-muted-foreground">Loading request details...</div>
+      <div className="flex items-center justify-center py-12 text-muted-foreground">Memuat detail permintaan...</div>
     )
   }
 
   if (!request) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
-        <p className="text-muted-foreground mb-4">Request not found</p>
+        <p className="text-muted-foreground mb-4">Permintaan tidak ditemukan</p>
         <Button asChild>
-          <Link href="/requests">Back to Requests</Link>
+          <Link href="/requests">Kembali ke Permintaan</Link>
         </Button>
       </div>
     )
   }
 
   const currentStep = statusSteps.indexOf(request.status)
+
+  const statusLabels: Record<string, string> = {
+    open: "Terbuka",
+    matched: "Dicocokkan",
+    ordered: "Dipesan",
+    dispatched: "Dalam Pengiriman",
+    delivered: "Terkirim",
+    received: "Diterima",
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -84,8 +92,8 @@ export default function RequestDetailPage() {
             </Link>
           </Button>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">Request #{request.id.slice(0, 8)}</h1>
-            <p className="text-muted-foreground">Created {new Date(request.requested_at).toLocaleDateString()}</p>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">Permintaan #{request.request_number}</h1>
+            <p className="text-muted-foreground">Dibuat pada {new Date(request.requested_at).toLocaleDateString("id-ID")}</p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -93,14 +101,14 @@ export default function RequestDetailPage() {
             <Button asChild>
               <Link href={`/requests/${requestId}/recommend`}>
                 <Sparkles className="mr-2 h-4 w-4" />
-                Get Recommendations
+                Dapatkan Rekomendasi
               </Link>
             </Button>
           )}
           {request.status === "delivered" && (
             <Button onClick={() => updateStatus("received")}>
               <CheckCircle className="mr-2 h-4 w-4" />
-              Mark as Received
+              Tandai sudah Diterima
             </Button>
           )}
         </div>
@@ -109,7 +117,7 @@ export default function RequestDetailPage() {
       {/* Status Timeline */}
       <Card>
         <CardHeader>
-          <CardTitle>Order Progress</CardTitle>
+          <CardTitle>Progres Pesanan</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between">
@@ -127,7 +135,7 @@ export default function RequestDetailPage() {
                     index + 1
                   )}
                 </div>
-                <span className="text-xs mt-2 capitalize">{step}</span>
+                <span className="text-xs mt-2 capitalize">{statusLabels[step] || step}</span>
                 {index < statusSteps.length - 1 && (
                   <div
                     className={`absolute h-0.5 w-full top-5 left-1/2 ${index < currentStep ? "bg-primary" : "bg-muted"
@@ -145,7 +153,7 @@ export default function RequestDetailPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <MapPin className="h-4 w-4" />
-              Branch
+              Cabang
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -158,12 +166,12 @@ export default function RequestDetailPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Calendar className="h-4 w-4" />
-              Needed By
+              Dibutuhkan Pada
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="font-medium">
-              {request.needed_by ? new Date(request.needed_by).toLocaleString() : "No deadline specified"}
+              {request.needed_by ? new Date(request.needed_by).toLocaleString("id-ID") : "Tidak ada tenggat waktu"}
             </p>
           </CardContent>
         </Card>
@@ -172,7 +180,7 @@ export default function RequestDetailPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <User className="h-4 w-4" />
-              Requested By
+              Diminta Oleh
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -186,18 +194,18 @@ export default function RequestDetailPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Package className="h-4 w-4" />
-            Requested Items
+            Barang yang Diminta
           </CardTitle>
-          <CardDescription>{items.length} items in this request</CardDescription>
+          <CardDescription>{items.length} barang dalam permintaan ini</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Product</TableHead>
+                <TableHead>Produk</TableHead>
                 <TableHead>SKU</TableHead>
-                <TableHead>Quantity</TableHead>
-                <TableHead>Perishability</TableHead>
+                <TableHead>Jumlah</TableHead>
+                <TableHead>Tingkat Kerentanan</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -233,19 +241,19 @@ export default function RequestDetailPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Truck className="h-4 w-4" />
-              Orders
+              Pesanan
             </CardTitle>
-            <CardDescription>Orders created from this request</CardDescription>
+            <CardDescription>Pesanan dibuat dari permintaan ini</CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Order ID</TableHead>
-                  <TableHead>Supplier</TableHead>
-                  <TableHead>Amount</TableHead>
+                  <TableHead>ID Pesanan</TableHead>
+                  <TableHead>Pemasok</TableHead>
+                  <TableHead>Total</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Created</TableHead>
+                  <TableHead>Dibuat</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
               </TableHeader>
@@ -254,16 +262,16 @@ export default function RequestDetailPage() {
                   <TableRow key={order.id}>
                     <TableCell className="font-mono text-xs">{order.id.slice(0, 8)}...</TableCell>
                     <TableCell>{order.suppliers?.name}</TableCell>
-                    <TableCell>${order.total_amount?.toLocaleString()}</TableCell>
+                    <TableCell>Rp {order.total_amount?.toLocaleString("id-ID")}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className="capitalize">
                         {order.status}
                       </Badge>
                     </TableCell>
-                    <TableCell>{new Date(order.created_at).toLocaleDateString()}</TableCell>
+                    <TableCell>{new Date(order.created_at).toLocaleDateString("id-ID")}</TableCell>
                     <TableCell>
                       <Button variant="ghost" size="sm" asChild>
-                        <Link href={`/orders/${order.id}`}>View</Link>
+                        <Link href={`/orders/${order.id}`}>Lihat</Link>
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -277,7 +285,7 @@ export default function RequestDetailPage() {
       {request.notes && (
         <Card>
           <CardHeader>
-            <CardTitle>Notes</CardTitle>
+            <CardTitle>Catatan</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground">{request.notes}</p>

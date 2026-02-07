@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache"
 
 export type PurchaseRequestDetail = {
     id: string
+    request_number: string
     status: string
     requested_at: string
     needed_by: string | null
@@ -40,8 +41,8 @@ export async function getRequestDetails(requestId: string) {
         supabase
             .from("purchase_requests")
             .select(`
-        id, status, requested_at, needed_by, notes, total_estimated_amount,
-        branches (id, name, address),
+        id, request_number, status, requested_at, needed_by, notes, total_estimated_amount,
+        branches!inner (id, name, address),
         users:created_by (full_name, email)
       `)
             .eq("id", requestId)

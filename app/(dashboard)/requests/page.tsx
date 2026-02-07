@@ -239,7 +239,7 @@ export default function RequestsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Request Number</TableHead>
+                  <TableHead>No Permintaan</TableHead>
                   <TableHead>Cabang</TableHead>
                   <TableHead>Dibuat Oleh</TableHead>
                   <TableHead>Item</TableHead>
