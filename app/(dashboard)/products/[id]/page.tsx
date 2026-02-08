@@ -1,5 +1,7 @@
-import { createClient } from "@/lib/supabase/server"
-import { notFound } from "next/navigation"
+"use client"
+
+import { useEffect, useState } from "react"
+import { useParams, useSearchParams } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -13,39 +15,70 @@ import {
     Thermometer,
     Clock,
     Truck,
+    Loader2
 } from "lucide-react"
 import Link from "next/link"
 import { SupplierTable } from "./supplier-table"
+import { getProductDetails } from "./actions"
 
-export default async function ProductDetailPage({
-    params,
-    searchParams
-}: {
-    params: Promise<{ id: string }>
-    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
-}) {
-    const { id } = await params
-    const resolvedSearchParams = await searchParams
-    const purchaseItemId = typeof resolvedSearchParams.purchaseItemId === 'string' ? resolvedSearchParams.purchaseItemId : undefined
+export default function ProductDetailPage() {
+    const params = useParams()
+    const searchParams = useSearchParams()
+    const id = typeof params.id === "string" ? params.id : Array.isArray(params.id) ? params.id[0] : undefined
+    const purchaseItemId = searchParams.get("purchaseItemId") ?? undefined
 
-    const supabase = await createClient()
+    const [product, setProduct] = useState<any>(null)
+    const [supplierProducts, setSupplierProducts] = useState<any[]>([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState<string | null>(null)
 
-    // Fetch product details
-    const { data: product } = await supabase.from("products").select("*").eq("id", id).single()
-
-    if (!product) {
-        notFound()
+    const getPerishabilityColor = (score: number | null) => {
+        if (!score) return "bg-muted text-muted-foreground"
+        if (score >= 8) return "bg-destructive/10 text-destructive"
+        if (score >= 5) return "bg-warning/10 text-warning"
+        return "bg-success/10 text-success"
     }
 
-    // Fetch suppliers who provide this product
-    const { data: supplierProducts } = await supabase
-        .from("supplier_products")
-        .select(`
-            *,
-            supplier:suppliers(*)
-        `)
-        .eq("product_id", id)
-        .order("price", { ascending: true })
+    useEffect(() => {
+        if (!id) return
+
+        async function fetchData() {
+            setLoading(true)
+            try {
+                const result = await getProductDetails(id!)
+                if (result.error) {
+                    setError(result.error)
+                } else {
+                    setProduct(result.product)
+                    setSupplierProducts(result.supplierProducts)
+                }
+            } catch (err) {
+                setError("Failed to fetch product details")
+            } finally {
+                setLoading(false)
+            }
+        }
+        fetchData()
+    }, [id])
+
+    if (loading) {
+        return (
+            <div className="flex h-screen items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+        )
+    }
+
+    if (error || !product) {
+        return (
+            <div className="flex flex-col items-center justify-center py-12">
+                <p className="text-muted-foreground mb-4">{error || "Produk tidak ditemukan"}</p>
+                <Button asChild>
+                    <Link href="/products">Kembali ke Produk</Link>
+                </Button>
+            </div>
+        )
+    }
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat("id-ID", {
@@ -151,62 +184,70 @@ export default async function ProductDetailPage({
                 </Card>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid gap-6 lg:grid-cols-3">
                 {/* Product Details */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>Informasi Produk</CardTitle>
-                        <CardDescription>Detail spesifikasi dan penyimpanan</CardDescription>
+                        <CardTitle className="flex items-center gap-2">
+                            <Box className="h-4 w-4" />
+                            Deskripsi
+                        </CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="flex items-start gap-3">
-                            <Box className="h-5 w-5 text-muted-foreground mt-0.5" />
-                            <div>
-                                <p className="font-medium">Deskripsi</p>
-                                <p className="text-sm text-muted-foreground">
-                                    {product.description || "Tidak ada deskripsi"}
-                                </p>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-3">
-                            <Package className="h-5 w-5 text-muted-foreground mt-0.5" />
-                            <div>
-                                <p className="font-medium">Unit Satuan</p>
-                                <p className="text-sm text-muted-foreground">{product.unit}</p>
-                            </div>
-                        </div>
-                        {product.storage_instructions && (
-                            <div className="flex items-start gap-3">
-                                <Thermometer className="h-5 w-5 text-muted-foreground mt-0.5" />
-                                <div>
-                                    <p className="font-medium">Instruksi Penyimpanan</p>
-                                    <p className="text-sm text-muted-foreground">{product.storage_instructions}</p>
-                                </div>
-                            </div>
-                        )}
+                    <CardContent>
+                        <p className="text-sm text-muted-foreground">
+                            {product.description || "Tidak ada deskripsi"}
+                        </p>
                     </CardContent>
                 </Card>
 
-                {/* Suppliers List */}
                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between">
-                        <div>
-                            <CardTitle>Daftar Pemasok</CardTitle>
-                            <CardDescription>Pemasok yang menyediakan item ini</CardDescription>
-                        </div>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <Box className="h-4 w-4" />
+                            Ketahanan
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        {supplierProducts && supplierProducts.length > 0 ? (
-                            <SupplierTable supplierProducts={supplierProducts} purchaseItemId={purchaseItemId} />
-                        ) : (
-                            <div className="text-center py-6">
-                                <Truck className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
-                                <p className="text-sm text-muted-foreground">Belum ada pemasok untuk produk ini</p>
-                            </div>
-                        )}
+                        <div className="flex items-center gap-2">
+                            <Thermometer className="h-4 w-4 text-muted-foreground" />
+                            <Badge className={getPerishabilityColor(product.perishability_score)}>
+                                {getPerishabilityLabel(product.perishability_score)}
+                                {product.perishability_score && ` (${product.perishability_score}/10)`}
+                            </Badge>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <Box className="h-4 w-4" />
+                            Kategori
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <Badge variant="secondary">{product.category || "N/A"}</Badge>
                     </CardContent>
                 </Card>
             </div>
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between">
+                    <div>
+                        <CardTitle>Daftar Pemasok</CardTitle>
+                        <CardDescription>Pemasok yang menyediakan item ini</CardDescription>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    {supplierProducts && supplierProducts.length > 0 ? (
+                        <SupplierTable supplierProducts={supplierProducts} purchaseItemId={purchaseItemId} />
+                    ) : (
+                        <div className="text-center py-6">
+                            <Truck className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
+                            <p className="text-sm text-muted-foreground">Belum ada pemasok untuk produk ini</p>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
         </div>
     )
 }

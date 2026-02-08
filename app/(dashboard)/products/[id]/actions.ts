@@ -40,3 +40,30 @@ export async function assignSupplier(purchaseItemId: string, supplierId: string)
 
     return { success: true }
 }
+
+export async function getProductDetails(id: string) {
+    const supabase = await createClient()
+
+    // Fetch product details
+    const { data: product, error: productError } = await supabase.from("products").select("*").eq("id", id).single()
+
+    if (productError || !product) {
+        return { error: "Product not found" }
+    }
+
+    // Fetch suppliers who provide this product
+    const { data: supplierProducts, error: supplierError } = await supabase
+        .from("supplier_products")
+        .select(`
+            *,
+            supplier:suppliers(*)
+        `)
+        .eq("product_id", id)
+        .order("price", { ascending: true })
+
+    return {
+        product,
+        supplierProducts: supplierProducts || [],
+        error: null
+    }
+}
