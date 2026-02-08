@@ -83,16 +83,41 @@ export async function getRequestDetails(requestId: string) {
         suppliers: Array.isArray(order.suppliers) ? order.suppliers[0] : order.suppliers,
     }))
 
+    // ... existing code ...
+    const { data: { user } } = await supabase.auth.getUser()
+    let userRole = null
+
+    if (user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+        if (profile) {
+            userRole = profile.role
+        }
+    }
+
     return {
         request: rData as PurchaseRequestDetail | null,
         items: formattedItems as PurchaseItemDetail[],
         orders: formattedOrders as OrderDetail[],
+        userRole, // Return userRole
         error: requestRes.error ? requestRes.error.message : null
     }
 }
 
 export async function updateRequestStatus(requestId: string, newStatus: string) {
     const supabase = await createClient()
+
+    // Permission Check for Rejection
+    if (newStatus === "rejected") {
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user) return { error: "Unauthorized" }
+
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+        const userRole = profile?.role
+
+        if (userRole !== "organization" && userRole !== "admin") {
+            return { error: "Only organization or admin can reject requests" }
+        }
+    }
 
     const { error } = await supabase
         .from("purchase_requests")

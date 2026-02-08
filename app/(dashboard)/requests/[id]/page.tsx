@@ -8,7 +8,18 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ArrowLeft, MapPin, Calendar, User, Package, Sparkles, CheckCircle, Clock, Truck } from "lucide-react"
+import { ArrowLeft, MapPin, Calendar, User, Package, Sparkles, CheckCircle, Clock, Truck, Loader2 } from "lucide-react"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 const statusSteps = [
   "draft",
@@ -26,6 +37,8 @@ export default function RequestDetailPage() {
   const [items, setItems] = useState<PurchaseItemDetail[]>([])
   const [orders, setOrders] = useState<OrderDetail[]>([])
   const [loading, setLoading] = useState(true)
+  const [userRole, setUserRole] = useState<string | null>(null)
+  const [isRejecting, setIsRejecting] = useState(false)
 
   const requestId = typeof params.id === "string" ? params.id : undefined
 
@@ -36,7 +49,7 @@ export default function RequestDetailPage() {
         return
       }
 
-      const { request, items, orders, error } = await getRequestDetails(requestId)
+      const { request, items, orders, userRole, error } = await getRequestDetails(requestId)
 
       if (error) {
         console.error("Error fetching request details:", error)
@@ -45,6 +58,7 @@ export default function RequestDetailPage() {
       setRequest(request)
       setItems(items)
       setOrders(orders)
+      setUserRole(userRole || null)
       setLoading(false)
     }
     fetchData()
@@ -53,13 +67,17 @@ export default function RequestDetailPage() {
   async function updateStatus(newStatus: string) {
     if (!requestId) return
 
+    if (newStatus === "rejected") setIsRejecting(true)
+
     const result = await updateRequestStatus(requestId, newStatus)
 
     if (result.success) {
       setRequest((prev) => (prev ? { ...prev, status: newStatus } : null))
     } else {
       console.error("Failed to update status:", result.error)
+      alert(result.error || "Gagal memperbarui status")
     }
+    setIsRejecting(false)
   }
 
   if (loading) {
@@ -106,19 +124,33 @@ export default function RequestDetailPage() {
           </div>
         </div>
         <div className="flex gap-2">
-          {request.status === "open" && (
-            <Button asChild>
-              <Link href={`/requests/${requestId}/recommend`}>
-                <Sparkles className="mr-2 h-4 w-4" />
-                Dapatkan Rekomendasi
-              </Link>
-            </Button>
-          )}
-          {request.status === "delivered" && (
-            <Button onClick={() => updateStatus("received")}>
-              <CheckCircle className="mr-2 h-4 w-4" />
-              Tandai sudah Diterima
-            </Button>
+          {request.status === "open" && (userRole === "organization" || userRole === "admin") && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive">
+                  Tolak Permintaan
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Tolak Permintaan?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Apakah Anda yakin ingin menolak permintaan ini? Status akan berubah menjadi "Ditolak".
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Batal</AlertDialogCancel>
+                  <AlertDialogAction onClick={(e) => { e.preventDefault(); updateStatus("rejected"); }} className="bg-destructive hover:bg-destructive/90">
+                    {isRejecting ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Menolak...
+                      </>
+                    ) : "Ya, Tolak"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           )}
         </div>
       </div>
