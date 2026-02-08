@@ -15,6 +15,15 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { ArrowLeft, Plus, Trash2, Check, ChevronsUpDown, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
@@ -51,6 +60,8 @@ export default function NewRequestPage() {
   const [qty, setQty] = useState("")
   const [openCombobox, setOpenCombobox] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
+  const [showCancelDialog, setShowCancelDialog] = useState(false)
+  const [isSavingDraft, setIsSavingDraft] = useState(false)
 
   useEffect(() => {
     async function fetchData() {
@@ -130,7 +141,7 @@ export default function NewRequestPage() {
       unit: item.unit
     }))
 
-    const result = await createPurchaseRequest(branchId, neededBy, notes, minimalItems)
+    const result = await createPurchaseRequest(branchId, neededBy, notes, minimalItems, "open")
 
     if (result.success && result.requestId) {
       router.push(`/requests/${result.requestId}`)
@@ -139,6 +150,34 @@ export default function NewRequestPage() {
     }
 
     setLoading(false)
+  }
+
+  async function handleSaveDraft() {
+    if (!branchId || items.length === 0) {
+      // If nothing to save, just leave
+      router.push("/requests")
+      return
+    }
+
+    setIsSavingDraft(true)
+    const minimalItems = items.map(item => ({
+      product_id: item.product_id,
+      qty: item.qty,
+      unit: item.unit
+    }))
+
+    const result = await createPurchaseRequest(branchId, neededBy, notes, minimalItems, "draft")
+
+    if (result.success && result.requestId) {
+      router.push(`/requests/${result.requestId}`)
+    } else {
+      alert(result.error || "Gagal menyimpan draf")
+      setIsSavingDraft(false)
+    }
+  }
+
+  function handleDiscard() {
+    router.push("/requests")
   }
 
   if (loadingInitial) {
@@ -323,8 +362,8 @@ export default function NewRequestPage() {
         </Card>
 
         <div className="lg:col-span-2 flex justify-end gap-2">
-          <Button variant="outline" type="button" asChild>
-            <Link href="/requests">Batal</Link>
+          <Button variant="outline" type="button" onClick={() => setShowCancelDialog(true)}>
+            Batal
           </Button>
           <Button type="submit" disabled={loading || !branchId || items.length === 0}>
             {loading ? (
@@ -336,6 +375,30 @@ export default function NewRequestPage() {
           </Button>
         </div>
       </form>
+
+      <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Simpan sebagai draf?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Apakah Anda ingin menyimpan permintaan ini sebagai draf sebelum keluar?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={(e) => { e.preventDefault(); handleDiscard(); }} className="bg-destructive hover:bg-destructive/90">
+              Tidak, Buang
+            </AlertDialogAction>
+            <AlertDialogAction onClick={(e) => { e.preventDefault(); handleSaveDraft(); }} disabled={isSavingDraft}>
+              {isSavingDraft ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Menyimpan...
+                </>
+              ) : "Ya, Simpan Draf"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
