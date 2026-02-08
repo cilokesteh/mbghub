@@ -3,12 +3,10 @@ import { notFound } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import {
     ArrowLeft,
     Edit,
     Package,
-    TrendingUp,
     Store,
     DollarSign,
     Box,
@@ -17,13 +15,19 @@ import {
     Truck,
 } from "lucide-react"
 import Link from "next/link"
+import { SupplierTable } from "./supplier-table"
 
 export default async function ProductDetailPage({
     params,
+    searchParams
 }: {
     params: Promise<{ id: string }>
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
     const { id } = await params
+    const resolvedSearchParams = await searchParams
+    const purchaseItemId = typeof resolvedSearchParams.purchaseItemId === 'string' ? resolvedSearchParams.purchaseItemId : undefined
+
     const supabase = await createClient()
 
     // Fetch product details
@@ -55,7 +59,6 @@ export default async function ProductDetailPage({
     const supplierCount = supplierProducts?.length || 0
     const prices = supplierProducts?.map((sp) => sp.price) || []
     const minPrice = prices.length > 0 ? Math.min(...prices) : 0
-    const maxPrice = prices.length > 0 ? Math.max(...prices) : 0
     const avgPrice = prices.length > 0 ? prices.reduce((a, b) => a + b, 0) / prices.length : 0
 
     // Calculate average lead time
@@ -63,13 +66,6 @@ export default async function ProductDetailPage({
     const avgLeadTime = leadTimes.length > 0
         ? Math.round(leadTimes.reduce((a, b) => a + b, 0) / leadTimes.length)
         : 0
-
-    const getPerishabilityColor = (score: number | null) => {
-        if (!score) return "bg-muted text-muted-foreground"
-        if (score >= 8) return "bg-destructive/10 text-destructive"
-        if (score >= 5) return "bg-warning/10 text-warning"
-        return "bg-success/10 text-success"
-    }
 
     const getPerishabilityLabel = (score: number | null) => {
         if (!score) return "N/A"
@@ -201,47 +197,7 @@ export default async function ProductDetailPage({
                     </CardHeader>
                     <CardContent>
                         {supplierProducts && supplierProducts.length > 0 ? (
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Pemasok</TableHead>
-                                        <TableHead>Harga</TableHead>
-                                        <TableHead>Lead Time</TableHead>
-                                        <TableHead>Status</TableHead>
-                                        <TableHead className="w-[50px]"></TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {supplierProducts.map((sp) => (
-                                        <TableRow key={sp.id}>
-                                            <TableCell>
-                                                <Link href={`/suppliers/${sp.supplier?.id}`} className="hover:underline">
-                                                    <div>
-                                                        <p className="font-medium">{sp.supplier?.name}</p>
-                                                        <p className="text-xs text-muted-foreground">{sp.supplier?.city}</p>
-                                                    </div>
-                                                </Link>
-                                            </TableCell>
-                                            <TableCell>
-                                                {formatCurrency(sp.price)}
-                                            </TableCell>
-                                            <TableCell>{sp.lead_time_hours}h</TableCell>
-                                            <TableCell>
-                                                <Badge variant={sp.available ? "default" : "secondary"}>
-                                                    {sp.available ? "Tersedia" : "Tidak"}
-                                                </Badge>
-                                            </TableCell>
-                                            <TableCell>
-                                                <Link href={`/suppliers/${sp.supplier?.id}`}>
-                                                    <Button variant="ghost" size="icon">
-                                                        <ArrowLeft className="h-4 w-4 rotate-180" />
-                                                    </Button>
-                                                </Link>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
+                            <SupplierTable supplierProducts={supplierProducts} purchaseItemId={purchaseItemId} />
                         ) : (
                             <div className="text-center py-6">
                                 <Truck className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
