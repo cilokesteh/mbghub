@@ -274,7 +274,7 @@ export default function RequestDetailPage() {
                   <TableCell>
                     {request.status === "open" && userRole === "organization" && (
                       <Button variant="outline" size="sm" asChild>
-                        <Link href={`/products/${item.products?.id}`}>
+                        <Link href={`/products/${item.products?.id}?purchaseItemId=${item.id}`}>
                           Cari Pemasok
                         </Link>
                       </Button>
