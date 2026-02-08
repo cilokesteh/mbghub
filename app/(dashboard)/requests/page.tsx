@@ -255,7 +255,6 @@ export default function RequestsPage() {
                   <TableHead>Dibuat Oleh</TableHead>
                   <TableHead>Item</TableHead>
                   <TableHead>Dibutuhkan Pada</TableHead>
-                  <TableHead>Jumlah</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
@@ -268,7 +267,6 @@ export default function RequestsPage() {
                     <TableCell>{request.profiles?.full_name || "—"}</TableCell>
                     <TableCell>{request.purchase_items?.length || 0} item</TableCell>
                     <TableCell>{request.needed_by ? new Date(request.needed_by).toLocaleDateString() : "—"}</TableCell>
-                    <TableCell>Rp {request.total_estimated_amount?.toLocaleString() || "0"}</TableCell>
                     <TableCell>
                       <Badge variant={statusConfig[request.status]?.variant || "default"}>
                         {statusConfig[request.status]?.label || request.status}
