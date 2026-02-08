@@ -46,6 +46,11 @@ export async function getRequests(statusFilter: string = "all", search: string =
         query = query.eq("status", statusFilter)
     }
 
+    // Restriction: Only branch users can see 'draft' requests
+    if (userRole !== "branch") {
+        query = query.neq("status", "draft")
+    }
+
     const { data, error } = await query
 
     if (error) {
