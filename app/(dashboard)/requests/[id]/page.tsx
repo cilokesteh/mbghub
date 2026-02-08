@@ -82,7 +82,7 @@ export default function RequestDetailPage() {
   const currentStep = statusSteps.indexOf(request.status)
 
   const statusLabels: Record<string, string> = {
-    draft: "Draf",
+    draft: "Rancangan",
     open: "Terbuka",
     matched: "Dicocokkan",
     ordered: "Dipesan",

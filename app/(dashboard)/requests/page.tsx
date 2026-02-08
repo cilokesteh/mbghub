@@ -18,7 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Plus, Search, FileText, Clock, Package, CheckCircle, CircleX, ClipboardList, Loader2, Edit } from "lucide-react"
+import { Plus, Search, FileText, Clock, CircleAlert, CheckCircle, CircleX, ClipboardList, Loader2, Edit } from "lucide-react"
 import { getRequests, cancelRequest } from "./actions"
 import { useRouter } from "next/navigation"
 
@@ -37,15 +37,13 @@ type PurchaseRequest = {
 }
 
 const statusConfig: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
-  draft: { label: "Draf", variant: "secondary" },
-  open: { label: "Terbuka", variant: "default" },
+  draft: { label: "Rancangan", variant: "secondary" },
+  open: { label: "Terbuka", variant: "outline" },
   matched: { label: "Dicocokkan", variant: "outline" },
   ordered: { label: "Dipesan", variant: "default" },
-  dispatched: { label: "Dikirim", variant: "default" },
-  delivered: { label: "Terkirim", variant: "default" },
-  received: { label: "Diterima", variant: "default" },
+  partially_ordered: { label: "Sebagian Dipesan", variant: "default" },
   rejected: { label: "Ditolak", variant: "destructive" },
-  cancelled: { label: "Dibatalkan", variant: "secondary" },
+  cancelled: { label: "Dibatalkan", variant: "destructive" },
 }
 
 export default function RequestsPage() {
@@ -141,9 +139,9 @@ export default function RequestsPage() {
 
   const stats = {
     total: requests.length,
-    open: requests.filter((r) => r.status === "open").length,
-    inProgress: requests.filter((r) => ["matched", "ordered", "dispatched"].includes(r.status)).length,
-    completed: requests.filter((r) => ["delivered", "received"].includes(r.status)).length,
+    draft: requests.filter((r) => r.status === "draft").length,
+    inProgress: requests.filter((r) => ["open", "matched"].includes(r.status)).length,
+    completed: requests.filter((r) => ["ordered", "partially_ordered"].includes(r.status)).length,
   }
 
   return (
@@ -176,17 +174,17 @@ export default function RequestsPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Terbuka</CardTitle>
-            <Clock className="h-4 w-4 text-amber-500" />
+            <CardTitle className="text-sm font-medium">Rancangan</CardTitle>
+            <CircleAlert className="h-4 w-4 text-amber-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.open}</div>
+            <div className="text-2xl font-bold">{stats.draft}</div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Sedang Berjalan</CardTitle>
-            <Package className="h-4 w-4 text-blue-500" />
+            <Clock className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.inProgress}</div>
