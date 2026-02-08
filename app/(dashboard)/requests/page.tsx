@@ -18,7 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Plus, Search, FileText, Clock, Package, CheckCircle, CircleX, ClipboardList, Loader2 } from "lucide-react"
+import { Plus, Search, FileText, Clock, Package, CheckCircle, CircleX, ClipboardList, Loader2, Edit } from "lucide-react"
 import { getRequests, cancelRequest } from "./actions"
 import { useRouter } from "next/navigation"
 
@@ -112,7 +112,7 @@ export default function RequestsPage() {
 
   const canCancel = (request: PurchaseRequest) => {
     // 1. Status Check
-    const cancellableStatuses = ["draft", "open", "matched"]
+    const cancellableStatuses = ["open", "matched"]
     if (!cancellableStatuses.includes(request.status)) return false
 
     // 2. Role Check
@@ -120,6 +120,17 @@ export default function RequestsPage() {
     if (userRole === "branch" && userBranchId === request.branch_id) return true
 
     return false
+  }
+
+  const canEdit = (request: PurchaseRequest) => {
+    // Only draft requests can be edited
+    if (request.status !== "draft") return false;
+
+    // Role Check
+    if (userRole === "admin") return true;
+    if (userRole === "branch" && userBranchId === request.branch_id) return true;
+
+    return false;
   }
 
   const filteredRequests = requests.filter(
@@ -153,6 +164,7 @@ export default function RequestsPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
+        {/* Stats cards... same as before */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Total Permintaan</CardTitle>
@@ -211,6 +223,7 @@ export default function RequestsPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Semua Status</SelectItem>
+                  <SelectItem value="draft">Draf</SelectItem>
                   <SelectItem value="open">Terbuka</SelectItem>
                   <SelectItem value="matched">Dicocokkan</SelectItem>
                   <SelectItem value="ordered">Dipesan</SelectItem>
@@ -263,7 +276,14 @@ export default function RequestsPage() {
                         {statusConfig[request.status]?.label || request.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="flex">
+                    <TableCell className="flex gap-1">
+                      {canEdit(request) && (
+                        <Button variant="ghost" size="sm" asChild>
+                          <Link href={`/requests/${request.id}/edit`}>
+                            <Edit className="h-4 w-4 mr-1 text-blue-500" />
+                          </Link>
+                        </Button>
+                      )}
                       {canCancel(request) && (
                         <Button variant="ghost" size="sm" onClick={() => handleCancelClick(request.id)} className="text-destructive hover:text-destructive hover:bg-destructive/10">
                           <CircleX className="h-4 w-4 mr-1" />
