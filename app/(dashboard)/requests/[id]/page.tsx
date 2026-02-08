@@ -10,7 +10,15 @@ import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ArrowLeft, MapPin, Calendar, User, Package, Sparkles, CheckCircle, Clock, Truck } from "lucide-react"
 
-const statusSteps = ["open", "matched", "ordered", "dispatched", "delivered", "received"]
+const statusSteps = [
+  "draft",
+  "open",
+  "matched",
+  "ordered",
+  "partially_ordered",
+  "rejected",
+  "cancelled"
+]
 
 export default function RequestDetailPage() {
   const params = useParams()
@@ -74,12 +82,13 @@ export default function RequestDetailPage() {
   const currentStep = statusSteps.indexOf(request.status)
 
   const statusLabels: Record<string, string> = {
+    draft: "Draf",
     open: "Terbuka",
     matched: "Dicocokkan",
     ordered: "Dipesan",
-    dispatched: "Dalam Pengiriman",
-    delivered: "Terkirim",
-    received: "Diterima",
+    partially_ordered: "Dipesan Sebagian",
+    cancelled: "Dibatalkan",
+    rejected: "Ditolak",
   }
 
   return (
@@ -117,7 +126,7 @@ export default function RequestDetailPage() {
       {/* Status Timeline */}
       <Card>
         <CardHeader>
-          <CardTitle>Progres Pesanan</CardTitle>
+          <CardTitle>Progres Permintaan</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between">
