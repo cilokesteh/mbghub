@@ -247,6 +247,7 @@ export default function RequestDetailPage() {
                 <TableHead>SKU</TableHead>
                 <TableHead>Jumlah</TableHead>
                 <TableHead>Tingkat Kerentanan</TableHead>
+                <TableHead></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -269,6 +270,15 @@ export default function RequestDetailPage() {
                     >
                       {item.products?.perishability_score || 0}/10
                     </Badge>
+                  </TableCell>
+                  <TableCell>
+                    {request.status === "open" && userRole === "organization" && (
+                      <Button variant="outline" size="sm" asChild>
+                        <Link href={`/products/${item.products?.id}`}>
+                          Cari Pemasok
+                        </Link>
+                      </Button>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
