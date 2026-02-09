@@ -131,3 +131,109 @@ export async function updateRequestStatus(requestId: string, newStatus: string) 
     revalidatePath(`/requests/${requestId}`)
     return { success: true }
 }
+
+export async function submitOrder(requestId: string) {
+    const supabase = await createClient()
+
+    // 1. Auth & Role Check
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: "Unauthorized" }
+
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (profile?.role !== "organization") {
+        return { error: "Only organization users can submit orders" }
+    }
+
+    // 2. Fetch Request & Items
+    const { data: request } = await supabase.from("purchase_requests").select("status, branch_id").eq("id", requestId).single()
+    if (!request) return { error: "Request not found" }
+
+    if (!["open", "matched"].includes(request.status)) {
+        return { error: "Request must be open or matched to submit order" }
+    }
+
+    const { data: items } = await supabase
+        .from("purchase_items")
+        .select("id, product_id, supplier_product_id, qty, unit, products(name), estimated_price")
+        .eq("purchase_request_id", requestId)
+
+    if (!items || items.length === 0) return { error: "No items in request" }
+
+    // 3. Group by Supplier
+    const itemsToOrder = items.filter(i => i.supplier_product_id)
+    if (itemsToOrder.length === 0) return { error: "No items have a supplier assigned" }
+
+    // Group items by supplier_product_id -> but wait, supplier_product_id is unique per supplier-product combo.
+    // We need to group by SUPPLIER ID. 
+    // We need to fetch the supplier_id from supplier_products table or suppliers table?
+    // supplier_product_id references suppliers(id) based on the rename we did?
+    // WAIT. In the schema rename: "supplier_product_id UUID REFERENCES public.suppliers(id)"
+    // AH. The rename was `preferred_supplier_id` -> `supplier_product_id`.
+    // But `preferred_supplier_id` referenced `suppliers(id)`.
+    // So `supplier_product_id` NOW references `suppliers(id)`.
+    // So `supplier_product_id` IS effectively `supplier_id`.
+    // The name is slightly confusing now if it holds supplier_id, but the column is `supplier_product_id`.
+    // Let's assume it holds the ID of the Supplier.
+
+    const itemsBySupplier: Record<string, typeof items> = {}
+    itemsToOrder.forEach(item => {
+        const supplierId = item.supplier_product_id!
+        if (!itemsBySupplier[supplierId]) itemsBySupplier[supplierId] = []
+        itemsBySupplier[supplierId].push(item)
+    })
+
+    // 4. Create Orders Transactionally (simulated in Supabase via separate calls, or RCP/Pg function if available. standard calls for now)
+
+    for (const [supplierId, supplierItems] of Object.entries(itemsBySupplier)) {
+        // Calculate total
+        const totalAmount = supplierItems.reduce((sum, item) => sum + (Number(item.estimated_price) || 0) * Number(item.qty), 0)
+
+        // Create Order
+        const { data: order, error: orderError } = await supabase
+            .from("orders")
+            .insert({
+                purchase_request_id: requestId,
+                supplier_id: supplierId,
+                branch_id: request.branch_id,
+                status: "pending",
+                total_amount: totalAmount
+            })
+            .select("id")
+            .single()
+
+        if (orderError || !order) {
+            console.error("Failed to create order:", orderError)
+            return { error: "Failed to create order" }
+            // In a real app we'd want a proper transaction to rollback
+        }
+
+        // Create Order Items
+        const orderItemsData = supplierItems.map(item => ({
+            order_id: order.id,
+            product_id: item.product_id,
+            supplier_product_id: null, // We don't have the actual supplier_product link, just the supplier_id on the item
+            qty: item.qty,
+            unit: item.unit,
+            unit_price: item.estimated_price || 0,
+            total_price: (item.estimated_price || 0) * item.qty
+        }))
+
+        const { error: itemsError } = await supabase.from("order_items").insert(orderItemsData)
+        if (itemsError) {
+            console.error("Failed to create order items:", itemsError)
+            return { error: "Failed to create order items" }
+        }
+    }
+
+    // 5. Update Request Status
+    const allMatched = items.length === itemsToOrder.length
+    const newStatus = allMatched ? "ordered" : "partially_ordered"
+
+    await supabase
+        .from("purchase_requests")
+        .update({ status: newStatus })
+        .eq("id", requestId)
+
+    revalidatePath(`/requests/${requestId}`)
+    return { success: true }
+}

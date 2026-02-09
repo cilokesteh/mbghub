@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
-import { getRequestDetails, updateRequestStatus, PurchaseRequestDetail, PurchaseItemDetail, OrderDetail } from "./actions"
+import { getRequestDetails, updateRequestStatus, submitOrder, PurchaseRequestDetail, PurchaseItemDetail, OrderDetail } from "./actions"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -344,6 +344,82 @@ export default function RequestDetailPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* Sticky Footer for Submit Order */}
+      {userRole === "organization" && ["open", "matched"].includes(request.status) && (
+        <div className="flex items-center gap-4">
+          <SubmitOrderButton
+            items={items}
+            onSubmit={async () => {
+              const result = await submitOrder(requestId!)
+              if (result.error) {
+                alert(result.error)
+              } else {
+                // refresh handled by revalidatePath
+              }
+            }}
+          />
+        </div>
+      )}
     </div>
+  )
+}
+
+function SubmitOrderButton({ items, onSubmit }: { items: PurchaseItemDetail[], onSubmit: () => Promise<void> }) {
+  const [open, setOpen] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+
+  const itemsWithSupplier = items.filter(i => i.supplier_product_id).length
+  const totalItems = items.length
+  const isPartial = itemsWithSupplier < totalItems
+  const hasAnySupplier = itemsWithSupplier > 0
+
+  const handleSubmit = async () => {
+    setSubmitting(true)
+    await onSubmit()
+    setSubmitting(false)
+    setOpen(false)
+  }
+
+  if (!hasAnySupplier) {
+    return (
+      <Button disabled title="Tetapkan pemasok setidaknya untuk satu barang">
+        Buat Pesanan
+      </Button>
+    )
+  }
+
+  return (
+    <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialogTrigger asChild>
+        <Button>
+          Buat Pesanan
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {isPartial ? "Buat Pesanan Parsial?" : "Konfirmasi Pesanan"}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {isPartial
+              ? `Hanya ${itemsWithSupplier} dari ${totalItems} barang yang memiliki pemasok. Pesanan hanya akan dibuat untuk barang yang sudah memiliki pemasok. Status permintaan akan menjadi "Dipesan Sebagian".`
+              : `Akan membuat pesanan untuk semua ${totalItems} barang ke pemasok yang telah ditentukan. Status permintaan akan menjadi "Dipesan".`
+            }
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Batal</AlertDialogCancel>
+          <AlertDialogAction onClick={(e) => { e.preventDefault(); handleSubmit(); }}>
+            {submitting ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Memproses...
+              </>
+            ) : "Ya, Buat Pesanan"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }
