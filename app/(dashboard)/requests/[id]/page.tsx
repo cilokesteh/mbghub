@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ArrowLeft, MapPin, Calendar, User, Package, Sparkles, CheckCircle, Clock, Truck, Loader2 } from "lucide-react"
+import { ArrowLeft, MapPin, Calendar, User, Package, Sparkles, CheckCircle, Clock, Truck, Loader2, CircleX } from "lucide-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -128,7 +128,8 @@ export default function RequestDetailPage() {
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive">
-                  Tolak Permintaan
+                  <CircleX className="mr-2 h-4 w-4" />
+                  Tolak
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
