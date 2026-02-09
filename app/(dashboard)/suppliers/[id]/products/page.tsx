@@ -1,48 +1,47 @@
-import { createClient } from "@/lib/supabase/server"
-import { notFound } from "next/navigation"
+"use client"
+
+import { useEffect, useState, use } from "react"
+import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ArrowLeft, Edit, Package, Trash2 } from "lucide-react"
+import { ArrowLeft, Edit, Package, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { AddProductDialog } from "./add-product-dialog"
 import { DeleteProductButton } from "./delete-product-button"
+import { getSupplierProductsPageData } from "./actions"
 
-export default async function SupplierProductsPage({
+export default function SupplierProductsPage({
     params,
 }: {
     params: Promise<{ id: string }>
 }) {
-    const { id } = await params
-    const supabase = await createClient()
+    const { id } = use(params)
+    const router = useRouter()
 
-    const { data: supplier } = await supabase.from("suppliers").select("*").eq("id", id).single()
+    const [supplier, setSupplier] = useState<any>(null)
+    const [supplierProducts, setSupplierProducts] = useState<any[]>([])
+    const [availableProducts, setAvailableProducts] = useState<any[]>([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState<string | null>(null)
 
-    if (!supplier) {
-        notFound()
-    }
+    useEffect(() => {
+        async function fetchData() {
+            setLoading(true)
+            const result = await getSupplierProductsPageData(id)
 
-    // Fetch supplier products
-    const { data: supplierProducts } = await supabase
-        .from("supplier_products")
-        .select(`
-      *,
-      product:products(*)
-    `)
-        .eq("supplier_id", id)
-        .order("created_at", { ascending: false })
-
-    // Fetch all active products to check which ones can be added
-    const { data: allProducts } = await supabase
-        .from("products")
-        .select("id, name, sku, unit")
-        .eq("is_active", true)
-        .order("name")
-
-    // Filter available products (those not yet linked to this supplier)
-    const existingProductIds = new Set(supplierProducts?.map((sp) => sp.product_id))
-    const availableProducts = allProducts?.filter((p) => !existingProductIds.has(p.id)) || []
+            if (result.error) {
+                setError(result.error)
+            } else {
+                setSupplier(result.supplier)
+                setSupplierProducts(result.supplierProducts || [])
+                setAvailableProducts(result.availableProducts || [])
+            }
+            setLoading(false)
+        }
+        fetchData()
+    }, [id])
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat("id-ID", {
@@ -52,15 +51,32 @@ export default async function SupplierProductsPage({
         }).format(amount)
     }
 
+    if (loading) {
+        return (
+            <div className="flex h-[50vh] items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+        )
+    }
+
+    if (error || !supplier) {
+        return (
+            <div className="flex flex-col items-center justify-center py-12">
+                <p className="text-destructive mb-4 text-lg font-medium">{error || "Pemasok tidak ditemukan"}</p>
+                <Button variant="outline" onClick={() => router.back()}>
+                    Kembali
+                </Button>
+            </div>
+        )
+    }
+
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                    <Link href={`/suppliers/${id}`}>
-                        <Button variant="ghost" size="icon">
-                            <ArrowLeft className="h-5 w-5" />
-                        </Button>
-                    </Link>
+                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                        <ArrowLeft className="h-5 w-5" />
+                    </Button>
                     <div>
                         <h1 className="text-2xl font-bold text-foreground">Kelola Produk Pemasok</h1>
                         <p className="text-muted-foreground">

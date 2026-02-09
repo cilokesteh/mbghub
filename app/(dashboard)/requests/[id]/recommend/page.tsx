@@ -78,10 +78,8 @@ export default function RecommendationsPage() {
     return (
       <div className="flex flex-col gap-6">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" asChild>
-            <Link href={`/requests/${requestId}`}>
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
+          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+            <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
             <Skeleton className="h-8 w-64 mb-2" />

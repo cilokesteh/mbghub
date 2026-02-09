@@ -37,8 +37,7 @@ export default function EditProductPage({
     params: Promise<{ id: string }>
 }) {
     const { id } = use(params)
-    // const router = useRouter() // Use router for refreshing after delete? Or let server action handle it.
-    // Server action handles redirect after delete.
+    const router = useRouter()
 
     // const [isLoading, setIsLoading] = useState(false) // Handled by useFormStatus
     const [isDeleting, setIsDeleting] = useState(false)
@@ -120,11 +119,9 @@ export default function EditProductPage({
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                    <Link href={`/products/${id}`}>
-                        <Button variant="ghost" size="icon">
-                            <ArrowLeft className="h-5 w-5" />
-                        </Button>
-                    </Link>
+                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                        <ArrowLeft className="h-5 w-5" />
+                    </Button>
                     <div>
                         <h1 className="text-2xl font-bold text-foreground">Ubah Produk</h1>
                         <p className="text-muted-foreground">Perbarui informasi produk</p>

@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import {
   getOrderDetail,
@@ -28,6 +28,7 @@ import {
 import { ArrowLeft, Building2, Truck, Package, Clock, CheckCircle, AlertTriangle, Star } from "lucide-react"
 
 export default function OrderDetailPage() {
+  const router = useRouter()
   const params = useParams()
   const [order, setOrder] = useState<OrderDetail | null>(null)
   const [delivery, setDelivery] = useState<Delivery | null>(null)
@@ -120,10 +121,8 @@ export default function OrderDetailPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" asChild>
-            <Link href="/orders">
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
+          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+            <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-foreground">Order #{order.id.slice(0, 8)}</h1>

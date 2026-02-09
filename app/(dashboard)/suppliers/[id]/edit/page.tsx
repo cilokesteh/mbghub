@@ -156,11 +156,9 @@ export default function EditSupplierPage({
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                    <Link href={`/suppliers/${id}`}>
-                        <Button variant="ghost" size="icon">
-                            <ArrowLeft className="h-5 w-5" />
-                        </Button>
-                    </Link>
+                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                        <ArrowLeft className="h-5 w-5" />
+                    </Button>
                     <div>
                         <h1 className="text-2xl font-bold text-foreground">Ubah Pemasok</h1>
                         <p className="text-muted-foreground">Perbarui informasi pemasok</p>

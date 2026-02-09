@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { ArrowLeft, ShoppingCart, Loader2 } from "lucide-react"
+import { ArrowRight, ShoppingCart, Loader2 } from "lucide-react"
 
 import {
     Table,
@@ -99,7 +99,7 @@ export function SupplierTable({ supplierProducts, purchaseItemId }: SupplierTabl
                             <div className="flex justify-end gap-2">
                                 <Button variant="ghost" size="icon" asChild>
                                     <Link href={`/suppliers/${sp.supplier?.id}`}>
-                                        <ArrowLeft className="h-4 w-4 rotate-180" />
+                                        <ArrowRight className="h-4 w-4" />
                                     </Link>
                                 </Button>
                                 {purchaseItemId && (

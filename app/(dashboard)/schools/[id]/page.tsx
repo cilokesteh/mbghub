@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, School, MapPin, Phone, Mail, Users, Edit, Building2 } from "lucide-react"
 import Link from "next/link"
+import { BackButton } from "@/components/ui/back-button"
 
 export default async function SchoolDetailPage({
     params,
@@ -56,11 +57,7 @@ export default async function SchoolDetailPage({
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                     {(profile?.role === "school") ? null : (
-                        <Link href="/schools">
-                            <Button variant="ghost" size="icon">
-                                <ArrowLeft className="h-5 w-5" />
-                            </Button>
-                        </Link>
+                        <BackButton />
                     )}
                     <div>
                         <div className="flex items-center gap-3">

@@ -18,6 +18,7 @@ import {
   AlertTriangle,
 } from "lucide-react"
 import Link from "next/link"
+import { BackButton } from "@/components/ui/back-button"
 
 export default async function SupplierDetailPage({
   params,
@@ -92,11 +93,7 @@ export default async function SupplierDetailPage({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           {(profile?.role === "supplier") ? null : (
-            <Link href="/suppliers">
-              <Button variant="ghost" size="icon">
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-            </Link>
+            <BackButton />
           )}
           <div>
             <div className="flex items-center gap-3">

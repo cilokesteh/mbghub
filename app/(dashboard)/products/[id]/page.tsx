@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useParams, useSearchParams } from "next/navigation"
+import { useParams, useSearchParams, useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -88,6 +88,8 @@ export default function ProductDetailPage() {
         }).format(amount)
     }
 
+    const router = useRouter()
+
     // Calculate stats
     const supplierCount = supplierProducts?.length || 0
     const prices = supplierProducts?.map((sp) => sp.price) || []
@@ -111,11 +113,9 @@ export default function ProductDetailPage() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                    <Link href="/products">
-                        <Button variant="ghost" size="icon">
-                            <ArrowLeft className="h-5 w-5" />
-                        </Button>
-                    </Link>
+                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                        <ArrowLeft className="h-5 w-5" />
+                    </Button>
                     <div>
                         <div className="flex items-center gap-3">
                             <h1 className="text-2xl font-bold text-foreground">{product.name}</h1>

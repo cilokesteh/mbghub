@@ -12,8 +12,10 @@ import Link from "next/link"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { createSchool, getSchoolInitialData, getLocations } from "./actions"
 
+import { useRouter } from "next/navigation"
+
 export default function NewSchoolPage() {
-    // const router = useRouter() // Replaced by server action redirect
+    const router = useRouter()
     const [isLoading, setIsLoading] = useState(true)
     const [branches, setBranches] = useState<{ id: string; name: string }[]>([])
     const [userRole, setUserRole] = useState<string | null>(null)
@@ -117,11 +119,9 @@ export default function NewSchoolPage() {
         <div className="space-y-6">
             <div className="flex items-center gap-4">
                 {userRole !== "school" && (
-                    <Link href="/schools">
-                        <Button variant="ghost" size="icon">
-                            <ArrowLeft className="h-5 w-5" />
-                        </Button>
-                    </Link>
+                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                        <ArrowLeft className="h-5 w-5" />
+                    </Button>
                 )}
                 <div>
                     <h1 className="text-2xl font-bold text-foreground">Tambah Sekolah Baru</h1>

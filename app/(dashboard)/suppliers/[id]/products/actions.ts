@@ -53,3 +53,53 @@ export async function deleteProduct(id: string, supplierId: string) {
         return { error: error.message || "Gagal menghapus produk" }
     }
 }
+
+export async function getSupplierProductsPageData(supplierId: string) {
+    const supabase = await createClient()
+
+    try {
+        // Fetch supplier details
+        const { data: supplier, error: supplierError } = await supabase
+            .from("suppliers")
+            .select("*")
+            .eq("id", supplierId)
+            .single()
+
+        if (supplierError) throw supplierError
+        if (!supplier) throw new Error("Supplier not found")
+
+        // Fetch supplier products
+        const { data: supplierProducts, error: spError } = await supabase
+            .from("supplier_products")
+            .select(`
+                *,
+                product:products(*)
+            `)
+            .eq("supplier_id", supplierId)
+            .order("created_at", { ascending: false })
+
+        if (spError) throw spError
+
+        // Fetch all active products
+        const { data: allProducts, error: pError } = await supabase
+            .from("products")
+            .select("id, name, sku, unit")
+            .eq("is_active", true)
+            .order("name")
+
+        if (pError) throw pError
+
+        // Filter available products
+        const existingProductIds = new Set(supplierProducts?.map((sp) => sp.product_id))
+        const availableProducts = allProducts?.filter((p) => !existingProductIds.has(p.id)) || []
+
+        return {
+            supplier,
+            supplierProducts: supplierProducts || [],
+            availableProducts,
+        }
+    } catch (error: any) {
+        console.error("Error fetching supplier products page data:", error)
+        return { error: error.message || "Failed to fetch data" }
+    }
+}

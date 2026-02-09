@@ -2,7 +2,7 @@
 
 import { useState, useActionState } from "react"
 import { useFormStatus } from "react-dom"
-// import { useRouter } from "next/navigation" // No longer needed for logic, but might be used for linking (though Link is better)
+import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -19,7 +19,7 @@ const categories = ["Protein", "Seafood", "Sayuran", "Bumbu", "Staples", "Dairy"
 const units = ["kg", "gram", "piece", "ikat", "butir", "liter", "ml", "pack", "box"]
 
 export default function NewProductPage() {
-  // const router = useRouter()
+  const router = useRouter()
   // const [isLoading, setIsLoading] = useState(false) // Handled by useFormStatus
   // const [error, setError] = useState<string | null>(null) // Handled by useActionState
   const [formData, setFormData] = useState({
@@ -43,11 +43,9 @@ export default function NewProductPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Link href="/products">
-          <Button variant="ghost" size="icon">
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-        </Link>
+        <Button variant="ghost" size="icon" onClick={() => router.back()}>
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
         <div>
           <h1 className="text-2xl font-bold text-foreground">Tambah Produk Baru</h1>
           <p className="text-muted-foreground">Tambahkan produk baru ke katalog Anda</p>

@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { getOrganizationInitialData, getLocations, createOrganization } from "./actions"
 
 export default function NewOrganizationPage() {
-    // const router = useRouter() // Not strictly needed if we use Links for navigation, but good for "Cancel"
+    const router = useRouter()
     const [isLoading, setIsLoading] = useState(true)
     const [fetchError, setFetchError] = useState<string | null>(null)
 
@@ -108,11 +108,9 @@ export default function NewOrganizationPage() {
         <div className="space-y-6">
             <div className="flex items-center gap-4">
                 {userRole !== "organization" && (
-                    <Link href="/organizations">
-                        <Button variant="ghost" size="icon">
-                            <ArrowLeft className="h-5 w-5" />
-                        </Button>
-                    </Link>
+                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                        <ArrowLeft className="h-5 w-5" />
+                    </Button>
                 )}
                 <div>
                     <h1 className="text-2xl font-bold text-foreground">Tambah Yayasan Baru</h1>

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useActionState } from "react"
+import { useRouter } from "next/navigation"
 import { useFormStatus } from "react-dom"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -22,6 +23,8 @@ export default function NewSupplierPage() {
   const [districts, setDistricts] = useState<{ id: string; name: string }[]>([])
   const [subdistricts, setSubdistricts] = useState<{ id: string; name: string }[]>([])
   const [userRole, setUserRole] = useState<string | null>(null)
+
+  const router = useRouter()
 
   const [formData, setFormData] = useState({
     name: "",
@@ -105,11 +108,9 @@ export default function NewSupplierPage() {
     <div className="space-y-6">
       <div className="flex items-center gap-4">
         {userRole !== "supplier" && (
-          <Link href="/suppliers">
-            <Button variant="ghost" size="icon">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          </Link>
+          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
         )}
         <div>
           <h1 className="text-2xl font-bold text-foreground">Tambah Pemasok Baru</h1>

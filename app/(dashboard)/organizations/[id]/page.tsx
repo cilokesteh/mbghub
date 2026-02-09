@@ -3,8 +3,9 @@ import { notFound, redirect } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, Building2, MapPin, Phone, Mail, Users, Edit } from "lucide-react"
+import { ArrowRight, Building2, MapPin, Phone, Mail, Users, Edit } from "lucide-react"
 import Link from "next/link"
+import { BackButton } from "@/components/ui/back-button"
 
 export default async function OrganizationDetailPage({
     params,
@@ -38,11 +39,7 @@ export default async function OrganizationDetailPage({
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                     {(profile?.role === "organization") ? null : (
-                        <Link href="/organizations">
-                            <Button variant="ghost" size="icon">
-                                <ArrowLeft className="h-5 w-5" />
-                            </Button>
-                        </Link>
+                        <BackButton />
                     )}
                     <div>
                         <div className="flex items-center gap-3">
@@ -134,7 +131,7 @@ export default async function OrganizationDetailPage({
                                                     <p className="text-xs text-muted-foreground">{branch.city}</p>
                                                 </div>
                                             </div>
-                                            <ArrowLeft className="h-4 w-4 rotate-180 text-muted-foreground" />
+                                            <ArrowRight className="h-4 w-4 text-muted-foreground" />
                                         </div>
                                     </Link>
                                 ))}

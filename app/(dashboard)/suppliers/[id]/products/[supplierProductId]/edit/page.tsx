@@ -18,6 +18,7 @@ export default function EditSupplierProductPage({
 }: {
     params: Promise<{ id: string; supplierProductId: string }>
 }) {
+    const router = useRouter()
     const { id, supplierProductId } = use(params)
     const [isLoading, setIsLoading] = useState(true)
     const [productName, setProductName] = useState("")
@@ -84,11 +85,9 @@ export default function EditSupplierProductPage({
     return (
         <div className="space-y-6">
             <div className="flex items-center gap-4">
-                <Link href={`/suppliers/${id}/products`}>
-                    <Button variant="ghost" size="icon">
-                        <ArrowLeft className="h-5 w-5" />
-                    </Button>
-                </Link>
+                <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                    <ArrowLeft className="h-5 w-5" />
+                </Button>
                 <div>
                     <h1 className="text-2xl font-bold text-foreground">Ubah Detail Produk</h1>
                     <p className="text-muted-foreground">Perbarui informasi penawaran produk untuk pemasok ini</p>
