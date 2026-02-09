@@ -15,7 +15,7 @@ export async function assignSupplier(purchaseItemId: string, supplierId: string)
     // 2. Update purchase_item
     const { error } = await supabase
         .from("purchase_items")
-        .update({ preferred_supplier_id: supplierId })
+        .update({ supplier_product_id: supplierId })
         .eq("id", purchaseItemId)
 
     if (error) {

@@ -273,7 +273,7 @@ export interface PurchaseItem {
   product_id: string
   qty: number
   unit: string | null
-  preferred_supplier_id: string | null
+  supplier_product_id: string | null
   estimated_price: number | null
   notes: string | null
   created_at: string

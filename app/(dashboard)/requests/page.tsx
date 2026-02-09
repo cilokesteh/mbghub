@@ -142,6 +142,7 @@ export default function RequestsPage() {
     draft: requests.filter((r) => r.status === "draft").length,
     inProgress: requests.filter((r) => ["open", "matched"].includes(r.status)).length,
     completed: requests.filter((r) => ["ordered", "partially_ordered"].includes(r.status)).length,
+    rejected: requests.filter((r) => r.status === "rejected").length,
   }
 
   return (
@@ -174,11 +175,19 @@ export default function RequestsPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Rancangan</CardTitle>
-            <CircleAlert className="h-4 w-4 text-amber-500" />
+            <CardTitle className="text-sm font-medium">
+              {userRole === "branch" ? "Rancangan" : "Ditolak"}
+            </CardTitle>
+            {userRole === "branch" ? (
+              <CircleAlert className="h-4 w-4 text-amber-500" />
+            ) : (
+              <CircleX className="h-4 w-4 text-destructive" />
+            )}
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.draft}</div>
+            <div className="text-2xl font-bold">
+              {userRole === "branch" ? stats.draft : stats.rejected}
+            </div>
           </CardContent>
         </Card>
         <Card>

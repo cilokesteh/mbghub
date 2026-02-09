@@ -20,7 +20,7 @@ export type PurchaseItemDetail = {
     qty: number
     unit: string
     products: { id: string; name: string; sku: string; perishability_score: number } | null
-    preferred_supplier_id: string | null
+    supplier_product_id: string | null
 }
 
 export type OrderDetail = {
@@ -50,7 +50,7 @@ export async function getRequestDetails(requestId: string) {
         supabase
             .from("purchase_items")
             .select(`
-        id, qty, unit, preferred_supplier_id,
+        id, qty, unit, supplier_product_id,
         products (id, name, sku, perishability_score)
       `)
             .eq("purchase_request_id", requestId),

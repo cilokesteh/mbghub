@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS public.purchase_items (
   product_id UUID REFERENCES public.products(id),
   qty NUMERIC NOT NULL,
   unit TEXT,
-  preferred_supplier_id UUID REFERENCES public.suppliers(id),
+  supplier_product_id UUID REFERENCES public.suppliers(id),
   estimated_price NUMERIC(12,2),
   notes TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW()
