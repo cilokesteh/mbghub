@@ -36,8 +36,8 @@ export default function EditProductPage({
 }: {
     params: Promise<{ id: string }>
 }) {
-    const { id } = use(params)
     const router = useRouter()
+    const { id } = use(params)
 
     // const [isLoading, setIsLoading] = useState(false) // Handled by useFormStatus
     const [isDeleting, setIsDeleting] = useState(false)

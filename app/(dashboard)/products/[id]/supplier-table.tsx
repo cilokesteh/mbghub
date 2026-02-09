@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { ArrowRight, ShoppingCart, Loader2 } from "lucide-react"
 
@@ -24,7 +23,6 @@ interface SupplierTableProps {
 }
 
 export function SupplierTable({ supplierProducts, purchaseItemId }: SupplierTableProps) {
-    const router = useRouter()
     const [loadingId, setLoadingId] = useState<string | null>(null)
 
     const formatCurrency = (amount: number) => {

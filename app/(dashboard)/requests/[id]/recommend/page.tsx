@@ -26,8 +26,8 @@ import {
 } from "@/components/ui/dialog"
 
 export default function RecommendationsPage() {
-  const params = useParams()
   const router = useRouter()
+  const params = useParams()
   const requestId = params.id as string
 
   const [request, setRequest] = useState<PurchaseRequest | null>(null)

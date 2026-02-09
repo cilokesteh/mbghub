@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge"
 import {
     ArrowLeft,
     Edit,
-    Package,
     Store,
     DollarSign,
     Box,
@@ -22,6 +21,7 @@ import { SupplierTable } from "./supplier-table"
 import { getProductDetails } from "./actions"
 
 export default function ProductDetailPage() {
+    const router = useRouter()
     const params = useParams()
     const searchParams = useSearchParams()
     const id = typeof params.id === "string" ? params.id : Array.isArray(params.id) ? params.id[0] : undefined
@@ -87,8 +87,6 @@ export default function ProductDetailPage() {
             minimumFractionDigits: 0,
         }).format(amount)
     }
-
-    const router = useRouter()
 
     // Calculate stats
     const supplierCount = supplierProducts?.length || 0

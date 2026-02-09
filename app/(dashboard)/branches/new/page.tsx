@@ -18,7 +18,7 @@ import { useEffect } from "react"
 import { createBranch, getUserRole, getOrganizations, getProvinces, getCities, getDistricts, getSubdistricts } from "./actions"
 
 export default function NewBranchPage() {
-  const router = useRouter() // Keep router for cancel button if needed, though successful action redirects
+  const router = useRouter()
   const [formData, setFormData] = useState({
     name: "",
     address: "",

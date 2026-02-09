@@ -20,8 +20,6 @@ const units = ["kg", "gram", "piece", "ikat", "butir", "liter", "ml", "pack", "b
 
 export default function NewProductPage() {
   const router = useRouter()
-  // const [isLoading, setIsLoading] = useState(false) // Handled by useFormStatus
-  // const [error, setError] = useState<string | null>(null) // Handled by useActionState
   const [formData, setFormData] = useState({
     name: "",
     sku: "",

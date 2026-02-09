@@ -17,8 +17,8 @@ export default function SupplierProductsPage({
 }: {
     params: Promise<{ id: string }>
 }) {
-    const { id } = use(params)
     const router = useRouter()
+    const { id } = use(params)
 
     const [supplier, setSupplier] = useState<any>(null)
     const [supplierProducts, setSupplierProducts] = useState<any[]>([])

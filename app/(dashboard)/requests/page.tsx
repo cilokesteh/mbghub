@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Plus, Search, FileText, Clock, CircleAlert, CheckCircle, CircleX, ClipboardList, Loader2, Edit } from "lucide-react"
 import { getRequests, cancelRequest } from "./actions"
-import { useRouter } from "next/navigation"
 
 type PurchaseRequest = {
   id: string
@@ -47,7 +46,6 @@ const statusConfig: Record<string, { label: string; variant: "default" | "second
 }
 
 export default function RequestsPage() {
-  const router = useRouter()
   const [requests, setRequests] = useState<PurchaseRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")

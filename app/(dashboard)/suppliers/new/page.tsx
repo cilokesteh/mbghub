@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { createSupplier, getSupplierInitialData, getLocations } from "./actions"
 
 export default function NewSupplierPage() {
+  const router = useRouter()
   const [isLoading, setIsLoading] = useState(true)
 
   // Location Data States
@@ -23,8 +24,6 @@ export default function NewSupplierPage() {
   const [districts, setDistricts] = useState<{ id: string; name: string }[]>([])
   const [subdistricts, setSubdistricts] = useState<{ id: string; name: string }[]>([])
   const [userRole, setUserRole] = useState<string | null>(null)
-
-  const router = useRouter()
 
   const [formData, setFormData] = useState({
     name: "",

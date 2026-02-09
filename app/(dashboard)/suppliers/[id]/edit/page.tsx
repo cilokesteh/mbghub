@@ -30,8 +30,8 @@ export default function EditSupplierPage({
 }: {
     params: Promise<{ id: string }>
 }) {
-    const { id } = use(params)
     const router = useRouter()
+    const { id } = use(params)
     const [isLoading, setIsLoading] = useState(true)
     const [isDeleting, setIsDeleting] = useState(false)
 

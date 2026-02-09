@@ -32,6 +32,7 @@ const statusSteps = [
 ]
 
 export default function RequestDetailPage() {
+  const router = useRouter()
   const params = useParams()
   const [request, setRequest] = useState<PurchaseRequestDetail | null>(null)
   const [items, setItems] = useState<PurchaseItemDetail[]>([])
@@ -108,8 +109,6 @@ export default function RequestDetailPage() {
     cancelled: "Dibatalkan",
     rejected: "Ditolak",
   }
-
-  const router = useRouter()
 
   return (
     <div className="flex flex-col gap-6">

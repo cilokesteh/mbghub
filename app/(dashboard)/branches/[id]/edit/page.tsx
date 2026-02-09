@@ -30,8 +30,8 @@ export default function EditBranchPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  const { id } = use(params)
   const router = useRouter()
+  const { id } = use(params)
   // Local loading for data fetching. Submission loading handled by form status.
   const [isLoading, setIsLoading] = useState(true)
   const [isDeleting, setIsDeleting] = useState(false)
