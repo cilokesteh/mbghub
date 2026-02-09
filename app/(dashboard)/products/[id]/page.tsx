@@ -135,7 +135,7 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Performance Stats */}
-            <div className="grid gap-4 md:grid-cols-4">
+            <div className="grid gap-4 md:grid-cols-3">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">Pemasok</CardTitle>
@@ -166,18 +166,6 @@ export default function ProductDetailPage() {
                     <CardContent>
                         <div className="text-3xl font-bold">{avgLeadTime} Jam</div>
                         <p className="text-xs text-muted-foreground">waktu tunggu</p>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-medium text-muted-foreground">Ketahanan</CardTitle>
-                        <Thermometer className="h-5 w-5 text-destructive" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-3xl font-bold">{getPerishabilityLabel(product.perishability_score)}</div>
-                        <p className="text-xs text-muted-foreground">
-                            Skor: {product.perishability_score}/10
-                        </p>
                     </CardContent>
                 </Card>
             </div>
