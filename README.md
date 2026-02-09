@@ -166,4 +166,23 @@ Teacher Validation
 - Update database interface.
 - Fix ui back button on new and detail page when openned by owner user, include user role: branches, organizations, suppliers and schools.
 
+### Version 1.0.5
 
+- Optimize signup page faster loading.
+- Optimize login page faster loading.
+- Optimize orders page faster loading.
+- Optimize notifications page faster loading.
+- Optimize analytics page faster loading.
+- Add new feature forgot password.
+- Optimize sidebar menu faster loading.
+- Change purchase request details content language to Indonesian.
+- Fix purchase request status, removing delivered and received status.
+- Update cancel button on new request to optionaly save to draft request.
+- Fix role on draft requests only owner branch has access to edit.
+- Fix organization role only see open purchase requests not draft.
+- Add feature edit purchase request.
+- Add feature automatically update purchase request status to "expired" for expired purchase by system.
+- Add feature reject purchase request by organization.
+- Fix supplier role can see his own product details.
+- Update purchase request item table render from side into below table for larger screen.
+- Add feature organization role can choose supplier for each purchase request item.
