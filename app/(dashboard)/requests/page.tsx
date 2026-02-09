@@ -251,19 +251,19 @@ export default function RequestsPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>No Permintaan</TableHead>
-                  <TableHead>Cabang</TableHead>
+                  {userRole !== "branch" && <TableHead>Cabang</TableHead>}
                   <TableHead>Dibuat Oleh</TableHead>
                   <TableHead>Item</TableHead>
                   <TableHead>Dibutuhkan Pada</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead></TableHead>
+                  <TableHead>Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredRequests.map((request) => (
                   <TableRow key={request.id}>
                     <TableCell className="font-mono text-xs">{request.request_number || request.id.slice(0, 8)}</TableCell>
-                    <TableCell className="font-medium">{request.branches?.name || "—"}</TableCell>
+                    {userRole !== "branch" && <TableCell className="font-medium">{request.branches?.name || "—"}</TableCell>}
                     <TableCell>{request.profiles?.full_name || "—"}</TableCell>
                     <TableCell>{request.purchase_items?.length || 0} item</TableCell>
                     <TableCell>{request.needed_by ? new Date(request.needed_by).toLocaleDateString() : "—"}</TableCell>
