@@ -254,3 +254,33 @@ export async function submitOrder(requestId: string) {
     revalidatePath(`/requests/${requestId}`)
     return { success: true }
 }
+
+export async function removeSupplier(purchaseItemId: string) {
+    const supabase = await createClient()
+
+    // 1. Auth & Role Check
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: "Unauthorized" }
+
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (profile?.role !== "organization") {
+        return { error: "Only organization users can modify requests" }
+    }
+
+    // 2. Get Request ID for revalidation
+    const { data: item } = await supabase.from("purchase_items").select("purchase_request_id").eq("id", purchaseItemId).single()
+    if (!item) return { error: "Item not found" }
+
+    // 3. Update Item
+    const { error } = await supabase
+        .from("purchase_items")
+        .update({ supplier_product_id: null })
+        .eq("id", purchaseItemId)
+
+    if (error) {
+        return { error: error.message }
+    }
+
+    revalidatePath(`/requests/${item.purchase_request_id}`)
+    return { success: true }
+}
