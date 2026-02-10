@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { deleteProduct } from "./actions"
 
-export function DeleteProductButton({ id, supplierId }: { id: string, supplierId: string }) {
+export function DeleteProductDialog({ id, supplierId }: { id: string, supplierId: string }) {
     const [isDeleting, setIsDeleting] = useState(false)
 
     const handleDelete = async () => {
@@ -31,7 +31,7 @@ export function DeleteProductButton({ id, supplierId }: { id: string, supplierId
     return (
         <AlertDialog>
             <AlertDialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="hover:text-destructive">
+                <Button variant="ghost" size="sm" title="Hapus" className="text-destructive hover:text-destructive cursor-pointer">
                     <Trash2 className="h-4 w-4" />
                 </Button>
             </AlertDialogTrigger>

@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ArrowLeft, Edit, Package, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { AddProductDialog } from "./add-product-dialog"
-import { DeleteProductButton } from "./delete-product-button"
+import { DeleteProductDialog } from "./delete-product-dialog"
 import { getSupplierProductsPageData } from "./actions"
 
 export default function SupplierProductsPage({
@@ -103,7 +103,7 @@ export default function SupplierProductsPage({
                                 <TableHead>Kaps. Harian</TableHead>
                                 <TableHead>Waktu Tunggu</TableHead>
                                 <TableHead>Status</TableHead>
-                                <TableHead className="w-[100px]">Aksi</TableHead>
+                                <TableHead>Aksi</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -132,15 +132,13 @@ export default function SupplierProductsPage({
                                                 {sp.available ? "Tersedia" : "Tidak Tersedia"}
                                             </Badge>
                                         </TableCell>
-                                        <TableCell>
-                                            <div className="flex items-center gap-2">
+                                        <TableCell className="flex gap-1">
+                                            <Button variant="ghost" size="sm" title="Ubah" asChild>
                                                 <Link href={`/suppliers/${id}/products/${sp.id}/edit`}>
-                                                    <Button variant="ghost" size="icon" className="hover:text-primary">
-                                                        <Edit className="h-4 w-4" />
-                                                    </Button>
+                                                    <Edit className="h-4 w-4" />
                                                 </Link>
-                                                <DeleteProductButton id={sp.id} supplierId={id} />
-                                            </div>
+                                            </Button>
+                                            <DeleteProductDialog id={sp.id} supplierId={id} />
                                         </TableCell>
                                     </TableRow>
                                 ))
