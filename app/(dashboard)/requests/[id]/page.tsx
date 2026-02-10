@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
-import { getRequestDetails, updateRequestStatus, submitOrder, removeSupplier, PurchaseRequestDetail, PurchaseItemDetail, OrderDetail } from "./actions"
+import { getRequestDetails, updateRequestStatus, submitOrder, PurchaseRequestDetail, PurchaseItemDetail, OrderDetail } from "./actions"
+import { RemoveSupplierDialog } from "./remove-supplier-dialog"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ArrowLeft, MapPin, Calendar, User, Package, CheckCircle, Clock, Truck, Loader2, CircleX, Search, Trash2 } from "lucide-react"
+import { ArrowLeft, MapPin, Calendar, User, Package, CheckCircle, Clock, Truck, Loader2, CircleX, Search } from "lucide-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -248,7 +249,9 @@ export default function RequestDetailPage() {
                 <TableHead>Jumlah</TableHead>
                 <TableHead>Pemasok</TableHead>
                 <TableHead>Tingkat Kerentanan</TableHead>
-                <TableHead>Aksi</TableHead>
+                {request.status === "open" && userRole === "organization" && (
+                  <TableHead>Aksi</TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -275,30 +278,18 @@ export default function RequestDetailPage() {
                       {item.products?.perishability_score || 0}/10
                     </Badge>
                   </TableCell>
-                  <TableCell className="flex gap-1">
-                    {request.status === "open" && userRole === "organization" && (
+                  {request.status === "open" && userRole === "organization" && (
+                    <TableCell className="flex gap-1">
                       <Button variant="ghost" size="sm" title="Cari Pemasok" asChild>
                         <Link href={`/products/${item.products?.id}?purchaseItemId=${item.id}`}>
-                          <Search className="h-4 w-4 mr-1" />
+                          <Search className="h-4 w-4" />
                         </Link>
                       </Button>
-                    )}
-                    {item.supplier_product_id && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        title="Hapus Pemasok"
-                        className="text-destructive hover:text-destructive cursor-pointer"
-                        onClick={async () => {
-                          if (confirm("Apakah Anda yakin ingin menghapus pemasok dari item ini?")) {
-                            await removeSupplier(item.id)
-                          }
-                        }}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    )}
-                  </TableCell>
+                      {item.supplier_product_id && (
+                        <RemoveSupplierDialog purchaseItemId={item.id} />
+                      )}
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>
