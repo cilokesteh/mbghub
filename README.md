@@ -186,3 +186,14 @@ Teacher Validation
 - Fix supplier role can see his own product details.
 - Update purchase request item table render from side into below table for larger screen.
 - Add feature organization role can choose supplier for each purchase request item.
+
+### Version 1.0.6
+
+- Fix only show branch name on list of request only when open by yayasan/organization not by sppg/branch.
+- Fix purchase items table change preferred_supplier_id to supplier_product_id.
+- Add feature yayasan/organization can reject purchase request from sppg/branch.
+- Add feature yayasan/organization can sumbit order from purchase request whether partially or fully.
+- Fix bug back button on some of page.
+- Fix buf useRouter when openning page from different state.
+- Remove duplicate ui element "Ketahanan" on product details.
+
