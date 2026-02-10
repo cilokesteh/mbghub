@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowRight, ShoppingCart, Loader2 } from "lucide-react"
+import { ArrowRight, ShoppingCart, Loader2, ClipboardList } from "lucide-react"
 
 import {
     Table,
@@ -72,7 +72,7 @@ export function SupplierTable({ supplierProducts, purchaseItemId }: SupplierTabl
                     <TableHead>Harga</TableHead>
                     <TableHead>Lead Time</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="w-[100px] text-right">Aksi</TableHead>
+                    <TableHead>Aksi</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -93,29 +93,28 @@ export function SupplierTable({ supplierProducts, purchaseItemId }: SupplierTabl
                                 {sp.available ? "Tersedia" : "Tidak"}
                             </Badge>
                         </TableCell>
-                        <TableCell className="text-right">
-                            <div className="flex justify-end gap-2">
-                                <Button variant="ghost" size="icon" asChild>
-                                    <Link href={`/suppliers/${sp.supplier?.id}`}>
-                                        <ArrowRight className="h-4 w-4" />
-                                    </Link>
+                        <TableCell className="flex gap-1">
+                            <Button variant="ghost" size="sm" title="Detail" asChild>
+                                <Link href={`/suppliers/${sp.supplier?.id}`}>
+                                    <ClipboardList className="h-4 w-4 mr-1" />
+                                </Link>
+                            </Button>
+                            {purchaseItemId && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleSelect(sp.supplier?.id)}
+                                    disabled={loadingId === sp.supplier?.id}
+                                    title="Pilih Pemasok ini"
+                                    className="cursor-pointer"
+                                >
+                                    {loadingId === sp.supplier?.id ? (
+                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                    ) : (
+                                        <ShoppingCart className="h-4 w-4" />
+                                    )}
                                 </Button>
-                                {purchaseItemId && (
-                                    <Button
-                                        variant="default"
-                                        size="icon"
-                                        onClick={() => handleSelect(sp.supplier?.id)}
-                                        disabled={loadingId === sp.supplier?.id}
-                                        title="Pilih Pemasok ini"
-                                    >
-                                        {loadingId === sp.supplier?.id ? (
-                                            <Loader2 className="h-4 w-4 animate-spin" />
-                                        ) : (
-                                            <ShoppingCart className="h-4 w-4" />
-                                        )}
-                                    </Button>
-                                )}
-                            </div>
+                            )}
                         </TableCell>
                     </TableRow>
                 ))}

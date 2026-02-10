@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ArrowLeft, MapPin, Calendar, User, Package, Sparkles, CheckCircle, Clock, Truck, Loader2, CircleX } from "lucide-react"
+import { ArrowLeft, MapPin, Calendar, User, Package, CheckCircle, Clock, Truck, Loader2, CircleX, Search } from "lucide-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -247,7 +247,7 @@ export default function RequestDetailPage() {
                 <TableHead>SKU</TableHead>
                 <TableHead>Jumlah</TableHead>
                 <TableHead>Tingkat Kerentanan</TableHead>
-                <TableHead></TableHead>
+                <TableHead>Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -273,9 +273,9 @@ export default function RequestDetailPage() {
                   </TableCell>
                   <TableCell>
                     {request.status === "open" && userRole === "organization" && (
-                      <Button variant="outline" size="sm" asChild>
+                      <Button variant="ghost" size="sm" title="Cari Pemasok" asChild>
                         <Link href={`/products/${item.products?.id}?purchaseItemId=${item.id}`}>
-                          Cari Pemasok
+                          <Search className="h-4 w-4 mr-1" />
                         </Link>
                       </Button>
                     )}

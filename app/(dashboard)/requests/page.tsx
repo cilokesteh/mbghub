@@ -281,19 +281,21 @@ export default function RequestsPage() {
                     </TableCell>
                     <TableCell className="flex gap-1">
                       {canEdit(request) && (
-                        <Button variant="ghost" size="sm" asChild>
+                        <Button variant="ghost" size="sm" title="Ubah" asChild>
                           <Link href={`/requests/${request.id}/edit`}>
                             <Edit className="h-4 w-4 mr-1 text-blue-500" />
                           </Link>
                         </Button>
                       )}
                       {canCancel(request) && (
-                        <Button variant="ghost" size="sm" onClick={() => handleCancelClick(request.id)} className="text-destructive hover:text-destructive hover:bg-destructive/10">
+                        <Button variant="ghost" size="sm" title="Batal" onClick={() => handleCancelClick(request.id)} className="text-destructive hover:text-destructive hover:bg-destructive/10">
                           <CircleX className="h-4 w-4 mr-1" />
                         </Button>
                       )}
-                      <Button variant="ghost" size="sm" asChild>
-                        <Link href={`/requests/${request.id}`}><ClipboardList className="h-4 w-4 mr-1" /></Link>
+                      <Button variant="ghost" size="sm" title="Detail" asChild>
+                        <Link href={`/requests/${request.id}`}>
+                          <ClipboardList className="h-4 w-4 mr-1" />
+                        </Link>
                       </Button>
                     </TableCell>
                   </TableRow>
