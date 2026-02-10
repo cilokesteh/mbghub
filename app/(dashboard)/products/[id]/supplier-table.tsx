@@ -33,12 +33,12 @@ export function SupplierTable({ supplierProducts, purchaseItemId }: SupplierTabl
         }).format(amount)
     }
 
-    const handleSelect = async (supplierId: string) => {
+    const handleSelect = async (supplierProductId: string) => {
         if (!purchaseItemId) return
 
-        setLoadingId(supplierId)
+        setLoadingId(supplierProductId)
         try {
-            const result = await assignSupplier(purchaseItemId, supplierId)
+            const result = await assignSupplier(purchaseItemId, supplierProductId)
 
             if (result.error) {
                 toast.error("Gagal memilih pemasok", {
@@ -103,12 +103,12 @@ export function SupplierTable({ supplierProducts, purchaseItemId }: SupplierTabl
                                 <Button
                                     variant="ghost"
                                     size="sm"
-                                    onClick={() => handleSelect(sp.supplier?.id)}
-                                    disabled={loadingId === sp.supplier?.id}
+                                    onClick={() => handleSelect(sp.id)}
+                                    disabled={loadingId === sp.id}
                                     title="Pilih Pemasok ini"
                                     className="cursor-pointer"
                                 >
-                                    {loadingId === sp.supplier?.id ? (
+                                    {loadingId === sp.id ? (
                                         <Loader2 className="h-4 w-4 animate-spin" />
                                     ) : (
                                         <ShoppingCart className="h-4 w-4" />

@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 
-export async function assignSupplier(purchaseItemId: string, supplierId: string) {
+export async function assignSupplier(purchaseItemId: string, supplierProductId: string) {
     const supabase = await createClient()
 
     // 1. Authenticate
@@ -15,7 +15,7 @@ export async function assignSupplier(purchaseItemId: string, supplierId: string)
     // 2. Update purchase_item
     const { error } = await supabase
         .from("purchase_items")
-        .update({ supplier_product_id: supplierId })
+        .update({ supplier_product_id: supplierProductId })
         .eq("id", purchaseItemId)
 
     if (error) {
