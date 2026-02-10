@@ -51,7 +51,15 @@ export async function getRequestDetails(requestId: string) {
             .from("purchase_items")
             .select(`
         id, qty, unit, supplier_product_id,
-        products (id, name, sku, perishability_score)
+        products (id, name, sku, perishability_score),
+        supplier_products (
+            id,
+            price,
+            suppliers (
+                id, 
+                name
+            )
+        )
       `)
             .eq("purchase_request_id", requestId),
         supabase
@@ -64,6 +72,8 @@ export async function getRequestDetails(requestId: string) {
             .order("created_at", { ascending: false }),
     ])
 
+
+
     // Transform data to handle array-wrapped relations
     const rData = requestRes.data as any
     if (rData) {
@@ -72,10 +82,17 @@ export async function getRequestDetails(requestId: string) {
     }
 
     const iData = (itemsRes.data || []) as any[]
-    const formattedItems = iData.map((item) => ({
-        ...item,
-        products: Array.isArray(item.products) ? item.products[0] : item.products,
-    }))
+    const formattedItems = iData.map((item) => {
+        const product = Array.isArray(item.products) ? item.products[0] : item.products
+        const supplierProduct = Array.isArray(item.supplier_products) ? item.supplier_products[0] : item.supplier_products
+        const supplier = supplierProduct ? (Array.isArray(supplierProduct.suppliers) ? supplierProduct.suppliers[0] : supplierProduct.suppliers) : null
+
+        return {
+            ...item,
+            products: product,
+            suppliers: supplier,
+        }
+    })
 
     const oData = (ordersRes.data || []) as any[]
     const formattedOrders = oData.map((order) => ({

@@ -246,6 +246,7 @@ export default function RequestDetailPage() {
                 <TableHead>Produk</TableHead>
                 <TableHead>SKU</TableHead>
                 <TableHead>Jumlah</TableHead>
+                <TableHead>Pemasok</TableHead>
                 <TableHead>Tingkat Kerentanan</TableHead>
                 <TableHead>Aksi</TableHead>
               </TableRow>
@@ -257,6 +258,9 @@ export default function RequestDetailPage() {
                   <TableCell className="font-mono text-sm">{item.products?.sku}</TableCell>
                   <TableCell>
                     {item.qty} {item.unit}
+                  </TableCell>
+                  <TableCell>
+                    {item.suppliers?.name || "-"}
                   </TableCell>
                   <TableCell>
                     <Badge
