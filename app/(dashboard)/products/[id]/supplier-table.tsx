@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { ArrowRight, ShoppingCart, Loader2, ClipboardList } from "lucide-react"
 
@@ -24,6 +25,7 @@ interface SupplierTableProps {
 
 export function SupplierTable({ supplierProducts, purchaseItemId }: SupplierTableProps) {
     const [loadingId, setLoadingId] = useState<string | null>(null)
+    const router = useRouter()
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat("id-ID", {
@@ -48,12 +50,7 @@ export function SupplierTable({ supplierProducts, purchaseItemId }: SupplierTabl
                 toast.success("Berhasil", {
                     description: "Pemasok berhasil dipilih untuk permintaan ini.",
                 })
-                // Optionally redirect back to the request details?
-                // Or just show success. Let's just create success for now.
-                // User might want to browse more? Or maybe go back.
-                // Let's assume user wants to go back to request details to verify?
-                // But we don't know the request ID here easily without fetching it again or passing it.
-                // So just show success toast.
+                router.back()
             }
         } catch (error) {
             toast.error("Error", {
@@ -96,7 +93,7 @@ export function SupplierTable({ supplierProducts, purchaseItemId }: SupplierTabl
                         <TableCell className="flex gap-1">
                             <Button variant="ghost" size="sm" title="Detail" asChild>
                                 <Link href={`/suppliers/${sp.supplier?.id}`}>
-                                    <ClipboardList className="h-4 w-4 mr-1" />
+                                    <ClipboardList className="h-4 w-4" />
                                 </Link>
                             </Button>
                             {purchaseItemId && (
