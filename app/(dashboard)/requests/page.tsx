@@ -283,18 +283,18 @@ export default function RequestsPage() {
                       {canEdit(request) && (
                         <Button variant="ghost" size="sm" title="Ubah" asChild>
                           <Link href={`/requests/${request.id}/edit`}>
-                            <Edit className="h-4 w-4 mr-1 text-blue-500" />
+                            <Edit className="h-4 w-4" />
                           </Link>
                         </Button>
                       )}
                       {canCancel(request) && (
                         <Button variant="ghost" size="sm" title="Batal" onClick={() => handleCancelClick(request.id)} className="text-destructive hover:text-destructive hover:bg-destructive/10">
-                          <CircleX className="h-4 w-4 mr-1" />
+                          <CircleX className="h-4 w-4" />
                         </Button>
                       )}
                       <Button variant="ghost" size="sm" title="Detail" asChild>
                         <Link href={`/requests/${request.id}`}>
-                          <ClipboardList className="h-4 w-4 mr-1" />
+                          <ClipboardList className="h-4 w-4" />
                         </Link>
                       </Button>
                     </TableCell>
