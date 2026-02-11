@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { getRequestDetails, updateRequestStatus, submitOrder, PurchaseRequestDetail, PurchaseItemDetail, OrderDetail } from "./actions"
@@ -44,27 +44,28 @@ export default function RequestDetailPage() {
 
   const requestId = typeof params.id === "string" ? params.id : undefined
 
-  useEffect(() => {
-    async function fetchData() {
-      if (!requestId) {
-        setLoading(false)
-        return
-      }
-
-      const { request, items, orders, userRole, error } = await getRequestDetails(requestId)
-
-      if (error) {
-        console.error("Error fetching request details:", error)
-      }
-
-      setRequest(request)
-      setItems(items)
-      setOrders(orders)
-      setUserRole(userRole || null)
+  const fetchData = useCallback(async () => {
+    if (!requestId) {
       setLoading(false)
+      return
     }
-    fetchData()
+
+    const { request, items, orders, userRole, error } = await getRequestDetails(requestId)
+
+    if (error) {
+      console.error("Error fetching request details:", error)
+    }
+
+    setRequest(request)
+    setItems(items)
+    setOrders(orders)
+    setUserRole(userRole || null)
+    setLoading(false)
   }, [requestId])
+
+  useEffect(() => {
+    fetchData()
+  }, [fetchData])
 
   async function updateStatus(newStatus: string) {
     if (!requestId) return
@@ -286,7 +287,7 @@ export default function RequestDetailPage() {
                         </Link>
                       </Button>
                       {item.supplier_product_id && (
-                        <RemoveSupplierDialog purchaseItemId={item.id} />
+                        <RemoveSupplierDialog purchaseItemId={item.id} onSuccess={fetchData} />
                       )}
                     </TableCell>
                   )}

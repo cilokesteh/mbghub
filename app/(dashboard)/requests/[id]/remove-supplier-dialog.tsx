@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Loader2, Trash2 } from "lucide-react"
 import {
@@ -16,21 +17,34 @@ import {
 } from "@/components/ui/alert-dialog"
 import { removeSupplier } from "./actions"
 
-export function RemoveSupplierDialog({ purchaseItemId }: { purchaseItemId: string }) {
+export function RemoveSupplierDialog({
+    purchaseItemId,
+    onSuccess
+}: {
+    purchaseItemId: string
+    onSuccess?: () => void
+}) {
+    const [open, setOpen] = useState(false)
     const [isRemoving, setIsRemoving] = useState(false)
+    const router = useRouter()
 
-    const handleRemove = async () => {
+    const handleRemove = async (e: React.MouseEvent) => {
+        e.preventDefault()
         setIsRemoving(true)
         const res = await removeSupplier(purchaseItemId)
 
-        if (typeof res === 'object' && res.error) {
+        if (res && 'error' in res) {
             alert(res.error)
-            setIsRemoving(false)
+        } else {
+            setOpen(false)
+            router.refresh()
+            if (onSuccess) onSuccess()
         }
+        setIsRemoving(false)
     }
 
     return (
-        <AlertDialog>
+        <AlertDialog open={open} onOpenChange={setOpen}>
             <AlertDialogTrigger asChild>
                 <Button
                     variant="ghost"
@@ -49,8 +63,12 @@ export function RemoveSupplierDialog({ purchaseItemId }: { purchaseItemId: strin
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                    <AlertDialogCancel onClick={() => setIsRemoving(false)}>Batal</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleRemove} className="bg-destructive hover:bg-destructive/90">
+                    <AlertDialogCancel disabled={isRemoving}>Batal</AlertDialogCancel>
+                    <AlertDialogAction
+                        onClick={handleRemove}
+                        className="bg-destructive hover:bg-destructive/90"
+                        disabled={isRemoving}
+                    >
                         {isRemoving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Hapus"}
                     </AlertDialogAction>
                 </AlertDialogFooter>

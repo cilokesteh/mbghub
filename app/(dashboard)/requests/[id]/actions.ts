@@ -61,7 +61,8 @@ export async function getRequestDetails(requestId: string) {
             )
         )
       `)
-            .eq("purchase_request_id", requestId),
+            .eq("purchase_request_id", requestId)
+            .order("id", { ascending: false }),
         supabase
             .from("orders")
             .select(`
