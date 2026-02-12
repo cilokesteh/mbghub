@@ -172,7 +172,18 @@ export async function submitOrder(requestId: string) {
 
     const { data: items } = await supabase
         .from("purchase_items")
-        .select("id, product_id, supplier_product_id, qty, unit, products(name), estimated_price")
+        .select(`
+            id, 
+            product_id, 
+            supplier_product_id, 
+            qty, 
+            unit, 
+            estimated_price,
+            products(name),
+            supplier_products (
+                supplier_id
+            )
+        `)
         .eq("purchase_request_id", requestId)
 
     if (!items || items.length === 0) return { error: "No items in request" }
@@ -181,21 +192,18 @@ export async function submitOrder(requestId: string) {
     const itemsToOrder = items.filter(i => i.supplier_product_id)
     if (itemsToOrder.length === 0) return { error: "No items have a supplier assigned" }
 
-    // Group items by supplier_product_id -> but wait, supplier_product_id is unique per supplier-product combo.
-    // We need to group by SUPPLIER ID. 
-    // We need to fetch the supplier_id from supplier_products table or suppliers table?
-    // supplier_product_id references suppliers(id) based on the rename we did?
-    // WAIT. In the schema rename: "supplier_product_id UUID REFERENCES public.suppliers(id)"
-    // AH. The rename was `preferred_supplier_id` -> `supplier_product_id`.
-    // But `preferred_supplier_id` referenced `suppliers(id)`.
-    // So `supplier_product_id` NOW references `suppliers(id)`.
-    // So `supplier_product_id` IS effectively `supplier_id`.
-    // The name is slightly confusing now if it holds supplier_id, but the column is `supplier_product_id`.
-    // Let's assume it holds the ID of the Supplier.
-
     const itemsBySupplier: Record<string, typeof items> = {}
     itemsToOrder.forEach(item => {
-        const supplierId = item.supplier_product_id!
+        // Handle potentially array-wrapped relation
+        const sp: any = item.supplier_products
+        const supplierData = Array.isArray(sp) ? sp[0] : sp
+        const supplierId = supplierData?.supplier_id
+
+        if (!supplierId) {
+            console.error("Missing supplier data for item:", item.id)
+            return
+        }
+
         if (!itemsBySupplier[supplierId]) itemsBySupplier[supplierId] = []
         itemsBySupplier[supplierId].push(item)
     })
