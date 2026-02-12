@@ -20,10 +20,7 @@ export default function LandingPage() {
             </div>
             <div className="flex items-center gap-4">
               <Link href="/auth/login">
-                <Button variant="ghost">Masuk</Button>
-              </Link>
-              <Link href="/auth/sign-up">
-                <Button>Mulai</Button>
+                <Button className="cursor-pointer">Mulai</Button>
               </Link>
             </div>
           </div>
@@ -44,13 +41,13 @@ export default function LandingPage() {
               dan sederhanakan pengadaan di seluruh lokasi Anda.
             </p>
             <div className="mt-10 flex items-center justify-center gap-4">
-              <Link href="/auth/sign-up">
-                <Button size="lg" className="h-12 px-8">
+              <Link href="/auth/login">
+                <Button size="lg" className="h-12 px-8 cursor-pointer">
                   Mulai Uji Coba Gratis
                 </Button>
               </Link>
               <Link href="#features">
-                <Button size="lg" variant="outline" className="h-12 px-8 bg-transparent">
+                <Button size="lg" variant="outline" className="h-12 px-8 bg-transparent cursor-pointer">
                   Pelajari Lebih Lanjut
                 </Button>
               </Link>
@@ -126,8 +123,8 @@ export default function LandingPage() {
             Bergabunglah dengan ratusan grup restoran yang sudah menggunakan MBGHub
           </p>
           <div className="mt-8">
-            <Link href="/auth/sign-up">
-              <Button size="lg" variant="secondary" className="h-12 px-8">
+            <Link href="/auth/login">
+              <Button size="lg" variant="secondary" className="h-12 px-8 cursor-pointer">
                 Mulai Gratis
               </Button>
             </Link>
