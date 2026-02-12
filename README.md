@@ -197,3 +197,14 @@ Teacher Validation
 - Fix buf useRouter when openning page from different state.
 - Remove duplicate ui element "Ketahanan" on product details.
 
+### Version 1.0.7
+
+- Fix bug product items not showing when organization/yayasan already choose supplier.
+- Add feature tp show choosen supplier product on purchase request details when opened by organization/yayasan.
+- Add feature to clear choosen supplier product on purchase request details when opened by organization/yayasan.
+- Fix to add confirmation dialog when to clear choosen supplier product.
+- Fix UI bug still shown action button on list of requests when not open by organization/yayasan.
+- Update UI clear choosen supplier alert dialog.
+- Update UI purchase request action button
+- Update clear choosen supplier button to automatically refresh purchase request item after succeeded.
+- Update choose supplier button to automatically refresh purchase request item after succeeded.
