@@ -208,3 +208,8 @@ Teacher Validation
 - Update UI purchase request action button
 - Update clear choosen supplier button to automatically refresh purchase request item after succeeded.
 - Update choose supplier button to automatically refresh purchase request item after succeeded.
+
+### Version 1.0.8
+
+- Upddate UI landing page, remove all sign-up button and change to login.
+- Fix bug submit order failed to order when open by organization/yayasan.
