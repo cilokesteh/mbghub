@@ -103,15 +103,15 @@ export default function OrderDetailPage() {
   }
 
   if (loading) {
-    return <div className="flex items-center justify-center py-12 text-muted-foreground">Loading order details...</div>
+    return <div className="flex items-center justify-center py-12 text-muted-foreground">Memuat detail pesanan...</div>
   }
 
   if (!order) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
-        <p className="text-muted-foreground mb-4">Order not found</p>
+        <p className="text-muted-foreground mb-4">Pesanan tidak ditemukan</p>
         <Button asChild>
-          <Link href="/orders">Back to Orders</Link>
+          <Link href="/orders">Kembali ke Pesanan</Link>
         </Button>
       </div>
     )
@@ -125,21 +125,21 @@ export default function OrderDetailPage() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">Order #{order.id.slice(0, 8)}</h1>
-            <p className="text-muted-foreground">Created {new Date(order.created_at).toLocaleString()}</p>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">Pesanan #{order.id.slice(0, 8)}</h1>
+            <p className="text-muted-foreground">Dibuat {new Date(order.created_at).toLocaleString()}</p>
           </div>
         </div>
         <div className="flex gap-2">
           {order.status === "pending" && (
             <Button onClick={() => updateOrderStatus("accepted")}>
               <CheckCircle className="mr-2 h-4 w-4" />
-              Accept Order
+              Terima Pesanan
             </Button>
           )}
           {order.status === "accepted" && (
             <Button onClick={() => updateOrderStatus("dispatched")}>
               <Truck className="mr-2 h-4 w-4" />
-              Mark Dispatched
+              Tandai Dikirim
             </Button>
           )}
           {order.status === "dispatched" && (
@@ -147,13 +147,13 @@ export default function OrderDetailPage() {
               <DialogTrigger asChild>
                 <Button>
                   <Package className="mr-2 h-4 w-4" />
-                  Record Delivery
+                  Catat Pengiriman
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Delivery Quality Check</DialogTitle>
-                  <DialogDescription>Record the delivery condition and provide feedback</DialogDescription>
+                  <DialogTitle>Pemeriksaan Kualitas Pengiriman</DialogTitle>
+                  <DialogDescription>Catat kondisi pengiriman dan berikan umpan balik</DialogDescription>
                 </DialogHeader>
                 <div className="flex flex-col gap-4 py-4">
                   <div className="flex items-center gap-2">
@@ -162,7 +162,7 @@ export default function OrderDetailPage() {
                       checked={qcPassed}
                       onCheckedChange={(checked) => setQcPassed(checked as boolean)}
                     />
-                    <Label htmlFor="qcPassed">Quality Check Passed</Label>
+                    <Label htmlFor="qcPassed">Pemeriksaan Kualitas Lulus</Label>
                   </div>
                   <div className="flex items-center gap-2">
                     <Checkbox
@@ -171,11 +171,11 @@ export default function OrderDetailPage() {
                       onCheckedChange={(checked) => setSpoilageReport(checked as boolean)}
                     />
                     <Label htmlFor="spoilage" className="text-destructive">
-                      Report Spoilage Issue
+                      Laporkan Masalah Kerusakan
                     </Label>
                   </div>
                   <div className="flex flex-col gap-2">
-                    <Label>Rating</Label>
+                    <Label>Penilaian</Label>
                     <div className="flex gap-1">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <button key={star} type="button" onClick={() => setRating(star)} className="p-1">
@@ -188,10 +188,10 @@ export default function OrderDetailPage() {
                     </div>
                   </div>
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="notes">Condition Notes</Label>
+                    <Label htmlFor="notes">Catatan Kondisi</Label>
                     <Textarea
                       id="notes"
-                      placeholder="Any notes about the delivery condition..."
+                      placeholder="Catatan tentang kondisi pengiriman..."
                       value={qcNotes}
                       onChange={(e) => setQcNotes(e.target.value)}
                     />
@@ -199,9 +199,9 @@ export default function OrderDetailPage() {
                 </div>
                 <DialogFooter>
                   <Button variant="outline" onClick={() => setQcOpen(false)}>
-                    Cancel
+                    Batal
                   </Button>
-                  <Button onClick={submitQualityCheck}>Submit QC</Button>
+                  <Button onClick={submitQualityCheck}>Kirim QC</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -225,19 +225,26 @@ export default function OrderDetailPage() {
           {order.status === "accepted" && <CheckCircle className="mr-1 h-3 w-3" />}
           {order.status === "dispatched" && <Truck className="mr-1 h-3 w-3" />}
           {order.status === "delivered" && <Package className="mr-1 h-3 w-3" />}
-          {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+          {{
+            pending: "Tertunda",
+            accepted: "Diterima",
+            dispatched: "Dikirim",
+            delivered: "Terkirim",
+            cancelled: "Dibatalkan",
+            rejected: "Ditolak",
+          }[order.status] || order.status}
         </Badge>
         <span className="text-muted-foreground">|</span>
-        <span className="text-lg font-semibold">${order.total_amount?.toLocaleString() || "0"}</span>
+        <span className="text-lg font-semibold">Rp {order.total_amount?.toLocaleString() || "0"}</span>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-3">
         {/* Supplier Info */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Building2 className="h-4 w-4" />
-              Supplier
+              Pemasok
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
@@ -252,7 +259,7 @@ export default function OrderDetailPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Package className="h-4 w-4" />
-              Delivery Destination
+              Tujuan Pengiriman
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
@@ -260,67 +267,65 @@ export default function OrderDetailPage() {
             <p className="text-sm text-muted-foreground">{order.purchase_requests?.branches?.address}</p>
             {order.purchase_requests?.needed_by && (
               <p className="text-sm">
-                <span className="text-muted-foreground">Needed by:</span>{" "}
+                <span className="text-muted-foreground">Dibutuhkan pada:</span>{" "}
                 {new Date(order.purchase_requests.needed_by).toLocaleString()}
               </p>
             )}
           </CardContent>
         </Card>
-      </div>
-
-      {/* Timeline */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Order Timeline</CardTitle>
-          <CardDescription>Track the progress of this order</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
-                <Package className="h-5 w-5 text-primary-foreground" />
+        <Card>
+          <CardHeader>
+            <CardTitle>Waktu Pesanan</CardTitle>
+            <CardDescription>Lacak kemajuan pesanan ini</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center gap-4">
+                <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+                  <Package className="h-5 w-5 text-primary-foreground" />
+                </div>
+                <div>
+                  <p className="font-medium">Pesanan Dibuat</p>
+                  <p className="text-sm text-muted-foreground">{new Date(order.created_at).toLocaleString()}</p>
+                </div>
               </div>
-              <div>
-                <p className="font-medium">Order Created</p>
-                <p className="text-sm text-muted-foreground">{new Date(order.created_at).toLocaleString()}</p>
-              </div>
+              {order.accepted_at && (
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+                    <CheckCircle className="h-5 w-5 text-primary-foreground" />
+                  </div>
+                  <div>
+                    <p className="font-medium">Pesanan Diterima</p>
+                    <p className="text-sm text-muted-foreground">{new Date(order.accepted_at).toLocaleString()}</p>
+                  </div>
+                </div>
+              )}
+              {order.dispatched_at && (
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+                    <Truck className="h-5 w-5 text-primary-foreground" />
+                  </div>
+                  <div>
+                    <p className="font-medium">Pesanan Dikirim</p>
+                    <p className="text-sm text-muted-foreground">{new Date(order.dispatched_at).toLocaleString()}</p>
+                  </div>
+                </div>
+              )}
+              {order.delivered_at && (
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center">
+                    <CheckCircle className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <p className="font-medium">Pesanan Terkirim</p>
+                    <p className="text-sm text-muted-foreground">{new Date(order.delivered_at).toLocaleString()}</p>
+                  </div>
+                </div>
+              )}
             </div>
-            {order.accepted_at && (
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
-                  <CheckCircle className="h-5 w-5 text-primary-foreground" />
-                </div>
-                <div>
-                  <p className="font-medium">Order Accepted</p>
-                  <p className="text-sm text-muted-foreground">{new Date(order.accepted_at).toLocaleString()}</p>
-                </div>
-              </div>
-            )}
-            {order.dispatched_at && (
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
-                  <Truck className="h-5 w-5 text-primary-foreground" />
-                </div>
-                <div>
-                  <p className="font-medium">Order Dispatched</p>
-                  <p className="text-sm text-muted-foreground">{new Date(order.dispatched_at).toLocaleString()}</p>
-                </div>
-              </div>
-            )}
-            {order.delivered_at && (
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center">
-                  <CheckCircle className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <p className="font-medium">Order Delivered</p>
-                  <p className="text-sm text-muted-foreground">{new Date(order.delivered_at).toLocaleString()}</p>
-                </div>
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Delivery Details */}
       {delivery && (
@@ -328,33 +333,33 @@ export default function OrderDetailPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Truck className="h-4 w-4" />
-              Delivery Details
+              Detail Pengiriman
             </CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
             {delivery.driver_name && (
               <div>
-                <p className="text-sm text-muted-foreground">Driver</p>
+                <p className="text-sm text-muted-foreground">Pengemudi</p>
                 <p className="font-medium">{delivery.driver_name}</p>
               </div>
             )}
             {delivery.vehicle_plate && (
               <div>
-                <p className="text-sm text-muted-foreground">Vehicle</p>
+                <p className="text-sm text-muted-foreground">Kendaraan</p>
                 <p className="font-medium">{delivery.vehicle_plate}</p>
               </div>
             )}
             {delivery.quality_passed !== null && (
               <div>
-                <p className="text-sm text-muted-foreground">Quality Check</p>
+                <p className="text-sm text-muted-foreground">Pemeriksaan Kualitas</p>
                 <Badge variant={delivery.quality_passed ? "default" : "destructive"}>
-                  {delivery.quality_passed ? "Passed" : "Failed"}
+                  {delivery.quality_passed ? "Lulus" : "Gagal"}
                 </Badge>
               </div>
             )}
             {delivery.condition_notes && (
               <div className="md:col-span-2">
-                <p className="text-sm text-muted-foreground">Notes</p>
+                <p className="text-sm text-muted-foreground">Catatan</p>
                 <p>{delivery.condition_notes}</p>
               </div>
             )}
@@ -370,7 +375,7 @@ export default function OrderDetailPage() {
             <CardContent className="flex items-center gap-3 py-4">
               <AlertTriangle className="h-5 w-5 text-amber-500" />
               <p className="text-amber-700 dark:text-amber-400">
-                This order is past its needed-by date. Please follow up with the supplier.
+                Pesanan ini melewati tanggal yang dibutuhkan. Harap hubungi pemasok.
               </p>
             </CardContent>
           </Card>
