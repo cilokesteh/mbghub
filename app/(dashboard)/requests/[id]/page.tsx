@@ -365,7 +365,7 @@ export default function RequestDetailPage() {
               if (result.error) {
                 alert(result.error)
               } else {
-                // refresh handled by revalidatePath
+                router.back()
               }
             }}
           />
