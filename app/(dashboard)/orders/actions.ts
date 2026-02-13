@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 
 export type Order = {
     id: string
+    order_number: string
     status: string
     total_amount: number
     created_at: string
@@ -21,6 +22,7 @@ export async function getOrders(statusFilter: string = "all") {
         .from("orders")
         .select(`
       id,
+      order_number,
       status,
       total_amount,
       created_at,

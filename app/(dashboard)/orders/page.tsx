@@ -147,7 +147,7 @@ export default function OrdersPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>ID Pesanan</TableHead>
+                  <TableHead>No Pesanan</TableHead>
                   <TableHead>Pemasok</TableHead>
                   <TableHead>Cabang</TableHead>
                   <TableHead>Jumlah</TableHead>
@@ -159,7 +159,7 @@ export default function OrdersPage() {
               <TableBody>
                 {filteredOrders.map((order) => (
                   <TableRow key={order.id}>
-                    <TableCell className="font-mono text-xs">{order.id.slice(0, 8)}...</TableCell>
+                    <TableCell className="font-mono text-xs">{order.order_number}</TableCell>
                     <TableCell className="font-medium">{order.suppliers?.name || "—"}</TableCell>
                     <TableCell>{order.purchase_requests?.branches?.name || "—"}</TableCell>
                     <TableCell>Rp {order.total_amount?.toLocaleString() || "0"}</TableCell>
