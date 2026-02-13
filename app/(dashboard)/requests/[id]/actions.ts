@@ -178,10 +178,12 @@ export async function submitOrder(requestId: string) {
             supplier_product_id, 
             qty, 
             unit, 
-            estimated_price,
-            products(name),
+            products(
+                name
+            ),
             supplier_products (
-                supplier_id
+                supplier_id,
+                price
             )
         `)
         .eq("purchase_request_id", requestId)
@@ -212,7 +214,7 @@ export async function submitOrder(requestId: string) {
 
     for (const [supplierId, supplierItems] of Object.entries(itemsBySupplier)) {
         // Calculate total
-        const totalAmount = supplierItems.reduce((sum, item) => sum + (Number(item.estimated_price) || 0) * Number(item.qty), 0)
+        const totalAmount = supplierItems.reduce((sum, item) => sum + (Number(item.supplier_products?.price) || 0) * Number(item.qty), 0)
 
         // Create Order
         const { data: order, error: orderError } = await supabase
@@ -237,11 +239,11 @@ export async function submitOrder(requestId: string) {
         const orderItemsData = supplierItems.map(item => ({
             order_id: order.id,
             product_id: item.product_id,
-            supplier_product_id: null, // We don't have the actual supplier_product link, just the supplier_id on the item
+            supplier_product_id: item.supplier_product_id,
             qty: item.qty,
             unit: item.unit,
-            unit_price: item.estimated_price || 0,
-            total_price: (item.estimated_price || 0) * item.qty
+            unit_price: item.supplier_products?.price || 0,
+            total_price: (item.supplier_products?.price || 0) * item.qty
         }))
 
         const { error: itemsError } = await supabase.from("order_items").insert(orderItemsData)
