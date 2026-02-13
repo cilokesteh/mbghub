@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Search, Package, Clock, Truck, CheckCircle, XCircle } from "lucide-react"
+import { Search, Package, Clock, Truck, CheckCircle, XCircle, ClipboardList } from "lucide-react"
 
 const statusConfig: Record<
   string,
@@ -153,7 +153,7 @@ export default function OrdersPage() {
                   <TableHead>Jumlah</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Dibuat</TableHead>
-                  <TableHead></TableHead>
+                  <TableHead>Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -174,8 +174,10 @@ export default function OrdersPage() {
                     </TableCell>
                     <TableCell>{new Date(order.created_at).toLocaleDateString()}</TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="sm" asChild>
-                        <Link href={`/orders/${order.id}`}>Lihat</Link>
+                      <Button variant="ghost" size="sm" title="Detail" asChild>
+                        <Link href={`/orders/${order.id}`}>
+                          <ClipboardList className="h-4 w-4" />
+                        </Link>
                       </Button>
                     </TableCell>
                   </TableRow>
