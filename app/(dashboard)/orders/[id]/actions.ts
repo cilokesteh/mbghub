@@ -18,6 +18,14 @@ export type OrderDetail = {
         needed_by: string | null
         branches: { name: string; address: string } | null
     } | null
+    order_items: {
+        id: string
+        qty: number
+        unit: string | null
+        unit_price: number
+        total_price: number
+        products: { name: string; sku: string | null } | null
+    }[]
 }
 
 export type Delivery = {
@@ -39,7 +47,8 @@ export async function getOrderDetail(id: string) {
             .select(`
         id, status, total_amount, created_at, accepted_at, dispatched_at, delivered_at, tracking_info,
         suppliers (id, name, contact_phone, address),
-        purchase_requests (id, needed_by, branches (name, address))
+        purchase_requests (id, needed_by, branches (name, address)),
+        order_items (id, qty, unit, unit_price, total_price, products (name, sku))
       `)
             .eq("id", id)
             .single(),
@@ -71,6 +80,10 @@ export async function getOrderDetail(id: string) {
                         : orderData.purchase_requests.branches,
                 }
                 : null,
+        order_items: (orderData.order_items || []).map((item: any) => ({
+            ...item,
+            products: Array.isArray(item.products) ? item.products[0] : item.products,
+        })),
     }
 
     return {

@@ -1,5 +1,6 @@
 "use client"
 
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
@@ -326,6 +327,43 @@ export default function OrderDetailPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Order Items List */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Package className="h-4 w-4" />
+            Barang yang Dipesan
+          </CardTitle>
+          <CardDescription>{order.order_items?.length || 0} barang dalam pesanan ini</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Produk</TableHead>
+                <TableHead>SKU</TableHead>
+                <TableHead>Jumlah</TableHead>
+                <TableHead>Harga Satuan</TableHead>
+                <TableHead>Total Harga</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {order.order_items?.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell className="font-medium">{item.products?.name}</TableCell>
+                  <TableCell className="font-mono text-sm">{item.products?.sku || "-"}</TableCell>
+                  <TableCell>
+                    {item.qty} {item.unit}
+                  </TableCell>
+                  <TableCell>Rp {item.unit_price.toLocaleString("id-ID")}</TableCell>
+                  <TableCell>Rp {item.total_price.toLocaleString("id-ID")}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
 
       {/* Delivery Details */}
       {delivery && (
