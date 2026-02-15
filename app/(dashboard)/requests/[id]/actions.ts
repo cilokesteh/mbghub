@@ -305,6 +305,37 @@ export async function removeSupplier(purchaseItemId: string) {
         return { error: error.message }
     }
 
+    // 4. Update Request Total Estimated Amount
+    await updateRequestTotalEstimatedAmount(item.purchase_request_id)
+
     revalidatePath(`/requests/${item.purchase_request_id}`)
     return { success: true }
+}
+
+export async function updateRequestTotalEstimatedAmount(requestId: string) {
+    const supabase = await createClient()
+
+    // 1. Get all items for the request
+    const { data: items, error: itemsError } = await supabase
+        .from("purchase_items")
+        .select("estimated_price")
+        .eq("purchase_request_id", requestId)
+
+    if (itemsError) {
+        console.error("Error fetching items for total calculation:", itemsError)
+        return
+    }
+
+    // 2. Calculate total
+    const total = items.reduce((sum, item) => sum + (item.estimated_price || 0), 0)
+
+    // 3. Update request
+    const { error: updateError } = await supabase
+        .from("purchase_requests")
+        .update({ total_estimated_amount: total })
+        .eq("id", requestId)
+
+    if (updateError) {
+        console.error("Error updating request total estimated amount:", updateError)
+    }
 }

@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
+import { updateRequestTotalEstimatedAmount } from "../../requests/[id]/actions"
 
 export async function assignSupplier(purchaseItemId: string, supplierProductId: string) {
     const supabase = await createClient()
@@ -61,6 +62,7 @@ export async function assignSupplier(purchaseItemId: string, supplierProductId: 
         .single()
 
     if (item) {
+        await updateRequestTotalEstimatedAmount(item.purchase_request_id)
         revalidatePath(`/requests/${item.purchase_request_id}`)
     }
 
