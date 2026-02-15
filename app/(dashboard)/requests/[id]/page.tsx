@@ -174,8 +174,12 @@ export default function RequestDetailPage() {
           {request.status === "partially_ordered" && <ShoppingBasket className="mr-1 h-3 w-3" />}
           {statusLabels[request.status] || request.status}
         </Badge>
-        <span className="text-muted-foreground">|</span>
-        <span className="text-lg font-semibold">Rp {request.total_estimated_amount?.toLocaleString() || "0"}</span>
+        {request.status === "open" && userRole === "organization" && (
+          <>
+            <span className="text-muted-foreground">|</span>
+            <span className="text-lg font-semibold">Rp {request.total_estimated_amount?.toLocaleString() || "0"}</span>
+          </>
+        )}
       </div>
 
       {/* Status Timeline */}
