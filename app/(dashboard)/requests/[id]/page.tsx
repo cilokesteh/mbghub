@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ArrowLeft, MapPin, Calendar, User, Package, CheckCircle, Clock, Truck, Loader2, CircleX, Search, ShoppingCart, ShoppingBasket } from "lucide-react"
+import { ArrowLeft, MapPin, Calendar, User, Package, CheckCircle, Clock, Truck, Loader2, CircleX, Search, ShoppingCart, ShoppingBasket, ClipboardList } from "lucide-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -348,18 +348,18 @@ export default function RequestDetailPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>ID Pesanan</TableHead>
+                  <TableHead>No Pesanan</TableHead>
                   <TableHead>Pemasok</TableHead>
                   <TableHead>Total</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Dibuat</TableHead>
-                  <TableHead></TableHead>
+                  <TableHead>Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {orders.map((order) => (
                   <TableRow key={order.id}>
-                    <TableCell className="font-mono text-xs">{order.id.slice(0, 8)}...</TableCell>
+                    <TableCell className="font-mono text-xs">{order.order_number}</TableCell>
                     <TableCell>{order.suppliers?.name}</TableCell>
                     <TableCell>Rp {order.total_amount?.toLocaleString("id-ID")}</TableCell>
                     <TableCell>
@@ -369,8 +369,10 @@ export default function RequestDetailPage() {
                     </TableCell>
                     <TableCell>{new Date(order.created_at).toLocaleDateString("id-ID")}</TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="sm" asChild>
-                        <Link href={`/orders/${order.id}`}>Lihat</Link>
+                      <Button variant="ghost" size="sm" title="Detail" asChild>
+                        <Link href={`/orders/${order.id}`}>
+                          <ClipboardList className="h-4 w-4" />
+                        </Link>
                       </Button>
                     </TableCell>
                   </TableRow>

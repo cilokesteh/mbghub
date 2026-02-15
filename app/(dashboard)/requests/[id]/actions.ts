@@ -21,11 +21,13 @@ export type PurchaseItemDetail = {
     unit: string
     products: { id: string; name: string; sku: string; perishability_score: number } | null
     supplier_product_id: string | null
+    suppliers: { id: string; name: string } | null
     estimated_price: number | null
 }
 
 export type OrderDetail = {
     id: string
+    order_number: string
     status: string
     total_amount: number
     created_at: string
@@ -67,7 +69,7 @@ export async function getRequestDetails(requestId: string) {
         supabase
             .from("orders")
             .select(`
-        id, status, total_amount, created_at, accepted_at, dispatched_at, delivered_at,
+        id, order_number, status, total_amount, created_at, accepted_at, dispatched_at, delivered_at,
         suppliers (name)
       `)
             .eq("purchase_request_id", requestId)
