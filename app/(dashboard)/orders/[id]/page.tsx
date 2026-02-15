@@ -33,6 +33,7 @@ export default function OrderDetailPage() {
   const params = useParams()
   const [order, setOrder] = useState<OrderDetail | null>(null)
   const [delivery, setDelivery] = useState<Delivery | null>(null)
+  const [userRole, setUserRole] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [qcOpen, setQcOpen] = useState(false)
   const [qcPassed, setQcPassed] = useState(true)
@@ -45,9 +46,10 @@ export default function OrderDetailPage() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const { order, delivery } = await getOrderDetail(orderId)
+        const { order, delivery, userRole } = await getOrderDetail(orderId)
         setOrder(order)
         setDelivery(delivery)
+        setUserRole(userRole)
       } catch (error) {
         console.error("Failed to fetch order details:", error)
       } finally {
@@ -131,30 +133,30 @@ export default function OrderDetailPage() {
           </div>
         </div>
         <div className="flex gap-2">
-          {order.status === "pending" && (
+          {order.status === "pending" && userRole === "supplier" && (
             <Button onClick={() => updateOrderStatus("accepted")}>
               <CheckCircle className="mr-2 h-4 w-4" />
               Terima Pesanan
             </Button>
           )}
-          {order.status === "accepted" && (
+          {order.status === "accepted" && userRole === "supplier" && (
             <Button onClick={() => updateOrderStatus("dispatched")}>
               <Truck className="mr-2 h-4 w-4" />
               Tandai Dikirim
             </Button>
           )}
-          {order.status === "dispatched" && (
+          {order.status === "dispatched" && userRole === "branch" && (
             <Dialog open={qcOpen} onOpenChange={setQcOpen}>
               <DialogTrigger asChild>
                 <Button>
                   <Package className="mr-2 h-4 w-4" />
-                  Catat Pengiriman
+                  Konfirmasi Diterima
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Pemeriksaan Kualitas Pengiriman</DialogTitle>
-                  <DialogDescription>Catat kondisi pengiriman dan berikan umpan balik</DialogDescription>
+                  <DialogTitle>Pemeriksaan Kualitas Barang</DialogTitle>
+                  <DialogDescription>Catat kondisi barang dan berikan umpan balik</DialogDescription>
                 </DialogHeader>
                 <div className="flex flex-col gap-4 py-4">
                   <div className="flex items-center gap-2">
@@ -192,7 +194,7 @@ export default function OrderDetailPage() {
                     <Label htmlFor="notes">Catatan Kondisi</Label>
                     <Textarea
                       id="notes"
-                      placeholder="Catatan tentang kondisi pengiriman..."
+                      placeholder="Catatan tentang kondisi barang..."
                       value={qcNotes}
                       onChange={(e) => setQcNotes(e.target.value)}
                     />

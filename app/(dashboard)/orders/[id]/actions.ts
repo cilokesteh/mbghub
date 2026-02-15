@@ -41,7 +41,7 @@ export type Delivery = {
 export async function getOrderDetail(id: string) {
     const supabase = await createClient()
 
-    const [orderRes, deliveryRes] = await Promise.all([
+    const [orderRes, deliveryRes, userRes] = await Promise.all([
         supabase
             .from("orders")
             .select(`
@@ -53,7 +53,16 @@ export async function getOrderDetail(id: string) {
             .eq("id", id)
             .single(),
         supabase.from("deliveries").select("*").eq("order_id", id).maybeSingle(),
+        supabase.auth.getUser(),
     ])
+
+    const user = userRes.data.user
+    let userRole = null
+
+    if (user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+        userRole = profile?.role
+    }
 
     if (orderRes.error) {
         console.error("Error fetching order:", orderRes.error)
@@ -89,6 +98,7 @@ export async function getOrderDetail(id: string) {
     return {
         order: order as OrderDetail,
         delivery: deliveryRes.data as Delivery | null,
+        userRole,
     }
 }
 
@@ -148,9 +158,6 @@ export async function submitDeliveryQC(
         status: "delivered",
         delivered_at: new Date().toISOString()
     }).eq("id", orderId)
-
-    // Update purchase request status
-    await supabase.from("purchase_requests").update({ status: "received" }).eq("id", purchaseRequestId)
 
     revalidatePath(`/orders/${orderId}`)
     revalidatePath("/orders")
