@@ -27,6 +27,7 @@ const statusConfig: Record<
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([])
+  const [userRole, setUserRole] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
@@ -35,8 +36,9 @@ export default function OrdersPage() {
     async function fetchOrders() {
       setLoading(true)
       try {
-        const data = await getOrders(statusFilter)
-        setOrders(data)
+        const { orders, userRole } = await getOrders(statusFilter)
+        setOrders(orders)
+        setUserRole(userRole)
       } catch (error) {
         console.error("Failed to fetch orders:", error)
       } finally {
@@ -149,8 +151,12 @@ export default function OrdersPage() {
                 <TableRow>
                   <TableHead>No Pesanan</TableHead>
                   <TableHead>Pemasok</TableHead>
-                  <TableHead>Cabang</TableHead>
-                  <TableHead>Jumlah</TableHead>
+                  {(userRole === "organization" || userRole === "supplier") && (
+                    <>
+                      <TableHead>Cabang</TableHead>
+                      <TableHead>Jumlah</TableHead>
+                    </>
+                  )}
                   <TableHead>Status</TableHead>
                   <TableHead>Dibuat</TableHead>
                   <TableHead>Aksi</TableHead>
@@ -161,8 +167,12 @@ export default function OrdersPage() {
                   <TableRow key={order.id}>
                     <TableCell className="font-mono text-xs">{order.order_number}</TableCell>
                     <TableCell className="font-medium">{order.suppliers?.name || "—"}</TableCell>
-                    <TableCell>{order.purchase_requests?.branches?.name || "—"}</TableCell>
-                    <TableCell>Rp {order.total_amount?.toLocaleString() || "0"}</TableCell>
+                    {(userRole === "organization" || userRole === "supplier") && (
+                      <>
+                        <TableCell>{order.purchase_requests?.branches?.name || "—"}</TableCell>
+                        <TableCell>Rp {order.total_amount?.toLocaleString() || "0"}</TableCell>
+                      </>
+                    )}
                     <TableCell>
                       <Badge
                         variant={statusConfig[order.status]?.variant || "default"}

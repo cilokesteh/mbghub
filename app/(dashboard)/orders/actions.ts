@@ -66,5 +66,16 @@ export async function getOrders(statusFilter: string = "all") {
                 : null
     }))
 
-    return orders as Order[]
+    const { data: { user } } = await supabase.auth.getUser()
+    let userRole = null
+
+    if (user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+        userRole = profile?.role
+    }
+
+    return {
+        orders: orders as Order[],
+        userRole
+    }
 }
