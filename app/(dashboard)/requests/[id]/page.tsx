@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ArrowLeft, MapPin, Calendar, User, Package, CheckCircle, Clock, Truck, Loader2, CircleX, Search } from "lucide-react"
+import { ArrowLeft, MapPin, Calendar, User, Package, CheckCircle, Clock, Truck, Loader2, CircleX, Search, ShoppingCart, ShoppingBasket } from "lucide-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -157,6 +157,27 @@ export default function RequestDetailPage() {
         </div>
       </div>
 
+      {/* Status Badge */}
+      <div className="flex items-center gap-2">
+        <Badge
+          variant={
+            request.status === "ordered" || request.status === "partially_ordered"
+              ? "default"
+              : request.status === "rejected" || request.status === "cancelled"
+                ? "destructive"
+                : "secondary"
+          }
+          className="text-sm px-3 py-1"
+        >
+          {request.status === "open" && <Clock className="mr-1 h-3 w-3" />}
+          {request.status === "ordered" && <ShoppingCart className="mr-1 h-3 w-3" />}
+          {request.status === "partially_ordered" && <ShoppingBasket className="mr-1 h-3 w-3" />}
+          {statusLabels[request.status] || request.status}
+        </Badge>
+        <span className="text-muted-foreground">|</span>
+        <span className="text-lg font-semibold">Rp {request.total_estimated_amount?.toLocaleString() || "0"}</span>
+      </div>
+
       {/* Status Timeline */}
       <Card>
         <CardHeader>
@@ -248,7 +269,12 @@ export default function RequestDetailPage() {
                 <TableHead>Produk</TableHead>
                 <TableHead>SKU</TableHead>
                 <TableHead>Jumlah</TableHead>
-                <TableHead>Pemasok</TableHead>
+                {request.status === "open" && userRole === "organization" && (
+                  <>
+                    <TableHead>Pemasok</TableHead>
+                    <TableHead>Estimasi Harga</TableHead>
+                  </>
+                )}
                 <TableHead>Tingkat Kerentanan</TableHead>
                 {request.status === "open" && userRole === "organization" && (
                   <TableHead>Aksi</TableHead>
@@ -263,9 +289,16 @@ export default function RequestDetailPage() {
                   <TableCell>
                     {item.qty} {item.unit}
                   </TableCell>
-                  <TableCell>
-                    {item.suppliers?.name || "-"}
-                  </TableCell>
+                  {request.status === "open" && userRole === "organization" && (
+                    <>
+                      <TableCell>
+                        {item.suppliers?.name || "-"}
+                      </TableCell>
+                      <TableCell>
+                        {item.estimated_price ? `Rp ${item.estimated_price.toLocaleString("id-ID")}` : "-"}
+                      </TableCell>
+                    </>
+                  )}
                   <TableCell>
                     <Badge
                       variant={

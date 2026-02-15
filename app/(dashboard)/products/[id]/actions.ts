@@ -12,10 +12,36 @@ export async function assignSupplier(purchaseItemId: string, supplierProductId: 
         return { error: "Unauthorized" }
     }
 
-    // 2. Update purchase_item
+    // 2. Fetch Supplier Product Price
+    const { data: supplierProduct, error: spError } = await supabase
+        .from("supplier_products")
+        .select(`price`)
+        .eq("id", supplierProductId)
+        .single()
+
+    if (spError || !supplierProduct) {
+        return { error: "Supplier product not found" }
+    }
+
+    // 3. Fetch Purchase Item Quantity
+    const { data: purchaseItem, error: piError } = await supabase
+        .from("purchase_items")
+        .select("qty")
+        .eq("id", purchaseItemId)
+        .single()
+
+    if (piError || !purchaseItem) {
+        return { error: "Purchase item not found" }
+    }
+
+    // 4. Update purchase_item with supplier and estimated price (qty * price)
+    const estimatedPrice = Number(supplierProduct.price) * Number(purchaseItem.qty)
     const { error } = await supabase
         .from("purchase_items")
-        .update({ supplier_product_id: supplierProductId })
+        .update({
+            supplier_product_id: supplierProductId,
+            estimated_price: estimatedPrice
+        })
         .eq("id", purchaseItemId)
 
     if (error) {

@@ -21,6 +21,7 @@ export type PurchaseItemDetail = {
     unit: string
     products: { id: string; name: string; sku: string; perishability_score: number } | null
     supplier_product_id: string | null
+    estimated_price: number | null
 }
 
 export type OrderDetail = {
@@ -50,7 +51,7 @@ export async function getRequestDetails(requestId: string) {
         supabase
             .from("purchase_items")
             .select(`
-        id, qty, unit, supplier_product_id,
+        id, qty, unit, supplier_product_id, estimated_price,
         products (id, name, sku, perishability_score),
         supplier_products (
             id,
@@ -214,7 +215,11 @@ export async function submitOrder(requestId: string) {
 
     for (const [supplierId, supplierItems] of Object.entries(itemsBySupplier)) {
         // Calculate total
-        const totalAmount = supplierItems.reduce((sum, item) => sum + (Number(item.supplier_products?.price) || 0) * Number(item.qty), 0)
+        const totalAmount = supplierItems.reduce((sum, item) => {
+            const sp: any = item.supplier_products
+            const price = Number(Array.isArray(sp) ? sp[0]?.price : sp?.price) || 0
+            return sum + price * Number(item.qty)
+        }, 0)
 
         // Create Order
         const { data: order, error: orderError } = await supabase
@@ -236,15 +241,20 @@ export async function submitOrder(requestId: string) {
         }
 
         // Create Order Items
-        const orderItemsData = supplierItems.map(item => ({
-            order_id: order.id,
-            product_id: item.product_id,
-            supplier_product_id: item.supplier_product_id,
-            qty: item.qty,
-            unit: item.unit,
-            unit_price: item.supplier_products?.price || 0,
-            total_price: (item.supplier_products?.price || 0) * item.qty
-        }))
+        const orderItemsData = supplierItems.map(item => {
+            const sp: any = item.supplier_products
+            const price = Number(Array.isArray(sp) ? sp[0]?.price : sp?.price) || 0
+
+            return {
+                order_id: order.id,
+                product_id: item.product_id,
+                supplier_product_id: item.supplier_product_id,
+                qty: item.qty,
+                unit: item.unit,
+                unit_price: price,
+                total_price: price * item.qty
+            }
+        })
 
         const { error: itemsError } = await supabase.from("order_items").insert(orderItemsData)
         if (itemsError) {
@@ -285,7 +295,10 @@ export async function removeSupplier(purchaseItemId: string) {
     // 3. Update Item
     const { error } = await supabase
         .from("purchase_items")
-        .update({ supplier_product_id: null })
+        .update({
+            supplier_product_id: null,
+            estimated_price: null
+        })
         .eq("id", purchaseItemId)
 
     if (error) {
