@@ -237,8 +237,12 @@ export default function OrderDetailPage() {
             rejected: "Ditolak",
           }[order.status] || order.status}
         </Badge>
-        <span className="text-muted-foreground">|</span>
-        <span className="text-lg font-semibold">Rp {order.total_amount?.toLocaleString() || "0"}</span>
+        {userRole === "supplier" || userRole === "organization" && (
+          <>
+            <span className="text-muted-foreground">|</span>
+            <span className="text-lg font-semibold">Rp {order.total_amount?.toLocaleString() || "0"}</span>
+          </>
+        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -346,8 +350,12 @@ export default function OrderDetailPage() {
                 <TableHead>Produk</TableHead>
                 <TableHead>SKU</TableHead>
                 <TableHead>Jumlah</TableHead>
-                <TableHead>Harga Satuan</TableHead>
-                <TableHead>Total Harga</TableHead>
+                {userRole === "supplier" || userRole === "organization" && (
+                  <>
+                    <TableHead>Harga Satuan</TableHead>
+                    <TableHead>Total Harga</TableHead>
+                  </>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -358,8 +366,12 @@ export default function OrderDetailPage() {
                   <TableCell>
                     {item.qty} {item.unit}
                   </TableCell>
-                  <TableCell>Rp {item.unit_price.toLocaleString("id-ID")}</TableCell>
-                  <TableCell>Rp {item.total_price.toLocaleString("id-ID")}</TableCell>
+                  {userRole === "supplier" || userRole === "organization" && (
+                    <>
+                      <TableCell>Rp {item.unit_price.toLocaleString("id-ID")}</TableCell>
+                      <TableCell>Rp {item.total_price.toLocaleString("id-ID")}</TableCell>
+                    </>
+                  )}
                 </TableRow>
               ))}
             </TableBody>
