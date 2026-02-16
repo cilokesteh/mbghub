@@ -1,36 +1,45 @@
-import { createClient } from "@/lib/supabase/server"
+"use client"
+
+import { useState, useEffect, use } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
-import { Truck, Plus, MapPin, Phone, Star, Package, TrendingUp } from "lucide-react"
+import { Truck, Plus, MapPin, Phone, Star, Package, TrendingUp, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { Pagination } from "@/components/ui/pagination"
+import { getSuppliers, type GetSuppliersResult } from "./actions"
 
-export default async function SuppliersPage({
+export default function SuppliersPage({
   searchParams,
 }: {
   searchParams: Promise<{ page?: string }>
 }) {
-  const supabase = await createClient()
-  const params = await searchParams
-  const page = Number(params.page) || 1
+  const resolvedParams = use(searchParams)
+  const page = Math.max(1, Number(resolvedParams?.page) || 1)
   const limit = 9 // 9 items per page for grid layout (3x3)
-  const from = (page - 1) * limit
-  const to = from + limit - 1
 
-  const { data: suppliers, count } = await supabase
-    .from("suppliers")
-    .select(
-      `
-      *,
-      supplier_products:supplier_products(count)
-    `,
-      { count: "exact" },
-    )
-    .order("created_at", { ascending: false })
-    .range(from, to)
+  const [data, setData] = useState<GetSuppliersResult | null>(null)
+  const [loading, setLoading] = useState(true)
 
+  useEffect(() => {
+    async function fetchData() {
+      setLoading(true)
+      try {
+        const result = await getSuppliers(page, limit)
+        setData(result)
+      } catch (error) {
+        console.error("Failed to fetch suppliers:", error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchData()
+  }, [page])
+
+  const suppliers = data?.suppliers || []
+  const count = data?.count || 0
   const totalPages = count ? Math.ceil(count / limit) : 1
 
   return (
@@ -55,7 +64,11 @@ export default async function SuppliersPage({
         </div>
       </div>
 
-      {suppliers && suppliers.length > 0 ? (
+      {loading ? (
+        <div className="flex justify-center items-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      ) : suppliers && suppliers.length > 0 ? (
         <>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {suppliers.map((supplier) => (
@@ -131,4 +144,3 @@ export default async function SuppliersPage({
     </div>
   )
 }
-
