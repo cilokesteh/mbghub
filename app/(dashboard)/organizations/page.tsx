@@ -1,30 +1,44 @@
-import { createClient } from "@/lib/supabase/server"
+"use client"
+
+import { useState, useEffect, use } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Building2, Plus, MapPin, Phone, Mail } from "lucide-react"
+import { Building2, Plus, MapPin, Phone, Mail, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { Pagination } from "@/components/ui/pagination"
+import { getOrganizations, type GetOrganizationsResult } from "./actions"
 
-export default async function OrganizationsPage({
+export default function OrganizationsPage({
     searchParams,
 }: {
     searchParams: Promise<{ page?: string }>
 }) {
-    const supabase = await createClient()
-    const resolvedParams = await searchParams
-    const page = Number(resolvedParams?.page) || 1
+    const resolvedParams = use(searchParams)
+    const page = Math.max(1, Number(resolvedParams?.page) || 1)
     const pageSize = 9
-    const start = (page - 1) * pageSize
-    const end = start + pageSize - 1
 
-    // Fetch organizations with pagination
-    const { data: organizations, count } = await supabase
-        .from("organizations")
-        .select("*", { count: "exact" })
-        .order("created_at", { ascending: false })
-        .range(start, end)
+    const [data, setData] = useState<GetOrganizationsResult | null>(null)
+    const [loading, setLoading] = useState(true)
 
+    useEffect(() => {
+        async function fetchData() {
+            setLoading(true)
+            try {
+                const result = await getOrganizations(page, pageSize)
+                setData(result)
+            } catch (error) {
+                console.error("Failed to fetch organizations:", error)
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        fetchData()
+    }, [page])
+
+    const organizations = data?.organizations || []
+    const count = data?.count || 0
     const totalPages = count ? Math.ceil(count / pageSize) : 1
 
     return (
@@ -42,7 +56,11 @@ export default async function OrganizationsPage({
                 </Link>
             </div>
 
-            {organizations && organizations.length > 0 ? (
+            {loading ? (
+                <div className="flex justify-center items-center py-12">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+            ) : organizations && organizations.length > 0 ? (
                 <>
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                         {organizations.map((org) => (
