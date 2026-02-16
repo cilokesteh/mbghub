@@ -1,127 +1,81 @@
-import { createClient } from "@/lib/supabase/server"
+"use client"
+
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Building2, Truck, ShoppingCart, TrendingUp, Clock, AlertTriangle, CheckCircle2, Package } from "lucide-react"
-import Link from "next/link"
-import { redirect } from "next/navigation"
 import { Button } from "@/components/ui/button"
+import { Building2, Truck, ShoppingCart, TrendingUp, Clock, AlertTriangle, CheckCircle2, Package, Loader2 } from "lucide-react"
+import Link from "next/link"
+import { getDashboardData, type DashboardDataResult } from "./actions"
 
-export default async function DashboardPage() {
-  const supabase = await createClient()
+export default function DashboardPage() {
+  const router = useRouter()
+  const [data, setData] = useState<DashboardDataResult | null>(null)
+  const [loading, setLoading] = useState(true)
 
-  // Check user and role first for redirection
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) {
-    redirect("/login")
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const result = await getDashboardData()
+
+        if (result.redirectPath) {
+          router.push(result.redirectPath)
+          return
+        }
+
+        setData(result)
+      } catch (error) {
+        console.error("Failed to fetch dashboard data:", error)
+      } finally {
+        setLoading(false) // Note: if redirecting, we might want to keep loading true or rely on router transition
+      }
+    }
+
+    fetchData()
+  }, [router])
+
+  if (loading || !data) {
+    return (
+      <div className="flex justify-center items-center h-96">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    )
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single()
+  const { profile, stats, recentOrders } = data
 
-  if (profile?.role === "supplier") {
-    const { data: supplierUser } = await supabase
-      .from("supplier_users")
-      .select("supplier_id")
-      .eq("user_id", user.id)
-      .single()
+  // These were defined in previous logic, ensuring safe access
+  const branchCount = stats?.branchCount || 0
+  const supplierCount = stats?.supplierCount || 0
+  const pendingOrderCount = stats?.pendingOrderCount || 0
+  const openRequestCount = stats?.openRequestCount || 0
 
-    if (supplierUser) {
-      redirect(`/suppliers/${supplierUser.supplier_id}`)
-    } else {
-      redirect("/suppliers/new")
-    }
-  } else if (profile?.role === "branch") {
-    const { data: branchUser } = await supabase
-      .from("branch_users")
-      .select("branch_id")
-      .eq("user_id", user.id)
-      .single()
-
-    if (branchUser) {
-      redirect(`/branches/${branchUser.branch_id}`)
-    } else {
-      redirect("/branches/new")
-    }
-  } else if (profile?.role === "organization") {
-    const { data: organizationUser } = await supabase
-      .from("organization_users") // Verified table name
-      .select("organization_id")
-      .eq("user_id", user.id)
-      .single()
-
-    if (organizationUser) {
-      redirect(`/organizations/${organizationUser.organization_id}`)
-    } else {
-      redirect("/organizations/new")
-    }
-  } else if (profile?.role === "school") {
-    const { data: schoolUser } = await supabase
-      .from("school_users")
-      .select("school_id")
-      .eq("user_id", user.id)
-      .single()
-
-    if (schoolUser) {
-      redirect(`/schools/${schoolUser.school_id}`)
-    } else {
-      redirect("/schools/new")
-    }
-  }
-
-  // Fetch counts and stats
-  const [
-    { count: branchCount },
-    { count: supplierCount },
-    { count: pendingOrderCount },
-    { count: openRequestCount },
-    { data: recentOrders },
-  ] = await Promise.all([
-    supabase.from("branches").select("*", { count: "exact", head: true }),
-    supabase.from("suppliers").select("*", { count: "exact", head: true }).eq("is_active", true),
-    supabase
-      .from("orders")
-      .select("*", { count: "exact", head: true })
-      .in("status", ["pending", "accepted", "dispatched"]),
-    supabase.from("purchase_requests").select("*", { count: "exact", head: true }).eq("status", "open"),
-    supabase
-      .from("orders")
-      .select(`
-      *,
-      supplier:suppliers(name),
-      branch:branches(name)
-    `)
-      .order("created_at", { ascending: false })
-      .limit(5),
-  ])
-
-  const stats = [
+  const statsList = [
     {
       title: "SPPG Aktif",
-      value: branchCount || 0,
+      value: branchCount,
       icon: Building2,
       href: "/branches",
       color: "text-primary",
     },
     {
       title: "Pemasok Aktif",
-      value: supplierCount || 0,
+      value: supplierCount,
       icon: Truck,
       href: "/suppliers",
       color: "text-success",
     },
     {
       title: "Pesanan Tertunda",
-      value: pendingOrderCount || 0,
+      value: pendingOrderCount,
       icon: ShoppingCart,
       href: "/orders",
       color: "text-warning",
     },
     {
       title: "Permintaan Terbuka",
-      value: openRequestCount || 0,
+      value: openRequestCount,
       icon: Clock,
       href: "/requests",
       color: "text-chart-5",
@@ -166,7 +120,7 @@ export default async function DashboardPage() {
 
       {/* Stats cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
+        {statsList.map((stat) => (
           <Link key={stat.title} href={stat.href}>
             <Card className="hover:bg-card/80 transition-colors cursor-pointer">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
