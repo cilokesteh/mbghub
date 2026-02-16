@@ -1,58 +1,74 @@
-import { createClient } from "@/lib/supabase/server"
+"use client"
+
+import { useState, useEffect, use } from "react"
 import { notFound, redirect } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Building2, MapPin, Phone, Mail, ShoppingCart, Clock, Edit, School } from "lucide-react"
+import { Building2, MapPin, Phone, Mail, ShoppingCart, Clock, Edit, School, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { BackButton } from "@/components/ui/back-button"
+import { getBranchDetails, type GetBranchDetailsResult, type BranchDetailsError } from "./actions"
 
-export default async function BranchDetailPage({
+export default function BranchDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>
 }) {
-  const { id } = await params
-  const supabase = await createClient()
+  const { id } = use(params)
+  const [data, setData] = useState<GetBranchDetailsResult | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<BranchDetailsError | null>(null)
 
-  const { data: branch } = await supabase.from("branches").select("*").eq("id", id).single()
-
-  if (!branch) {
-    notFound()
-  }
-
-  // Ownership check
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) {
-    redirect("/login")
-  }
-
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-  if (profile?.role === "organization") {
-    const { data: orgUser } = await supabase
-      .from("organization_users")
-      .select("organization_id")
-      .eq("user_id", user.id)
-      .single()
-
-    if (branch.organization_id !== orgUser?.organization_id) {
-      // Redirect to list if trying to access another organization's branch
-      redirect("/branches")
+  useEffect(() => {
+    async function fetchData() {
+      setLoading(true)
+      try {
+        const result = await getBranchDetails(id)
+        if ('error' in result) {
+          setError(result)
+        } else {
+          setData(result)
+        }
+      } catch (err) {
+        console.error("Failed to fetch branch details:", err)
+        setError({ error: "Failed to fetch branch details", code: "SERVER_ERROR" })
+      } finally {
+        setLoading(false)
+      }
     }
+
+    if (id) {
+      fetchData()
+    }
+  }, [id])
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-96">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    )
   }
 
-  // Fetch related data
-  const [{ data: schools }, { count: orderCount }, { count: requestCount }] = await Promise.all([
-    supabase.from("schools").select("*").eq("branch_id", id).order("name"),
-    supabase.from("orders").select("*", { count: "exact", head: true }).eq("branch_id", id),
-    supabase.from("purchase_requests").select("*", { count: "exact", head: true }).eq("branch_id", id),
-  ])
+  if (error) {
+    if (error.code === 'NOT_FOUND') {
+      notFound()
+    } else if (error.code === 'UNAUTHORIZED') {
+      redirect("/branches") // Or login, but usually this means restricted access to specific branch
+    }
+    return <div className="p-8 text-center text-red-500">Error: {error.error}</div>
+  }
+
+  if (!data) return null // Should be handled by loading or error states
+
+  const { branch, schools, orderCount, requestCount, currentUserRole } = data
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          {(profile?.role === "branch") ? null : (
+          {(currentUserRole === "branch") ? null : (
             <BackButton />
           )}
           <div>
@@ -199,4 +215,3 @@ export default async function BranchDetailPage({
     </div>
   )
 }
-
