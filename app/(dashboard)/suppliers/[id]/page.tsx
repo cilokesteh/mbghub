@@ -1,5 +1,7 @@
-import { createClient } from "@/lib/supabase/server"
-import { notFound, redirect } from "next/navigation"
+"use client"
+
+import { useState, useEffect, use } from "react"
+import { notFound, useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -16,69 +18,55 @@ import {
   Package,
   TrendingUp,
   AlertTriangle,
+  Loader2,
 } from "lucide-react"
 import Link from "next/link"
 import { BackButton } from "@/components/ui/back-button"
+import { getSupplierDetails, type GetSupplierDetailsResult } from "./actions"
 
-export default async function SupplierDetailPage({
+export default function SupplierDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>
 }) {
-  const { id } = await params
-  const supabase = await createClient()
+  const { id } = use(params)
+  const router = useRouter()
 
-  const { data: supplier } = await supabase.from("suppliers").select("*").eq("id", id).single()
+  const [data, setData] = useState<GetSupplierDetailsResult | null>(null)
+  const [loading, setLoading] = useState(true)
 
-  if (!supplier) {
-    notFound()
+  useEffect(() => {
+    async function fetchData() {
+      setLoading(true)
+      try {
+        const result = await getSupplierDetails(id)
+        if (result.error === "UNAUTHORIZED") {
+          router.push("/login")
+        }
+        setData(result)
+      } catch (error) {
+        console.error("Failed to fetch supplier details:", error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchData()
+  }, [id, router])
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    )
   }
 
-  // Ownership check
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) {
-    redirect("/login")
+  if (!data?.supplier || data.error === "NOT_FOUND") {
+    return notFound()
   }
 
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-
-  // Fetch supplier products with product details
-  const { data: supplierProducts } = await supabase
-    .from("supplier_products")
-    .select(`
-      *,
-      product:products(*)
-    `)
-    .eq("supplier_id", id)
-    .order("created_at", { ascending: false })
-
-  // Fetch recent orders
-  const { data: recentOrders, count: orderCount } = await supabase
-    .from("orders")
-    .select(
-      `
-      *,
-      branch:branches(name)
-    `,
-      { count: "exact" },
-    )
-    .eq("supplier_id", id)
-    .order("created_at", { ascending: false })
-    .limit(5)
-
-  // Fetch reviews
-  const { data: reviews, count: reviewCount } = await supabase
-    .from("reviews")
-    .select(
-      `
-      *,
-      branch:branches(name)
-    `,
-      { count: "exact" },
-    )
-    .eq("supplier_id", id)
-    .order("created_at", { ascending: false })
-    .limit(5)
+  const { supplier, supplierProducts, recentOrders, reviews, reviewCount, orderCount, currentUserRole } = data
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("id-ID", {
@@ -92,7 +80,7 @@ export default async function SupplierDetailPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          {(profile?.role === "supplier") ? null : (
+          {(currentUserRole === "supplier") ? null : (
             <BackButton />
           )}
           <div>
@@ -233,7 +221,7 @@ export default async function SupplierDetailPage({
                         {Array.from({ length: 5 }).map((_, i) => (
                           <Star
                             key={i}
-                            className={`h-3 w-3 ${i < review.rating ? "text-warning fill-warning" : "text-muted-foreground"}`}
+                            className={`h-3 w-3 ${i < (review.rating || 0) ? "text-warning fill-warning" : "text-muted-foreground"}`}
                           />
                         ))}
                       </div>
