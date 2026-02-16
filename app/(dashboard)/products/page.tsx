@@ -1,39 +1,47 @@
-import { createClient } from "@/lib/supabase/server"
+"use client"
+
+import { useState, useEffect, use } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
-import { Box, Plus, Search, Thermometer } from "lucide-react"
+import { Box, Plus, Search, Thermometer, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { Pagination } from "@/components/ui/pagination"
+import { getProducts, type GetProductsResult } from "./actions"
 
-export default async function ProductsPage({
+export default function ProductsPage({
   searchParams,
 }: {
   searchParams: Promise<{ page?: string }>
 }) {
-  const supabase = await createClient()
-  const params = await searchParams
-  const page = Number(params.page) || 1
-  const limit = 10
-  const from = (page - 1) * limit
-  const to = from + limit - 1
+  const resolvedParams = use(searchParams)
+  const page = Math.max(1, Number(resolvedParams?.page) || 1)
+  const pageSize = 10
 
-  const { data: products, count } = await supabase
-    .from("products")
-    .select(
-      `
-      *,
-      supplier_products:supplier_products(count)
-    `,
-      { count: "exact" },
-    )
-    .eq("is_active", true)
-    .order("name")
-    .range(from, to)
+  const [data, setData] = useState<GetProductsResult | null>(null)
+  const [loading, setLoading] = useState(true)
 
-  const totalPages = count ? Math.ceil(count / limit) : 1
+  useEffect(() => {
+    async function fetchData() {
+      setLoading(true)
+      try {
+        const result = await getProducts(page, pageSize)
+        setData(result)
+      } catch (error) {
+        console.error("Failed to fetch products:", error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchData()
+  }, [page])
+
+  const products = data?.products || []
+  const count = data?.count || 0
+  const totalPages = count ? Math.ceil(count / pageSize) : 1
 
   const getPerishabilityColor = (score: number | null) => {
     if (!score) return "bg-muted text-muted-foreground"
@@ -72,7 +80,11 @@ export default async function ProductsPage({
         </div>
       </div>
 
-      {products && products.length > 0 ? (
+      {loading ? (
+        <div className="flex justify-center items-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      ) : products && products.length > 0 ? (
         <>
           <Card>
             <CardContent className="p-0">
@@ -153,4 +165,3 @@ export default async function ProductsPage({
     </div>
   )
 }
-
