@@ -22,6 +22,7 @@ export async function getOrders(statusFilter: string = "all") {
     let userRole = null
     let supplierId = null
     let branchId = null
+    let organizationId = null
 
     if (user) {
         const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
@@ -41,6 +42,13 @@ export async function getOrders(statusFilter: string = "all") {
                 .eq("user_id", user.id)
                 .single()
             branchId = branchUser?.branch_id
+        } else if (userRole === "organization") {
+            const { data: orgUser } = await supabase
+                .from("organization_users")
+                .select("organization_id")
+                .eq("user_id", user.id)
+                .single()
+            organizationId = orgUser?.organization_id
         }
     }
 
@@ -56,7 +64,12 @@ export async function getOrders(statusFilter: string = "all") {
       dispatched_at,
       delivered_at,
       suppliers (name),
-      purchase_requests (branches (name))
+      purchase_requests!inner (
+        branches!inner (
+          name,
+          organization_id
+        )
+      )
     `)
         .order("created_at", { ascending: false })
 
@@ -70,6 +83,10 @@ export async function getOrders(statusFilter: string = "all") {
 
     if (branchId) {
         query = query.eq("branch_id", branchId)
+    }
+
+    if (organizationId) {
+        query = query.eq("purchase_requests.branches.organization_id", organizationId)
     }
 
     const { data, error } = await query

@@ -6,10 +6,11 @@ import { revalidatePath } from "next/cache"
 export async function getRequests(statusFilter: string = "all", search: string = "") {
     const supabase = await createClient()
 
-    // 1. Get User Role & Branch ID
+    // 1. Get User Role & Branch ID & Organization ID
     const { data: { user } } = await supabase.auth.getUser()
     let userRole = null
     let userBranchId = null
+    let userOrganizationId = null
 
     if (user) {
         const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
@@ -19,6 +20,11 @@ export async function getRequests(statusFilter: string = "all", search: string =
                 const { data: branchUser } = await supabase.from("branch_users").select("branch_id").eq("user_id", user.id).single()
                 if (branchUser) {
                     userBranchId = branchUser.branch_id
+                }
+            } else if (userRole === "organization") {
+                const { data: orgUser } = await supabase.from("organization_users").select("organization_id").eq("user_id", user.id).single()
+                if (orgUser) {
+                    userOrganizationId = orgUser.organization_id
                 }
             }
         }
@@ -35,7 +41,7 @@ export async function getRequests(statusFilter: string = "all", search: string =
       needed_by,
       notes,
       total_estimated_amount,
-      branches (name),
+      branches!inner (name, organization_id),
       branch_id,
       profiles:created_by (full_name),
       purchase_items (id)
@@ -49,6 +55,13 @@ export async function getRequests(statusFilter: string = "all", search: string =
     // Restriction: Only branch users can see 'draft' requests
     if (userRole === "branch" && userBranchId) {
         query = query.eq("branch_id", userBranchId)
+    } else if (userRole === "organization" && userOrganizationId) {
+        // Organization users: see all requests from their branches (excluding drafts if needed, but usually org sees drafts too or not?
+        // Requirement says "logged-in organization/yayasan can only see purchase requests... assigned by their branch". 
+        // Assuming they should act like admin for their sub-branches. 
+        // Let's filter by organization_id on the branches relation.
+        query = query.eq("branches.organization_id", userOrganizationId)
+            .neq("status", "draft") // Usually org level doesn't see drafts until submitted? Let's keep draft hidden unless specified.
     } else {
         query = query.neq("status", "draft")
     }
