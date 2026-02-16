@@ -47,7 +47,9 @@ export async function getRequests(statusFilter: string = "all", search: string =
     }
 
     // Restriction: Only branch users can see 'draft' requests
-    if (userRole !== "branch") {
+    if (userRole === "branch" && userBranchId) {
+        query = query.eq("branch_id", userBranchId)
+    } else {
         query = query.neq("status", "draft")
     }
 
