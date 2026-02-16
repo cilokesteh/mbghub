@@ -18,6 +18,24 @@ export type Order = {
 export async function getOrders(statusFilter: string = "all") {
     const supabase = await createClient()
 
+    const { data: { user } } = await supabase.auth.getUser()
+    let userRole = null
+    let supplierId = null
+
+    if (user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+        userRole = profile?.role
+
+        if (userRole === "supplier") {
+            const { data: supplierUser } = await supabase
+                .from("supplier_users")
+                .select("supplier_id")
+                .eq("user_id", user.id)
+                .single()
+            supplierId = supplierUser?.supplier_id
+        }
+    }
+
     let query = supabase
         .from("orders")
         .select(`
@@ -38,11 +56,15 @@ export async function getOrders(statusFilter: string = "all") {
         query = query.eq("status", statusFilter)
     }
 
+    if (supplierId) {
+        query = query.eq("supplier_id", supplierId)
+    }
+
     const { data, error } = await query
 
     if (error) {
         console.error("Error fetching orders:", error)
-        return []
+        return { orders: [], userRole }
     }
 
     // Handle array wrapping for relations if needed
@@ -65,14 +87,6 @@ export async function getOrders(statusFilter: string = "all") {
                 }
                 : null
     }))
-
-    const { data: { user } } = await supabase.auth.getUser()
-    let userRole = null
-
-    if (user) {
-        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-        userRole = profile?.role
-    }
 
     return {
         orders: orders as Order[],
