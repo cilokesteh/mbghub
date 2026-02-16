@@ -30,7 +30,16 @@ export async function getSchools(page: number = 1, pageSize: number = 9): Promis
                 .select("branch_id")
                 .eq("user_id", user.id)
                 .single()
-            branchId = branchUser?.branch_id
+
+            // If user is a branch user but has no assigned branch, return empty list
+            if (!branchUser?.branch_id) {
+                return {
+                    schools: [],
+                    count: 0
+                }
+            }
+
+            branchId = branchUser.branch_id
         }
     }
 
