@@ -1,68 +1,47 @@
-import { createClient } from "@/lib/supabase/server"
+"use client"
+
+import { useState, useEffect, use } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Building2, Plus, MapPin, Phone, Mail, Users } from "lucide-react"
+import { Building2, Plus, MapPin, Phone, Mail, Users, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { Pagination } from "@/components/ui/pagination"
+import { getBranches, type GetBranchesResult } from "./actions"
 
-export default async function BranchesPage({
+export default function BranchesPage({
   searchParams,
 }: {
   searchParams: Promise<{ page?: string }>
 }) {
-  const supabase = await createClient()
-  const resolvedParams = await searchParams
-  const page = Number(resolvedParams?.page) || 1
+  const resolvedParams = use(searchParams)
+  // Ensure page is at least 1
+  const page = Math.max(1, Number(resolvedParams?.page) || 1)
   const pageSize = 9
-  const start = (page - 1) * pageSize
-  const end = start + pageSize - 1
 
-  // Fetch user profile to check role
-  const { data: { user } } = await supabase.auth.getUser()
-  let organizationId = null
+  const [data, setData] = useState<GetBranchesResult | null>(null)
+  const [loading, setLoading] = useState(true)
 
-  if (user) {
-    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-    if (profile?.role === "organization") {
-      const { data: orgUser } = await supabase
-        .from("organization_users")
-        .select("organization_id")
-        .eq("user_id", user.id)
-        .single()
-      organizationId = orgUser?.organization_id
+  useEffect(() => {
+    async function fetchData() {
+      setLoading(true)
+      try {
+        const result = await getBranches(page, pageSize)
+        setData(result)
+      } catch (error) {
+        console.error("Failed to fetch branches:", error)
+      } finally {
+        setLoading(false)
+      }
     }
-  }
 
-  // Fetch branches with pagination
-  let query = supabase
-    .from("branches")
-    .select("*", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range(start, end)
+    fetchData()
+  }, [page])
 
-  if (organizationId) {
-    query = query.eq("organization_id", organizationId)
-  }
-
-  const { data: branches, count } = await query
-
+  const branches = data?.branches || []
+  const count = data?.count || 0
+  const branchUserCounts = data?.userCounts || {}
   const totalPages = count ? Math.ceil(count / pageSize) : 1
-
-  // Get user counts per branch
-  // Note: Optimally we should only fetch for displayed branches, but keeping simple logic for now
-  const { data: userCounts } = await supabase.from("branch_users").select("branch_id")
-
-  const branchUserCounts =
-    userCounts?.reduce(
-      (acc, entry) => {
-        if (entry.branch_id) {
-          acc[entry.branch_id] = (acc[entry.branch_id] || 0) + 1
-        }
-        return acc
-      },
-      {} as Record<string, number>,
-    ) || {}
 
   return (
     <div className="space-y-6">
@@ -79,7 +58,11 @@ export default async function BranchesPage({
         </Link>
       </div>
 
-      {branches && branches.length > 0 ? (
+      {loading ? (
+        <div className="flex justify-center items-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      ) : branches && branches.length > 0 ? (
         <>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {branches.map((branch) => (
@@ -154,4 +137,3 @@ export default async function BranchesPage({
     </div>
   )
 }
-
