@@ -1,11 +1,8 @@
 "use client"
 
-import type React from "react"
-
 import { useState, useActionState } from "react"
 import { useFormStatus } from "react-dom"
 import { useRouter } from "next/navigation"
-// import { createClient } from "@/lib/supabase/client" // REMOVED
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -44,8 +41,6 @@ export default function NewBranchPage() {
   const [organizations, setOrganizations] = useState<{ id: string; name: string }[]>([])
 
   const [userRole, setUserRole] = useState<string | null>(null)
-
-  // const supabase = createClient() // REMOVED
 
   const [isLoading, setIsLoading] = useState(false) // Local loading state for fetching data, submit loading is handled by form status if we used useFormStatus, but we are using controlled submit wrapper here for now or standard form action.
 
