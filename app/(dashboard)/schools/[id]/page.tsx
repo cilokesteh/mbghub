@@ -1,62 +1,74 @@
-import { createClient } from "@/lib/supabase/server"
-import { notFound, redirect } from "next/navigation"
+"use client"
+
+import { useState, useEffect, use } from "react"
+import { notFound, useRouter, redirect } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, School, MapPin, Phone, Mail, Users, Edit, Building2 } from "lucide-react"
+import { ArrowLeft, School, MapPin, Phone, Mail, Users, Edit, Building2, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { BackButton } from "@/components/ui/back-button"
+import { getSchoolDetails, type GetSchoolDetailsResult } from "./actions"
 
-export default async function SchoolDetailPage({
+export default function SchoolDetailPage({
     params,
 }: {
     params: Promise<{ id: string }>
 }) {
-    const { id } = await params
-    const supabase = await createClient()
+    const { id } = use(params)
+    const router = useRouter()
 
-    const { data: school } = await supabase
-        .from("schools")
-        .select("*, branches(name, id)")
-        .eq("id", id)
-        .single()
+    const [data, setData] = useState<GetSchoolDetailsResult | null>(null)
+    const [loading, setLoading] = useState(true)
 
-    if (!school) {
-        notFound()
-    }
-
-    // Ownership check
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-        redirect("/login")
-    }
-
-    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-    if (profile?.role === "branch") {
-        const { data: branchUser } = await supabase
-            .from("branch_users")
-            .select("branch_id")
-            .eq("user_id", user.id)
-            .single()
-
-        if (school.branch_id !== branchUser?.branch_id) {
-            // Redirect if trying to access another branch's school
-            const { redirect } = await import("next/navigation")
-            redirect("/schools")
+    useEffect(() => {
+        async function fetchData() {
+            setLoading(true)
+            try {
+                const result = await getSchoolDetails(id)
+                if (result.error === "NOT_FOUND") {
+                    // We can handle this by showing a not found state or redirecting.
+                    // For now, let's just set the data and let the UI handle the null check if needed, 
+                    // or redundant checking here. 
+                    // Actually, let's mimic server behavior:
+                    // Since specific errors are returned, we can act.
+                    // But client components can't really "notFound()" in the same way during render easily without throwing.
+                } else if (result.error === "UNAUTHORIZED") {
+                    router.push("/schools") // or /login
+                }
+                setData(result)
+            } catch (error) {
+                console.error("Failed to fetch school details:", error)
+            } finally {
+                setLoading(false)
+            }
         }
+
+        fetchData()
+    }, [id, router])
+
+    if (loading) {
+        return (
+            <div className="flex justify-center items-center h-screen">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+        )
     }
 
-    // Fetch related users (School users)
-    const { data: schoolUsers } = await supabase
-        .from("school_users")
-        .select("*, profiles(*)")
-        .eq("school_id", id)
+    if (!data?.school) {
+        // If we finished loading and have no school, behave like notFound()
+        if (data?.error === "NOT_FOUND") return notFound()
+        // Fallback if something else failed
+        return notFound()
+    }
+
+    const { school, schoolUsers, currentUserRole } = data
 
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                    {(profile?.role === "school") ? null : (
+                    {(currentUserRole === "school") ? null : (
                         <BackButton />
                     )}
                     <div>
