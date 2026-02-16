@@ -40,6 +40,49 @@ export async function getSchools(page: number = 1, pageSize: number = 9): Promis
             }
 
             branchId = branchUser.branch_id
+        } else if (profile?.role === "organization") {
+            // Get organization ID
+            const { data: orgUser } = await supabase
+                .from("organization_users")
+                .select("organization_id")
+                .eq("user_id", user.id)
+                .single()
+
+            if (!orgUser?.organization_id) {
+                return {
+                    schools: [],
+                    count: 0
+                }
+            }
+
+            // Get all branches for this organization
+            const { data: branches } = await supabase
+                .from("branches")
+                .select("id")
+                .eq("organization_id", orgUser.organization_id)
+
+            if (!branches || branches.length === 0) {
+                return {
+                    schools: [],
+                    count: 0
+                }
+            }
+
+            // We'll use these branch IDs to filter the query
+            const branchIds = branches.map(b => b.id)
+
+            // Fetch schools with pagination, filtered by branch IDs
+            const { data: schools, count } = await supabase
+                .from("schools")
+                .select("*, branches(name)", { count: "exact" })
+                .in("branch_id", branchIds)
+                .order("created_at", { ascending: false })
+                .range(start, end)
+
+            return {
+                schools: (schools as unknown as SchoolWithBranch[]) || [],
+                count: count || 0,
+            }
         }
     }
 
