@@ -1,54 +1,44 @@
-import { createClient } from "@/lib/supabase/server"
+"use client"
+
+import { useState, useEffect, use } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { School, Plus, MapPin, Users, Building2 } from "lucide-react"
+import { School, Plus, MapPin, Users, Building2, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { Pagination } from "@/components/ui/pagination"
+import { getSchools, type GetSchoolsResult, type SchoolWithBranch } from "./actions"
 
-export default async function SchoolsPage({
+export default function SchoolsPage({
     searchParams,
 }: {
     searchParams: Promise<{ page?: string }>
 }) {
-    const supabase = await createClient()
-    const resolvedParams = await searchParams
-    const page = Number(resolvedParams?.page) || 1
+    const resolvedParams = use(searchParams)
+    const page = Math.max(1, Number(resolvedParams?.page) || 1)
     const pageSize = 9
-    const start = (page - 1) * pageSize
-    const end = start + pageSize - 1
 
-    // Fetch user profile to check role
-    const { data: { user } } = await supabase.auth.getUser()
-    let branchId = null
+    const [data, setData] = useState<GetSchoolsResult | null>(null)
+    const [loading, setLoading] = useState(true)
 
-    if (user) {
-        if (user) {
-            const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-            if (profile?.role === "branch") {
-                const { data: branchUser } = await supabase
-                    .from("branch_users")
-                    .select("branch_id")
-                    .eq("user_id", user.id)
-                    .single()
-                branchId = branchUser?.branch_id
+    useEffect(() => {
+        async function fetchData() {
+            setLoading(true)
+            try {
+                const result = await getSchools(page, pageSize)
+                setData(result)
+            } catch (error) {
+                console.error("Failed to fetch schools:", error)
+            } finally {
+                setLoading(false)
             }
         }
-    }
 
-    // Fetch schools with pagination
-    let query = supabase
-        .from("schools")
-        .select("*, branches(name)", { count: "exact" })
-        .order("created_at", { ascending: false })
-        .range(start, end)
+        fetchData()
+    }, [page])
 
-    if (branchId) {
-        query = query.eq("branch_id", branchId)
-    }
-
-    const { data: schools, count } = await query
-
+    const schools = data?.schools || []
+    const count = data?.count || 0
     const totalPages = count ? Math.ceil(count / pageSize) : 1
 
     return (
@@ -66,7 +56,11 @@ export default async function SchoolsPage({
                 </Link>
             </div>
 
-            {schools && schools.length > 0 ? (
+            {loading ? (
+                <div className="flex justify-center items-center py-12">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+            ) : schools && schools.length > 0 ? (
                 <>
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                         {schools.map((school) => (
