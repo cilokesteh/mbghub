@@ -12,7 +12,7 @@ export type Order = {
     dispatched_at: string | null
     delivered_at: string | null
     suppliers: { name: string } | null
-    purchase_requests: { branches: { name: string } | null } | null
+    branches: { name: string } | null
 }
 
 export async function getOrders(statusFilter: string = "all") {
@@ -64,12 +64,7 @@ export async function getOrders(statusFilter: string = "all") {
       dispatched_at,
       delivered_at,
       suppliers (name),
-      purchase_requests!inner (
-        branches!inner (
-          name,
-          organization_id
-        )
-      )
+      branches!inner (name)
     `)
         .order("created_at", { ascending: false })
 
@@ -86,7 +81,7 @@ export async function getOrders(statusFilter: string = "all") {
     }
 
     if (organizationId) {
-        query = query.eq("purchase_requests.branches.organization_id", organizationId)
+        query = query.eq("branches.organization_id", organizationId)
     }
 
     const { data, error } = await query

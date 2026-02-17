@@ -51,7 +51,7 @@ export default function OrdersPage() {
   const filteredOrders = orders.filter(
     (o) =>
       o.suppliers?.name?.toLowerCase().includes(search.toLowerCase()) ||
-      o.purchase_requests?.branches?.name?.toLowerCase().includes(search.toLowerCase()),
+      o.branches?.name?.toLowerCase().includes(search.toLowerCase()),
   )
 
   const stats = {
@@ -150,7 +150,9 @@ export default function OrdersPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>No Pesanan</TableHead>
-                  <TableHead>Pemasok</TableHead>
+                  {(userRole !== "supplier") && (
+                    <TableHead>Pemasok</TableHead>
+                  )}
                   {(userRole === "organization" || userRole === "supplier") && (
                     <>
                       <TableHead>Cabang</TableHead>
@@ -166,10 +168,12 @@ export default function OrdersPage() {
                 {filteredOrders.map((order) => (
                   <TableRow key={order.id}>
                     <TableCell className="font-mono text-xs">{order.order_number}</TableCell>
-                    <TableCell className="font-medium">{order.suppliers?.name || "—"}</TableCell>
+                    {(userRole !== "supplier") && (
+                      <TableCell className="font-medium">{order.suppliers?.name || "—"}</TableCell>
+                    )}
                     {(userRole === "organization" || userRole === "supplier") && (
                       <>
-                        <TableCell>{order.purchase_requests?.branches?.name || "—"}</TableCell>
+                        <TableCell>{order.branches?.name || "—"}</TableCell>
                         <TableCell>Rp {order.total_amount?.toLocaleString() || "0"}</TableCell>
                       </>
                     )}
