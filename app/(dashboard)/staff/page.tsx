@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { getStaff, addStaff, removeStaff, updateStaffRole } from "./actions"
+import { getStaff, addStaff, removeStaff, updateStaff } from "./actions"
 import { Button } from "@/components/ui/button"
 import {
     Table,
@@ -31,11 +31,13 @@ import {
 import { Trash2, Pencil, Loader2, UserPlus } from "lucide-react"
 import { useToast } from "@/components/ui/use-toast"
 import { Badge } from "@/components/ui/badge"
+import { Switch } from "@/components/ui/switch"
 
 // Types
 interface StaffMember {
     id: string // ID in the relationship table (not profile ID)
     role: "owner" | "manager" | "staff"
+    is_active: boolean
     created_at: string
     user: {
         id: string
@@ -62,6 +64,7 @@ export default function StaffPage() {
     const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null)
     const [deletingStaff, setDeletingStaff] = useState<StaffMember | null>(null)
     const [newRole, setNewRole] = useState("")
+    const [newStatus, setNewStatus] = useState(true)
 
     const fetchStaff = async () => {
         setLoading(true)
@@ -114,10 +117,10 @@ export default function StaffPage() {
         setIsSubmitLoading(false)
     }
 
-    const handleUpdateRole = async () => {
+    const handleUpdateStaff = async () => {
         if (!editingStaff) return
         setIsSubmitLoading(true)
-        const result = await updateStaffRole(editingStaff.id, newRole)
+        const result = await updateStaff(editingStaff.id, newRole, newStatus)
         if (result.error) {
             toast({
                 title: "Gagal mengubah role",
@@ -127,7 +130,7 @@ export default function StaffPage() {
         } else {
             toast({
                 title: "Berhasil",
-                description: "Role karyawan berhasil diperbarui",
+                description: "Data karyawan berhasil diperbarui",
             })
             setEditingStaff(null)
             fetchStaff()
@@ -188,6 +191,7 @@ export default function StaffPage() {
                             <TableHead>Nama</TableHead>
                             <TableHead>Email</TableHead>
                             <TableHead>No. Telepon</TableHead>
+                            <TableHead>Status</TableHead>
                             <TableHead>Role</TableHead>
                             <TableHead>Bergabung Pada</TableHead>
                             {isOwner && <TableHead className="text-right">Aksi</TableHead>}
@@ -207,6 +211,11 @@ export default function StaffPage() {
                                     <TableCell>{member.user.email}</TableCell>
                                     <TableCell>{member.user.phone || "-"}</TableCell>
                                     <TableCell>
+                                        <Badge variant={member.is_active ? "default" : "secondary"} className={member.is_active ? "bg-green-600 hover:bg-green-600" : ""}>
+                                            {member.is_active ? "Aktif" : "Tidak Aktif"}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell>
                                         <Badge variant={member.role === "owner" ? "default" : "secondary"}>
                                             {member.role === "owner" ? "Pemilik" : member.role === "manager" ? "Manajer" : "Staff"}
                                         </Badge>
@@ -222,6 +231,7 @@ export default function StaffPage() {
                                                         onClick={() => {
                                                             setEditingStaff(member)
                                                             setNewRole(member.role)
+                                                            setNewStatus(member.is_active)
                                                         }}
                                                     >
                                                         <Pencil className="h-4 w-4" />
@@ -296,9 +306,9 @@ export default function StaffPage() {
             <Dialog open={!!editingStaff} onOpenChange={(open) => !open && setEditingStaff(null)}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Ubah Role Karyawan</DialogTitle>
+                        <DialogTitle>Ubah Data Karyawan</DialogTitle>
                         <DialogDescription>
-                            Ubah hak akses untuk {editingStaff?.user.full_name || editingStaff?.user.email}
+                            Ubah hak akses dan status untuk {editingStaff?.user.full_name || editingStaff?.user.email}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
@@ -315,12 +325,23 @@ export default function StaffPage() {
                                 </SelectContent>
                             </Select>
                         </div>
+                        <div className="flex items-center justify-between">
+                            <div className="space-y-0.5">
+                                <Label htmlFor="active">Status Aktif</Label>
+                                <p className="text-sm text-muted-foreground">Aktifkan akses karyawan ini</p>
+                            </div>
+                            <Switch
+                                id="active"
+                                checked={newStatus}
+                                onCheckedChange={setNewStatus}
+                            />
+                        </div>
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setEditingStaff(null)}>
                             Batal
                         </Button>
-                        <Button onClick={handleUpdateRole} disabled={isSubmitLoading}>
+                        <Button onClick={handleUpdateStaff} disabled={isSubmitLoading}>
                             {isSubmitLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                             Simpan
                         </Button>

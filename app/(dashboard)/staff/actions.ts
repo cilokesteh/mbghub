@@ -39,7 +39,7 @@ export async function getStaff() {
                 userRoleInEntity = branchUser.role
                 const { data } = await supabase
                     .from("branch_users")
-                    .select("id, role, created_at, user:profiles(id, full_name, email, phone, role)")
+                    .select("id, role, is_active, created_at, user:profiles(id, full_name, email, phone, role)")
                     .eq("branch_id", entityId)
                 staffList = data || []
             }
@@ -55,7 +55,7 @@ export async function getStaff() {
                 userRoleInEntity = orgUser.role
                 const { data } = await supabase
                     .from("organization_users")
-                    .select("id, role, created_at, user:profiles(id, full_name, email, phone, role)")
+                    .select("id, role, is_active, created_at, user:profiles(id, full_name, email, phone, role)")
                     .eq("organization_id", entityId)
                 staffList = data || []
             }
@@ -71,7 +71,7 @@ export async function getStaff() {
                 userRoleInEntity = schoolUser.role
                 const { data } = await supabase
                     .from("school_users")
-                    .select("id, role, created_at, user:profiles(id, full_name, email, phone, role)")
+                    .select("id, role, is_active, created_at, user:profiles(id, full_name, email, phone, role)")
                     .eq("school_id", entityId)
                 staffList = data || []
             }
@@ -87,7 +87,7 @@ export async function getStaff() {
                 userRoleInEntity = supplierUser.role
                 const { data } = await supabase
                     .from("supplier_users")
-                    .select("id, role, created_at, user:profiles(id, full_name, email, phone, role)")
+                    .select("id, role, is_active, created_at, user:profiles(id, full_name, email, phone, role)")
                     .eq("supplier_id", entityId)
                 staffList = data || []
             }
@@ -176,6 +176,7 @@ export async function addStaff(prevState: any, formData: FormData) {
         [entityIdField]: entityId,
         user_id: targetUser.id,
         role: role,
+        is_active: true, // Default to true
     })
 
     if (insertError) {
@@ -259,7 +260,7 @@ export async function removeStaff(staffId: string) { // staffId is the ID from t
     return { success: true }
 }
 
-export async function updateStaffRole(staffId: string, newRole: string) {
+export async function updateStaff(staffId: string, newRole: string, isActive: boolean) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: "Unauthorized" }
@@ -310,14 +311,18 @@ export async function updateStaffRole(staffId: string, newRole: string) {
     }
 
     if (targetEntry.user_id === user.id) {
-        // Owner can demote themselves? Probably risky, let's block for now or allow if intended.
-        // Specification said: "Owners cannot remove themselves." didn't explicitly forbid demotion, but usually implies safety.
-        // Let's block self-demotion to avoid being locked out of management.
-        return { error: "Anda tidak dapat mengubah role anda sendiri" }
+        // Prevent changing own role, but maybe allow deactivating self? safely no.
+        if (newRole && newRole !== targetEntry.role) {
+            return { error: "Anda tidak dapat mengubah role anda sendiri" }
+        }
     }
 
-    const { error } = await supabase.from(table).update({ role: newRole }).eq("id", staffId)
-    if (error) return { error: "Gagal mengupdate role" }
+    const updates: any = {}
+    if (newRole) updates.role = newRole
+    if (isActive !== undefined) updates.is_active = isActive
+
+    const { error } = await supabase.from(table).update(updates).eq("id", staffId)
+    if (error) return { error: "Gagal mengupdate data staff" }
 
     revalidatePath("/staff")
     return { success: true }
