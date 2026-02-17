@@ -97,14 +97,14 @@ export default function StaffPage() {
 
         if (result.error) {
             toast({
-                title: "Gagal menambahkan staff",
+                title: "Gagal menambahkan karyawan",
                 description: result.error,
                 variant: "destructive",
             })
         } else {
             toast({
                 title: "Berhasil",
-                description: "Staff berhasil ditambahkan",
+                description: "Karyawan berhasil ditambahkan",
             })
             setIsAddDialogOpen(false)
             setAddEmail("")
@@ -127,7 +127,7 @@ export default function StaffPage() {
         } else {
             toast({
                 title: "Berhasil",
-                description: "Role staff berhasil diperbarui",
+                description: "Role karyawan berhasil diperbarui",
             })
             setEditingStaff(null)
             fetchStaff()
@@ -141,14 +141,14 @@ export default function StaffPage() {
         const result = await removeStaff(deletingStaff.id)
         if (result.error) {
             toast({
-                title: "Gagal menghapus staff",
+                title: "Gagal menghapus karyawan",
                 description: result.error,
                 variant: "destructive",
             })
         } else {
             toast({
                 title: "Berhasil",
-                description: "Staff berhasil dihapus",
+                description: "Karyawan berhasil dihapus",
             })
             setDeletingStaff(null)
             fetchStaff()
@@ -170,13 +170,13 @@ export default function StaffPage() {
         <div className="p-6 space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Staff / Anggota</h1>
-                    <p className="text-muted-foreground">Kelola anggota dan hak akses mereka.</p>
+                    <h1 className="text-3xl font-bold tracking-tight">Karyawan</h1>
+                    <p className="text-muted-foreground">Kelola karyawan dan hak akses mereka.</p>
                 </div>
                 {isOwner && (
                     <Button onClick={() => setIsAddDialogOpen(true)}>
                         <UserPlus className="mr-2 h-4 w-4" />
-                        Tambah Staff
+                        Tambah Karyawan
                     </Button>
                 )}
             </div>
@@ -197,7 +197,7 @@ export default function StaffPage() {
                         {staff.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={isOwner ? 6 : 5} className="text-center py-8 text-muted-foreground">
-                                    Belum ada staff yang terdaftar.
+                                    Belum ada karyawan yang terdaftar.
                                 </TableCell>
                             </TableRow>
                         ) : (
@@ -249,9 +249,9 @@ export default function StaffPage() {
             <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Tambah Staff Baru</DialogTitle>
+                        <DialogTitle>Tambah Karyawan Baru</DialogTitle>
                         <DialogDescription>
-                            Masukkan email pengguna yang sudah terdaftar untuk ditambahkan sebagai staff.
+                            Masukkan email pengguna yang sudah terdaftar untuk ditambahkan sebagai karyawan.
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleAddStaff} className="space-y-4 py-4">
@@ -296,7 +296,7 @@ export default function StaffPage() {
             <Dialog open={!!editingStaff} onOpenChange={(open) => !open && setEditingStaff(null)}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Ubah Role Staff</DialogTitle>
+                        <DialogTitle>Ubah Role Karyawan</DialogTitle>
                         <DialogDescription>
                             Ubah hak akses untuk {editingStaff?.user.full_name || editingStaff?.user.email}
                         </DialogDescription>
@@ -332,9 +332,9 @@ export default function StaffPage() {
             <Dialog open={!!deletingStaff} onOpenChange={(open) => !open && setDeletingStaff(null)}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Hapus Staff?</DialogTitle>
+                        <DialogTitle>Hapus Karyawan?</DialogTitle>
                         <DialogDescription>
-                            Apakah anda yakin ingin menghapus <strong>{deletingStaff?.user.full_name || deletingStaff?.user.email}</strong> dari daftar staff?
+                            Apakah anda yakin ingin menghapus <strong>{deletingStaff?.user.full_name || deletingStaff?.user.email}</strong> dari daftar karyawan?
                             Tindakan ini tidak dapat dibatalkan.
                         </DialogDescription>
                     </DialogHeader>
