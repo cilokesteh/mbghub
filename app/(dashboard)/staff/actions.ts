@@ -156,11 +156,11 @@ export async function addStaff(prevState: any, formData: FormData) {
     const { data: targetUser } = await supabase.from("profiles").select("id, is_linked").eq("email", email).single()
 
     if (!targetUser) {
-        return { error: "User dengan email tersebut tidak ditemukan dalam sistem." }
+        return { error: "Pengguna dengan email tersebut tidak ditemukan dalam sistem." }
     }
 
     if (targetUser.is_linked) {
-        return { error: "User sudah terhubung dengan entitas lain." }
+        return { error: "Pengguna sudah terhubung dengan entitas lain." }
     }
 
     // 3. Check if already added
@@ -172,7 +172,7 @@ export async function addStaff(prevState: any, formData: FormData) {
         .single()
 
     if (existingEntry) {
-        return { error: "User sudah terdaftar sebagai staff di sini." }
+        return { error: "Pengguna sudah terdaftar sebagai staff di sini." }
     }
 
     // 4. Insert
