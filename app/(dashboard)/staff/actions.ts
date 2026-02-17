@@ -231,23 +231,6 @@ export async function removeStaff(staffId: string) { // staffId is the ID from t
 
     // 2. Verify target is in the same entity and NOT the current user
     const { data: targetEntry } = await supabase.from(table).select(`user_id, ${entityIdField}`).eq("id", staffId).single()
-
-    if (!targetEntry) return { error: "Data staff tidak ditemukan" }
-
-    // Safety check: Don't allow deleting from other entities (though ID is unique UUID usually)
-    // Dynamic property access needs casting or careful handling, but here 'entityIdField' is string
-    // @ts-ignore
-    if (targetEntry[Object.keys(targetEntry).find(k => k.includes('_id') && k !== 'user_id')] !== entityId) {
-        // A bit hacky key finding, better to use the variable
-    }
-
-    // Better way:
-    // @ts-ignore
-    const targetEntityId = targetEntry[entityIdField as keyof typeof targetEntry];
-    if (targetEntityId !== entityId) {
-        return { error: "Unauthorized access to this resource" }
-    }
-
     if (targetEntry.user_id === user.id) {
         return { error: "Anda tidak dapat menghapus diri sendiri" }
     }
@@ -283,19 +266,20 @@ export async function updateStaff(staffId: string, newRole: string, isActive: bo
     try {
         if (profile.role === "branch") {
             table = "branch_users"
-            entityId = await checkOwner("branch_users", "branch_id")
+            entityIdField = "branch_id"
         } else if (profile.role === "organization") {
             table = "organization_users"
-            entityId = await checkOwner("organization_users", "organization_id")
+            entityIdField = "organization_id"
         } else if (profile.role === "school") {
             table = "school_users"
-            entityId = await checkOwner("school_users", "school_id")
+            entityIdField = "school_id"
         } else if (profile.role === "supplier") {
             table = "supplier_users"
-            entityId = await checkOwner("supplier_users", "supplier_id")
+            entityIdField = "supplier_id"
         } else {
             return { error: "Invalid role" }
         }
+        entityId = await checkOwner(table, entityIdField)
     } catch (e) {
         return { error: "Hanya owner yang dapat mengubah role staff" }
     }
@@ -304,17 +288,9 @@ export async function updateStaff(staffId: string, newRole: string, isActive: bo
     const { data: targetEntry } = await supabase.from(table).select(`user_id, ${entityIdField}`).eq("id", staffId).single()
     if (!targetEntry) return { error: "Data staff tidak ditemukan" }
 
-    // @ts-ignore
-    const targetEntityId = targetEntry[entityIdField as keyof typeof targetEntry];
-    if (targetEntityId !== entityId) {
-        return { error: "Unauthorized access" }
-    }
-
     if (targetEntry.user_id === user.id) {
         // Prevent changing own role, but maybe allow deactivating self? safely no.
-        if (newRole && newRole !== targetEntry.role) {
-            return { error: "Anda tidak dapat mengubah role anda sendiri" }
-        }
+        return { error: "Anda tidak dapat mengubah role anda sendiri" }
     }
 
     const updates: any = {}
