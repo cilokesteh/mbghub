@@ -51,6 +51,12 @@ export async function updateUser(id: string, formData: any) {
     const { data: adminProfile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
     if (adminProfile?.role !== "admin") return { error: "Permission denied" }
 
+    // Check if target user is linked
+    const { data: targetUser } = await supabase.from("profiles").select("is_linked").eq("id", id).single()
+    if (targetUser?.is_linked) {
+        return { error: "Pengguna yang terhubung dengan entitas tidak dapat diedit." }
+    }
+
     try {
         const { error: updateError } = await supabase
             .from("profiles")

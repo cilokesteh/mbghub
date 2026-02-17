@@ -39,6 +39,7 @@ interface User {
   phone: string | null
   avatar_url: string | null
   is_active: boolean
+  is_linked: boolean
   created_at: string
 }
 
@@ -221,7 +222,7 @@ export default function UsersPage() {
   const getRoleBadgeVariant = (role: string) => {
     if (role == "admin") {
       return "secondary"
-    } if (role == "branch") {
+    } if (role == "branch" || role == "school" || role == "supplier" || role == "organization") {
       return "default"
     } else {
       return "outline"
@@ -373,13 +374,14 @@ export default function UsersPage() {
                   <TableHead>Telepon</TableHead>
                   <TableHead>Bergabung</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Link</TableHead>
                   <TableHead>Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredUsers.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                    <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
                       Tidak ada pengguna ditemukan
                     </TableCell>
                   </TableRow>
@@ -407,10 +409,17 @@ export default function UsersPage() {
                           {user.is_active ? "Aktif" : "Tidak Aktif"}
                         </Badge>
                       </TableCell>
+                      <TableCell>
+                        <Badge variant={user.is_linked ? "default" : "outline"} className={user.is_linked ? "bg-blue-600 hover:bg-blue-600" : ""}>
+                          {user.is_linked ? "Terhubung" : "Tersedia"}
+                        </Badge>
+                      </TableCell>
                       <TableCell className="flex gap-1">
-                        <Button variant="ghost" size="sm" title="Ubah" onClick={() => handleEditClick(user)} className="cursor-pointer">
-                          <Edit className="h-4 w-4" />
-                        </Button>
+                        {currentUserRole === "admin" && !user.is_linked && (
+                          <Button variant="ghost" size="sm" title="Ubah" onClick={() => handleEditClick(user)} className="cursor-pointer">
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        )}
                         {currentUserRole === "admin" && (
                           <Button variant="ghost" size="sm" title="Hapus" onClick={() => handleDeleteClick(user)} className="text-destructive hover:text-destructive cursor-pointer">
                             <Trash2 className="h-4 w-4" />
