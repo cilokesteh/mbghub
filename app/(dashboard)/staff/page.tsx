@@ -36,7 +36,7 @@ import { Switch } from "@/components/ui/switch"
 // Types
 interface StaffMember {
     id: string // ID in the relationship table (not profile ID)
-    role: "owner" | "manager" | "staff"
+    role: "owner" | "manager" | "staff" | "driver"
     is_active: boolean
     created_at: string
     user: {
@@ -212,7 +212,7 @@ export default function StaffPage() {
                                     <TableCell>{member.user.phone || "-"}</TableCell>
                                     <TableCell>
                                         <Badge variant={member.role === "owner" ? "default" : "secondary"}>
-                                            {member.role === "owner" ? "Pemilik" : member.role === "manager" ? "Manajer" : "Staff"}
+                                            {member.role === "owner" ? "Pemilik" : member.role === "manager" ? "Manajer" : member.role === "staff" ? "Staf" : "Supir"}
                                         </Badge>
                                     </TableCell>
                                     <TableCell>{new Date(member.created_at).toLocaleDateString("id-ID")}</TableCell>
@@ -284,9 +284,10 @@ export default function StaffPage() {
                                     <SelectValue placeholder="Pilih role" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="staff">Staff</SelectItem>
-                                    <SelectItem value="manager">Manager</SelectItem>
-                                    <SelectItem value="owner">Owner</SelectItem>
+                                    <SelectItem value="driver">Supir</SelectItem>
+                                    <SelectItem value="staff">Staf</SelectItem>
+                                    <SelectItem value="manager">Manajer</SelectItem>
+                                    <SelectItem value="owner">Pemilik</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
@@ -320,9 +321,10 @@ export default function StaffPage() {
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="staff">Staff</SelectItem>
-                                    <SelectItem value="manager">Manager</SelectItem>
-                                    <SelectItem value="owner">Owner</SelectItem>
+                                    <SelectItem value="driver">Supir</SelectItem>
+                                    <SelectItem value="staff">Staf</SelectItem>
+                                    <SelectItem value="manager">Manajer</SelectItem>
+                                    <SelectItem value="owner">Pemilik</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>

@@ -6,7 +6,7 @@ import { z } from "zod"
 
 const addStaffSchema = z.object({
     email: z.string().email("Email tidak valid"),
-    role: z.enum(["manager", "staff", "owner"]),
+    role: z.enum(["manager", "staff", "owner", "driver"]),
 })
 
 export async function getStaff() {
