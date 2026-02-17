@@ -138,17 +138,28 @@ export async function createUser(formData: any) {
         return { error: "Kata sandi harus minimal 6 karakter" }
     }
 
-    const { error } = await supabase.auth.signUp({
+
+    // Use Admin API to create user with email_confirm: true
+    const supabaseAdmin = createSupabaseClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+        {
+            auth: {
+                autoRefreshToken: false,
+                persistSession: false
+            }
+        }
+    )
+
+    const { data: authUser, error } = await supabaseAdmin.auth.admin.createUser({
         email,
         password,
-        options: {
-            emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `https://motion-supplylink.vercel.app/dashboard`,
-            data: {
-                full_name: fullName,
-                role: role,
-                phone: phone,
-            },
-        },
+        email_confirm: true,
+        user_metadata: {
+            full_name: fullName,
+            role: role,
+            phone: phone,
+        }
     })
 
     if (error) {

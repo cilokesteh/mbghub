@@ -374,7 +374,7 @@ export default function UsersPage() {
                   <TableHead>Telepon</TableHead>
                   <TableHead>Bergabung</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Link</TableHead>
+                  <TableHead>Terhubung</TableHead>
                   <TableHead>Aksi</TableHead>
                 </TableRow>
               </TableHeader>
@@ -411,7 +411,7 @@ export default function UsersPage() {
                       </TableCell>
                       <TableCell>
                         <Badge variant={user.is_linked ? "default" : "outline"} className={user.is_linked ? "bg-blue-600 hover:bg-blue-600" : ""}>
-                          {user.is_linked ? "Terhubung" : "Tersedia"}
+                          {user.is_linked ? "Ya" : "Tidak"}
                         </Badge>
                       </TableCell>
                       <TableCell className="flex gap-1">
