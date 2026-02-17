@@ -191,10 +191,10 @@ export default function StaffPage() {
                             <TableHead>Nama</TableHead>
                             <TableHead>Email</TableHead>
                             <TableHead>No. Telepon</TableHead>
-                            <TableHead>Status</TableHead>
                             <TableHead>Role</TableHead>
                             <TableHead>Bergabung Pada</TableHead>
-                            {isOwner && <TableHead className="text-right">Aksi</TableHead>}
+                            <TableHead>Status</TableHead>
+                            {isOwner && <TableHead>Aksi</TableHead>}
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -211,23 +211,24 @@ export default function StaffPage() {
                                     <TableCell>{member.user.email}</TableCell>
                                     <TableCell>{member.user.phone || "-"}</TableCell>
                                     <TableCell>
-                                        <Badge variant={member.is_active ? "default" : "secondary"} className={member.is_active ? "bg-green-600 hover:bg-green-600" : ""}>
-                                            {member.is_active ? "Aktif" : "Tidak Aktif"}
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell>
                                         <Badge variant={member.role === "owner" ? "default" : "secondary"}>
                                             {member.role === "owner" ? "Pemilik" : member.role === "manager" ? "Manajer" : "Staff"}
                                         </Badge>
                                     </TableCell>
                                     <TableCell>{new Date(member.created_at).toLocaleDateString("id-ID")}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={member.is_active ? "default" : "secondary"} className={member.is_active ? "bg-green-600 hover:bg-green-600" : ""}>
+                                            {member.is_active ? "Aktif" : "Tidak Aktif"}
+                                        </Badge>
+                                    </TableCell>
                                     {isOwner && (
-                                        <TableCell className="text-right">
+                                        <TableCell className="flex gap-1">
                                             {member.user.id !== currentUserId && (
-                                                <div className="flex justify-end gap-2">
+                                                <>
                                                     <Button
                                                         variant="ghost"
-                                                        size="icon"
+                                                        size="sm"
+                                                        className="cursor-pointer"
                                                         onClick={() => {
                                                             setEditingStaff(member)
                                                             setNewRole(member.role)
@@ -238,13 +239,13 @@ export default function StaffPage() {
                                                     </Button>
                                                     <Button
                                                         variant="ghost"
-                                                        size="icon"
-                                                        className="text-destructive hover:text-destructive"
+                                                        size="sm"
+                                                        className="text-destructive hover:text-destructive cursor-pointer"
                                                         onClick={() => setDeletingStaff(member)}
                                                     >
                                                         <Trash2 className="h-4 w-4" />
                                                     </Button>
-                                                </div>
+                                                </>
                                             )}
                                         </TableCell>
                                     )}
