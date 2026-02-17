@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS public.branch_users (
   branch_id UUID REFERENCES public.branches(id) ON DELETE CASCADE,
   user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
   role TEXT DEFAULT 'manager' CHECK (role IN ('owner', 'manager', 'staff')),
+  is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE(branch_id, user_id)
 );

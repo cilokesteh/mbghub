@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS public.supplier_users (
   supplier_id UUID REFERENCES public.suppliers(id) ON DELETE CASCADE,
   user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
   role TEXT DEFAULT 'manager' CHECK (role IN ('owner', 'manager', 'staff')),
+  is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE(supplier_id, user_id)
 );

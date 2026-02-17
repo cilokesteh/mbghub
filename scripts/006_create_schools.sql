@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS public.school_users (
   school_id UUID REFERENCES public.schools(id) ON DELETE CASCADE,
   user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
   role TEXT DEFAULT 'manager' CHECK (role IN ('owner', 'manager', 'staff')),
+  is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE(school_id, user_id)
 );

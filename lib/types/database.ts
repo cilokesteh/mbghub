@@ -64,6 +64,8 @@ export interface Profile {
   role: UserRole
   phone: string | null
   avatar_url: string | null
+  is_active: boolean
+  is_linked: boolean
   created_at: string
   updated_at: string
 }
@@ -104,6 +106,7 @@ export interface OrganizationUser {
   organization_id: string
   user_id: string
   role: UserSubRole
+  is_active: boolean
   created_at: string
 }
 
@@ -137,6 +140,7 @@ export interface BranchUser {
   branch_id: string
   user_id: string
   role: UserSubRole
+  is_active: boolean
   created_at: string
 }
 
@@ -175,6 +179,7 @@ export interface SupplierUser {
   supplier_id: string
   user_id: string
   role: UserSubRole
+  is_active: boolean
   created_at: string
 }
 
@@ -216,6 +221,7 @@ export interface SchoolUser {
   school_id: string
   user_id: string
   role: UserSubRole
+  is_active: boolean
   created_at: string
 }
 

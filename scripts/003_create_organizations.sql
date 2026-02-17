@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS public.organization_users (
   organization_id UUID REFERENCES public.organizations(id) ON DELETE CASCADE,
   user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
   role TEXT DEFAULT 'manager' CHECK (role IN ('owner', 'manager', 'staff')),
+  is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE(organization_id, user_id)
 );
