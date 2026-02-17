@@ -1,0 +1,354 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import { getStaff, addStaff, removeStaff, updateStaffRole } from "./actions"
+import { Button } from "@/components/ui/button"
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
+import { Trash2, Pencil, Loader2, UserPlus } from "lucide-react"
+import { useToast } from "@/components/ui/use-toast"
+import { Badge } from "@/components/ui/badge"
+
+// Types
+interface StaffMember {
+    id: string // ID in the relationship table (not profile ID)
+    role: "owner" | "manager" | "staff"
+    created_at: string
+    user: {
+        id: string
+        full_name: string | null
+        email: string
+        phone: string | null
+    }
+}
+
+export default function StaffPage() {
+    const [staff, setStaff] = useState<StaffMember[]>([])
+    const [currentUserRole, setCurrentUserRole] = useState<string | null>(null)
+    const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+    const [loading, setLoading] = useState(true)
+    const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+    const [isSubmitLoading, setIsSubmitLoading] = useState(false)
+    const { toast } = useToast()
+
+    // Add Form State
+    const [addEmail, setAddEmail] = useState("")
+    const [addRole, setAddRole] = useState("staff")
+
+    // Edit/Delete State
+    const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null)
+    const [deletingStaff, setDeletingStaff] = useState<StaffMember | null>(null)
+    const [newRole, setNewRole] = useState("")
+
+    const fetchStaff = async () => {
+        setLoading(true)
+        const result = await getStaff()
+        if (result.error) {
+            toast({
+                title: "Error",
+                description: result.error,
+                variant: "destructive",
+            })
+        } else {
+            setStaff(result.staff as StaffMember[])
+            setCurrentUserRole(result.currentUserRole)
+            setCurrentUserId(result.currentUserId)
+        }
+        setLoading(false)
+    }
+
+    useEffect(() => {
+        fetchStaff()
+    }, [])
+
+    const handleAddStaff = async (e: React.FormEvent) => {
+        e.preventDefault()
+        setIsSubmitLoading(true)
+
+        // Create FormData manually to pass to server action
+        const formData = new FormData()
+        formData.append("email", addEmail)
+        formData.append("role", addRole)
+
+        const result = await addStaff(null, formData)
+
+        if (result.error) {
+            toast({
+                title: "Gagal menambahkan staff",
+                description: result.error,
+                variant: "destructive",
+            })
+        } else {
+            toast({
+                title: "Berhasil",
+                description: "Staff berhasil ditambahkan",
+            })
+            setIsAddDialogOpen(false)
+            setAddEmail("")
+            setAddRole("staff")
+            fetchStaff()
+        }
+        setIsSubmitLoading(false)
+    }
+
+    const handleUpdateRole = async () => {
+        if (!editingStaff) return
+        setIsSubmitLoading(true)
+        const result = await updateStaffRole(editingStaff.id, newRole)
+        if (result.error) {
+            toast({
+                title: "Gagal mengubah role",
+                description: result.error,
+                variant: "destructive",
+            })
+        } else {
+            toast({
+                title: "Berhasil",
+                description: "Role staff berhasil diperbarui",
+            })
+            setEditingStaff(null)
+            fetchStaff()
+        }
+        setIsSubmitLoading(false)
+    }
+
+    const handleRemoveStaff = async () => {
+        if (!deletingStaff) return
+        setIsSubmitLoading(true)
+        const result = await removeStaff(deletingStaff.id)
+        if (result.error) {
+            toast({
+                title: "Gagal menghapus staff",
+                description: result.error,
+                variant: "destructive",
+            })
+        } else {
+            toast({
+                title: "Berhasil",
+                description: "Staff berhasil dihapus",
+            })
+            setDeletingStaff(null)
+            fetchStaff()
+        }
+        setIsSubmitLoading(false)
+    }
+
+    const isOwner = currentUserRole === "owner"
+
+    if (loading) {
+        return (
+            <div className="flex items-center justify-center h-screen">
+                <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+        )
+    }
+
+    return (
+        <div className="p-6 space-y-6">
+            <div className="flex items-center justify-between">
+                <div>
+                    <h1 className="text-3xl font-bold tracking-tight">Staff / Anggota</h1>
+                    <p className="text-muted-foreground">Kelola anggota dan hak akses mereka.</p>
+                </div>
+                {isOwner && (
+                    <Button onClick={() => setIsAddDialogOpen(true)}>
+                        <UserPlus className="mr-2 h-4 w-4" />
+                        Tambah Staff
+                    </Button>
+                )}
+            </div>
+
+            <div className="bg-white rounded-lg border shadow-sm">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Nama</TableHead>
+                            <TableHead>Email</TableHead>
+                            <TableHead>No. Telepon</TableHead>
+                            <TableHead>Role</TableHead>
+                            <TableHead>Bergabung Pada</TableHead>
+                            {isOwner && <TableHead className="text-right">Aksi</TableHead>}
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {staff.length === 0 ? (
+                            <TableRow>
+                                <TableCell colSpan={isOwner ? 6 : 5} className="text-center py-8 text-muted-foreground">
+                                    Belum ada staff yang terdaftar.
+                                </TableCell>
+                            </TableRow>
+                        ) : (
+                            staff.map((member) => (
+                                <TableRow key={member.id}>
+                                    <TableCell className="font-medium">{member.user.full_name || "-"}</TableCell>
+                                    <TableCell>{member.user.email}</TableCell>
+                                    <TableCell>{member.user.phone || "-"}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={member.role === "owner" ? "default" : "secondary"}>
+                                            {member.role === "owner" ? "Pemilik" : member.role === "manager" ? "Manajer" : "Staff"}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell>{new Date(member.created_at).toLocaleDateString("id-ID")}</TableCell>
+                                    {isOwner && (
+                                        <TableCell className="text-right">
+                                            {member.user.id !== currentUserId && (
+                                                <div className="flex justify-end gap-2">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={() => {
+                                                            setEditingStaff(member)
+                                                            setNewRole(member.role)
+                                                        }}
+                                                    >
+                                                        <Pencil className="h-4 w-4" />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="text-destructive hover:text-destructive"
+                                                        onClick={() => setDeletingStaff(member)}
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                            )}
+                                        </TableCell>
+                                    )}
+                                </TableRow>
+                            ))
+                        )}
+                    </TableBody>
+                </Table>
+            </div>
+
+            {/* Add Staff Dialog */}
+            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Tambah Staff Baru</DialogTitle>
+                        <DialogDescription>
+                            Masukkan email pengguna yang sudah terdaftar untuk ditambahkan sebagai staff.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={handleAddStaff} className="space-y-4 py-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="email">Email Pengguna</Label>
+                            <Input
+                                id="email"
+                                type="email"
+                                placeholder="nama@email.com"
+                                value={addEmail}
+                                onChange={(e) => setAddEmail(e.target.value)}
+                                required
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="role">Role</Label>
+                            <Select value={addRole} onValueChange={setAddRole}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Pilih role" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="staff">Staff</SelectItem>
+                                    <SelectItem value="manager">Manager</SelectItem>
+                                    <SelectItem value="owner">Owner</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <DialogFooter>
+                            <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
+                                Batal
+                            </Button>
+                            <Button type="submit" disabled={isSubmitLoading}>
+                                {isSubmitLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                Tambah
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            {/* Edit Role Dialog */}
+            <Dialog open={!!editingStaff} onOpenChange={(open) => !open && setEditingStaff(null)}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Ubah Role Staff</DialogTitle>
+                        <DialogDescription>
+                            Ubah hak akses untuk {editingStaff?.user.full_name || editingStaff?.user.email}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 py-4">
+                        <div className="space-y-2">
+                            <Label>Role</Label>
+                            <Select value={newRole} onValueChange={setNewRole}>
+                                <SelectTrigger>
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="staff">Staff</SelectItem>
+                                    <SelectItem value="manager">Manager</SelectItem>
+                                    <SelectItem value="owner">Owner</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setEditingStaff(null)}>
+                            Batal
+                        </Button>
+                        <Button onClick={handleUpdateRole} disabled={isSubmitLoading}>
+                            {isSubmitLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Simpan
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Delete Confirmation Dialog */}
+            <Dialog open={!!deletingStaff} onOpenChange={(open) => !open && setDeletingStaff(null)}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Hapus Staff?</DialogTitle>
+                        <DialogDescription>
+                            Apakah anda yakin ingin menghapus <strong>{deletingStaff?.user.full_name || deletingStaff?.user.email}</strong> dari daftar staff?
+                            Tindakan ini tidak dapat dibatalkan.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setDeletingStaff(null)}>
+                            Batal
+                        </Button>
+                        <Button variant="destructive" onClick={handleRemoveStaff} disabled={isSubmitLoading}>
+                            {isSubmitLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Hapus
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </div>
+    )
+}

@@ -41,6 +41,7 @@ const navigation = [
   { name: "Permintaan", href: "/requests", icon: ClipboardList },
   { name: "Pesanan", href: "/orders", icon: ShoppingCart },
   { name: "Analisis", href: "/analytics", icon: BarChart3 },
+  { name: "Anggota", href: "/staff", icon: Users },
 ]
 
 const adminNavigation = [
@@ -68,17 +69,17 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
 
   if (isOrganization) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/schools", "/branches", "/suppliers", "/products", "/requests", "/orders"].includes(item.href),
+      ["/dashboard", "/schools", "/branches", "/suppliers", "/products", "/requests", "/orders", "/staff"].includes(item.href),
     )
   } else if (isSupplier) {
-    filteredNavigation = navigation.filter((item) => ["/dashboard"].includes(item.href))
+    filteredNavigation = navigation.filter((item) => ["/dashboard", "/staff"].includes(item.href))
     if (supplierId) {
       filteredNavigation.push({ name: "Kelola Produk", href: `/suppliers/${supplierId}/products`, icon: Package })
     }
     filteredNavigation.push(...navigation.filter((item) => ["/orders"].includes(item.href)))
   } else if (isSchool) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/branches"].includes(item.href),
+      ["/dashboard", "/branches", "/staff"].includes(item.href),
     )
   } else if (isCentralSupervisor || isRegionalSupervisor) {
     filteredNavigation = navigation.filter((item) =>
@@ -86,7 +87,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
     )
   } else if (isBranch) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/schools", "/products", "/requests", "/orders"].includes(item.href),
+      ["/dashboard", "/schools", "/products", "/requests", "/orders", "/staff"].includes(item.href),
     )
   }
 
