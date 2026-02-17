@@ -153,10 +153,14 @@ export async function addStaff(prevState: any, formData: FormData) {
     }
 
     // 2. Find target user by email
-    const { data: targetUser } = await supabase.from("profiles").select("id").eq("email", email).single()
+    const { data: targetUser } = await supabase.from("profiles").select("id, is_linked").eq("email", email).single()
 
     if (!targetUser) {
         return { error: "User dengan email tersebut tidak ditemukan dalam sistem." }
+    }
+
+    if (targetUser.is_linked) {
+        return { error: "User sudah terhubung dengan entitas lain." }
     }
 
     // 3. Check if already added
@@ -183,6 +187,9 @@ export async function addStaff(prevState: any, formData: FormData) {
         console.error(insertError)
         return { error: "Gagal menambahkan staff" }
     }
+
+    // 5. Update profile is_linked to true
+    await supabase.from("profiles").update({ is_linked: true }).eq("id", targetUser.id)
 
     revalidatePath("/staff")
     return { success: true }
@@ -231,6 +238,10 @@ export async function removeStaff(staffId: string) { // staffId is the ID from t
 
     // 2. Verify target is in the same entity and NOT the current user
     const { data: targetEntry } = await supabase.from(table).select(`user_id, ${entityIdField}`).eq("id", staffId).single()
+
+    if (!targetEntry) return { error: "Data staff tidak ditemukan" }
+
+    // @ts-ignore
     if (targetEntry.user_id === user.id) {
         return { error: "Anda tidak dapat menghapus diri sendiri" }
     }
@@ -238,6 +249,10 @@ export async function removeStaff(staffId: string) { // staffId is the ID from t
     // 3. Delete
     const { error } = await supabase.from(table).delete().eq("id", staffId)
     if (error) return { error: "Gagal menghapus staff" }
+
+    // 4. Update profile is_linked to false
+    // @ts-ignore
+    await supabase.from("profiles").update({ is_linked: false }).eq("id", targetEntry.user_id)
 
     revalidatePath("/staff")
     return { success: true }
