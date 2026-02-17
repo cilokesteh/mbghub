@@ -58,6 +58,7 @@ export async function updateUser(id: string, formData: any) {
                 full_name: formData.full_name || null,
                 phone: formData.phone || null,
                 role: formData.role,
+                is_active: formData.is_active,
                 updated_at: new Date().toISOString(),
             })
             .eq("id", id)

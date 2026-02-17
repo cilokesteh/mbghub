@@ -16,7 +16,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,8 +27,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
-import { Search, MoreHorizontal, Pencil, Trash2, Users, Shield, Building2, Truck, School, NotebookPen, Landmark, Loader2 } from "lucide-react"
+import { Search, Trash2, Users, Shield, Building2, Truck, School, NotebookPen, Landmark, Loader2, Edit } from "lucide-react"
 import { getUsers, updateUser, deleteUser } from "./actions"
+import { Switch } from "@/components/ui/switch"
 
 interface User {
   id: string
@@ -38,6 +38,7 @@ interface User {
   role: string
   phone: string | null
   avatar_url: string | null
+  is_active: boolean
   created_at: string
 }
 
@@ -70,6 +71,7 @@ export default function UsersPage() {
     full_name: "",
     phone: "",
     role: "",
+    is_active: true,
   })
 
   useEffect(() => {
@@ -124,6 +126,7 @@ export default function UsersPage() {
       full_name: user.full_name || "",
       phone: user.phone || "",
       role: user.role,
+      is_active: user.is_active,
     })
     setIsEditDialogOpen(true)
   }
@@ -149,6 +152,7 @@ export default function UsersPage() {
               full_name: formData.full_name || null,
               phone: formData.phone || null,
               role: formData.role,
+              is_active: formData.is_active,
             }
             : u,
         ),
@@ -327,7 +331,8 @@ export default function UsersPage() {
                   <TableHead>Peran</TableHead>
                   <TableHead>Telepon</TableHead>
                   <TableHead>Bergabung</TableHead>
-                  <TableHead className="w-[70px]"></TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -357,25 +362,19 @@ export default function UsersPage() {
                       <TableCell>{user.phone || <span className="text-muted-foreground">-</span>}</TableCell>
                       <TableCell>{new Date(user.created_at).toLocaleDateString()}</TableCell>
                       <TableCell>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => handleEditClick(user)}>
-                              <Pencil className="h-4 w-4 mr-2" />
-                              Ubah
-                            </DropdownMenuItem>
-                            {currentUserRole === "admin" && (
-                              <DropdownMenuItem onClick={() => handleDeleteClick(user)} className="text-destructive">
-                                <Trash2 className="h-4 w-4 mr-2" />
-                                Hapus
-                              </DropdownMenuItem>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        <Badge variant={user.is_active ? "default" : "secondary"} className={user.is_active ? "bg-green-600 hover:bg-green-600" : ""}>
+                          {user.is_active ? "Aktif" : "Tidak Aktif"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="flex gap-1">
+                        <Button variant="ghost" size="sm" title="Ubah" onClick={() => handleEditClick(user)} className="cursor-pointer">
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        {currentUserRole === "admin" && (
+                          <Button variant="ghost" size="sm" title="Hapus" onClick={() => handleDeleteClick(user)} className="text-destructive hover:text-destructive cursor-pointer">
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))
@@ -430,6 +429,17 @@ export default function UsersPage() {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label htmlFor="active">Status Aktif</Label>
+                <p className="text-sm text-muted-foreground">Aktifkan akses pengguna ini</p>
+              </div>
+              <Switch
+                id="active"
+                checked={formData.is_active}
+                onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
+              />
             </div>
           </div>
           <DialogFooter>
