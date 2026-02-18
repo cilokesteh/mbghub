@@ -10,10 +10,24 @@ export type ProductWithRelations = Product & {
 export type GetProductsResult = {
     products: ProductWithRelations[]
     count: number | null
+    userRole: string | null
 }
 
 export async function getProducts(page: number = 1, pageSize: number = 10): Promise<GetProductsResult> {
     const supabase = await createClient()
+
+    const {
+        data: { user },
+    } = await supabase.auth.getUser()
+
+    let userRole: string | null = null
+
+    if (user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+        if (profile) {
+            userRole = profile.role
+        }
+    }
 
     const start = (page - 1) * pageSize
     const end = start + pageSize - 1
@@ -35,5 +49,6 @@ export async function getProducts(page: number = 1, pageSize: number = 10): Prom
     return {
         products: (products as unknown as ProductWithRelations[]) || [],
         count: count || 0,
+        userRole,
     }
 }

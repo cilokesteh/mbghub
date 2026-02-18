@@ -42,6 +42,8 @@ export default function ProductsPage({
   const products = data?.products || []
   const count = data?.count || 0
   const totalPages = count ? Math.ceil(count / pageSize) : 1
+  const userRole = data?.userRole || ""
+  const shouldHideSupplierCount = ["branch", "central_supervisor", "regional_supervisor"].includes(userRole)
 
   const getPerishabilityColor = (score: number | null) => {
     if (!score) return "bg-muted text-muted-foreground"
@@ -96,7 +98,7 @@ export default function ProductsPage({
                     <TableHead>Kategori</TableHead>
                     <TableHead>Satuan</TableHead>
                     <TableHead>Ketahanan</TableHead>
-                    <TableHead>Pemasok</TableHead>
+                    {!shouldHideSupplierCount && <TableHead>Pemasok</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -133,11 +135,13 @@ export default function ProductsPage({
                           </Badge>
                         </div>
                       </TableCell>
-                      <TableCell>
-                        <span className="text-muted-foreground">
-                          {product.supplier_products?.[0]?.count || 0} pemasok
-                        </span>
-                      </TableCell>
+                      {!shouldHideSupplierCount && (
+                        <TableCell>
+                          <span className="text-muted-foreground">
+                            {product.supplier_products?.[0]?.count || 0} pemasok
+                          </span>
+                        </TableCell>
+                      )}
                     </TableRow>
                   ))}
                 </TableBody>
