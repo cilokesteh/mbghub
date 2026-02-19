@@ -25,6 +25,8 @@ const schoolSchema = z.object({
     district: z.string().optional(),
     city: z.string().optional(),
     province: z.string().optional(),
+    latitude: z.string().min(1, "Latitude harus diisi"),
+    longitude: z.string().min(1, "Longitude harus diisi"),
 })
 
 export async function getSchool(id: string) {
@@ -58,10 +60,9 @@ export async function getSchool(id: string) {
     }
 
     // Parallel fetching for initial data
-    const [branchesRes, provRes, schoolRes] = await Promise.all([
-        supabase.from("branches").select("id, name").eq("is_active", true).order("name"),
+    const [provRes, schoolRes] = await Promise.all([
         supabase.from("provinces").select("id, name").order("name"),
-        supabase.from("schools").select("*").eq("id", id).single()
+        supabase.from("v_schools").select("*").eq("id", id).single()
     ])
 
     const schoolData = schoolRes.data
@@ -84,10 +85,13 @@ export async function getSchool(id: string) {
         }
     }
 
+    // Fetch branches separately as it's not part of the main school data dependency
+    const { data: branchesData } = await supabase.from("branches").select("id, name").eq("is_active", true).order("name")
+
     return {
         userRole,
         hasAccess,
-        branches: branchesRes.data || [],
+        branches: branchesData || [],
         provinces: provRes.data || [],
         school: schoolData,
         cities,
@@ -136,6 +140,8 @@ export async function updateSchool(id: string, prevState: any, formData: FormDat
         district: formData.get("district"),
         city: formData.get("city"),
         province: formData.get("province"),
+        latitude: formData.get("latitude"),
+        longitude: formData.get("longitude"),
     }
 
     const validationResult = schoolSchema.safeParse(rawData)
@@ -163,6 +169,7 @@ export async function updateSchool(id: string, prevState: any, formData: FormDat
                 city: data.city || "",
                 province: data.province || "",
                 country: data.country,
+                coords: `SRID=4326;POINT(${data.longitude} ${data.latitude})`, // Added coords
                 contact_name: data.contact_name || null,
                 contact_phone: data.contact_phone || null,
                 email: data.email || null,

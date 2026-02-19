@@ -12,6 +12,12 @@ import { ArrowLeft, Loader2, MapPin, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { updateBranch, getBranchInitialData, getLocations, deleteBranch } from "./actions"
+import dynamic from "next/dynamic"
+
+const MapPicker = dynamic(() => import("@/components/ui/map-picker"), {
+  ssr: false,
+  loading: () => <div className="h-[300px] w-full bg-muted animate-pulse rounded-md" />
+})
 
 import {
   AlertDialog,
@@ -53,10 +59,15 @@ export default function EditBranchPage({
     country: "Indonesia",
     phone: "",
     email: "",
+    latitude: "-6.2088",
+    longitude: "106.8456",
     timezone: "Asia/Jakarta",
     is_active: true,
     organization_id: "",
   })
+
+  const [mapCenter, setMapCenter] = useState({ lat: -6.2088, lng: 106.8456 })
+  const [isGeocoding, setIsGeocoding] = useState(false)
   const [organizations, setOrganizations] = useState<{ id: string; name: string }[]>([])
   const [userRole, setUserRole] = useState<string | null>(null)
 
@@ -92,10 +103,19 @@ export default function EditBranchPage({
             country: data.branch.country || "Indonesia",
             phone: data.branch.phone || "",
             email: data.branch.email || "",
+            latitude: data.branch.latitude || "-6.2088",
+            longitude: data.branch.longitude || "106.8456",
             timezone: data.branch.timezone || "Asia/Jakarta",
             is_active: data.branch.is_active ?? true,
             organization_id: data.branch.organization_id || "",
           })
+
+          if (data.branch.latitude && data.branch.longitude) {
+            setMapCenter({
+              lat: parseFloat(data.branch.latitude),
+              lng: parseFloat(data.branch.longitude)
+            })
+          }
         }
 
       } catch (err) {
@@ -136,6 +156,45 @@ export default function EditBranchPage({
     const data = await getLocations('subdistrict', districtId)
     if (data) setSubdistricts(data)
   }
+
+  // Auto-update map center based on location selection
+  useEffect(() => {
+    const fetchCoordinates = async () => {
+      if (!formData.province_id && !formData.city_id) return
+
+      setIsGeocoding(true)
+      const queryParts = []
+      if (subdistrictName) queryParts.push(subdistrictName)
+      if (districtName) queryParts.push(districtName)
+      if (cityName) queryParts.push(cityName)
+      if (provinceName) queryParts.push(provinceName)
+      queryParts.push("Indonesia")
+
+      const query = queryParts.join(", ")
+
+      try {
+        const response = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1`)
+        const data = await response.json()
+
+        if (data && data.length > 0) {
+          const lat = parseFloat(data[0].lat)
+          const lon = parseFloat(data[0].lon)
+          setMapCenter({ lat, lng: lon })
+          setFormData(prev => ({ ...prev, latitude: String(lat), longitude: String(lon) }))
+        }
+      } catch (error) {
+        console.error("Geocoding error:", error)
+      } finally {
+        setIsGeocoding(false)
+      }
+    }
+
+    const timer = setTimeout(() => {
+      if (!isLoading) fetchCoordinates()
+    }, 1000)
+
+    return () => clearTimeout(timer)
+  }, [formData.province_id, formData.city_id, formData.district_id, formData.subdistrict_id])
 
 
   const handleDelete = async () => {
@@ -404,11 +463,28 @@ export default function EditBranchPage({
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 />
               </div>
-              <div className="rounded-lg border border-border p-3 bg-muted/50">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <MapPin className="h-4 w-4" />
-                  <span>Koordinat lokasi tidak dapat diubah secara langsung</span>
+              <div className="space-y-2">
+                <Label>Lokasi Peta</Label>
+                <div className="rounded-md border overflow-hidden">
+                  <MapPicker
+                    center={mapCenter}
+                    zoom={15}
+                    onLocationSelect={(lat, lng) => setFormData(prev => ({ ...prev, latitude: String(lat), longitude: String(lng) }))}
+                  />
                 </div>
+                <div className="grid grid-cols-2 gap-4 text-xs text-muted-foreground mt-2">
+                  <div className="flex flex-col">
+                    <span>Latitude:</span>
+                    <span className="font-mono">{parseFloat(formData.latitude).toFixed(6)}</span>
+                    <input type="hidden" name="latitude" value={formData.latitude} />
+                  </div>
+                  <div className="flex flex-col">
+                    <span>Longitude:</span>
+                    <span className="font-mono">{parseFloat(formData.longitude).toFixed(6)}</span>
+                    <input type="hidden" name="longitude" value={formData.longitude} />
+                  </div>
+                </div>
+                {isGeocoding && <p className="text-xs text-yellow-600 animate-pulse">Sedang mencari lokasi...</p>}
               </div>
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">

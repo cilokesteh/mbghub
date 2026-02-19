@@ -24,6 +24,8 @@ const supplierSchema = z.object({
     district: z.string().optional(),
     city: z.string().optional(),
     province: z.string().optional(),
+    latitude: z.string().min(1, "Latitude harus diisi"),
+    longitude: z.string().min(1, "Longitude harus diisi"),
 })
 
 export async function getSupplier(id: string) {
@@ -32,7 +34,7 @@ export async function getSupplier(id: string) {
     // Parallel fetching for initial data
     const [provRes, supplierRes] = await Promise.all([
         supabase.from("provinces").select("id, name").order("name"),
-        supabase.from("suppliers").select("*").eq("id", id).single()
+        supabase.from("v_suppliers").select("*").eq("id", id).single()
     ])
 
     const supplierData = supplierRes.data
@@ -96,6 +98,8 @@ export async function updateSupplier(id: string, prevState: any, formData: FormD
         city_id: formData.get("city_id"),
         province_id: formData.get("province_id"),
         country: formData.get("country"),
+        latitude: formData.get("latitude"),
+        longitude: formData.get("longitude"),
         delivery_radius_km: formData.get("delivery_radius_km"),
         notes: formData.get("notes"),
         is_active: formData.get("is_active") === "true",
@@ -131,6 +135,7 @@ export async function updateSupplier(id: string, prevState: any, formData: FormD
                 city: data.city || "",
                 province: data.province || "",
                 country: data.country,
+                coords: `SRID=4326;POINT(${data.longitude} ${data.latitude})`,
                 delivery_radius_meters: (data.delivery_radius_km || 50) * 1000,
                 notes: data.notes || null,
                 is_active: data.is_active,

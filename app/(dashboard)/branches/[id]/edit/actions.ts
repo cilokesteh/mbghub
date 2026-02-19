@@ -19,6 +19,8 @@ const branchSchema = z.object({
     country: z.string().default("Indonesia"),
     phone: z.string().optional(),
     email: z.string().email("Email tidak valid").optional().or(z.literal("")),
+    latitude: z.string().optional(),
+    longitude: z.string().optional(),
     timezone: z.string().default("Asia/Jakarta"),
     is_active: z.boolean().default(true),
     organization_id: z.string().optional(),
@@ -53,7 +55,7 @@ export async function getBranchInitialData(id: string) {
 
     // Get Branch Data
     const { data: branch, error: branchError } = await supabase
-        .from("branches")
+        .from("v_branches")
         .select("*")
         .eq("id", id)
         .single()
@@ -165,6 +167,8 @@ export async function updateBranch(id: string, prevState: any, formData: FormDat
         country: formData.get("country"),
         phone: formData.get("phone"),
         email: formData.get("email"),
+        latitude: formData.get("latitude"),
+        longitude: formData.get("longitude"),
         timezone: formData.get("timezone"),
         is_active: formData.get("is_active") === "true",
         organization_id: formData.get("organization_id") || undefined,
@@ -234,6 +238,9 @@ export async function updateBranch(id: string, prevState: any, formData: FormDat
                 country: data.country,
                 phone: data.phone,
                 email: data.email,
+                coords: data.longitude && data.latitude
+                    ? `SRID=4326;POINT(${data.longitude} ${data.latitude})`
+                    : undefined,
                 timezone: data.timezone,
                 is_active: data.is_active,
                 organization_id: finalOrganizationId || null, // null if allowed

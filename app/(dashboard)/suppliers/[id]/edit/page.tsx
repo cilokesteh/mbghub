@@ -24,6 +24,12 @@ import {
 } from "@/components/ui/alert-dialog"
 import { getSupplier, updateSupplier, deleteSupplier, getLocations } from "./actions"
 import { useRouter } from "next/navigation"
+import dynamic from "next/dynamic"
+
+const MapPicker = dynamic(() => import("@/components/ui/map-picker"), {
+    ssr: false,
+    loading: () => <div className="h-[300px] w-full bg-muted animate-pulse rounded-md" />
+})
 
 export default function EditSupplierPage({
     params,
@@ -53,11 +59,15 @@ export default function EditSupplierPage({
         city_id: "",
         province_id: "",
         country: "Indonesia",
-        // latitude: "", // Removed as not editable
-        // longitude: "", // Removed as not editable
+        country: "Indonesia",
+        latitude: "-6.2088",
+        longitude: "106.8456",
         delivery_radius_km: "50",
         is_active: true,
     })
+
+    const [mapCenter, setMapCenter] = useState({ lat: -6.2088, lng: 106.8456 })
+    const [isGeocoding, setIsGeocoding] = useState(false)
 
     const updateSupplierWithId = updateSupplier.bind(null, id)
     const [state, formAction] = useActionState(updateSupplierWithId, null)
@@ -85,10 +95,20 @@ export default function EditSupplierPage({
                         district_id: data.supplier.district_id || "",
                         city_id: data.supplier.city_id || "",
                         province_id: data.supplier.province_id || "",
+                        province_id: data.supplier.province_id || "",
                         country: data.supplier.country || "Indonesia",
+                        latitude: data.supplier.latitude || "-6.2088",
+                        longitude: data.supplier.longitude || "106.8456",
                         delivery_radius_km: data.supplier.delivery_radius_meters ? (data.supplier.delivery_radius_meters / 1000).toString() : "50",
                         is_active: data.supplier.is_active ?? true,
                     })
+
+                    if (data.supplier.latitude && data.supplier.longitude) {
+                        setMapCenter({
+                            lat: parseFloat(data.supplier.latitude),
+                            lng: parseFloat(data.supplier.longitude)
+                        })
+                    }
                 }
             } catch (err) {
                 console.error("Failed to fetch initial data", err)
@@ -127,6 +147,45 @@ export default function EditSupplierPage({
         const data = await getLocations('subdistrict', districtId)
         if (data) setSubdistricts(data)
     }
+
+    // Auto-update map center based on location selection
+    useEffect(() => {
+        const fetchCoordinates = async () => {
+            if (!formData.province_id && !formData.city_id) return
+
+            setIsGeocoding(true)
+            const queryParts = []
+            if (subdistrictName) queryParts.push(subdistrictName)
+            if (districtName) queryParts.push(districtName)
+            if (cityName) queryParts.push(cityName)
+            if (provinceName) queryParts.push(provinceName)
+            queryParts.push("Indonesia")
+
+            const query = queryParts.join(", ")
+
+            try {
+                const response = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1`)
+                const data = await response.json()
+
+                if (data && data.length > 0) {
+                    const lat = parseFloat(data[0].lat)
+                    const lon = parseFloat(data[0].lon)
+                    setMapCenter({ lat, lng: lon })
+                    setFormData(prev => ({ ...prev, latitude: String(lat), longitude: String(lon) }))
+                }
+            } catch (error) {
+                console.error("Geocoding error:", error)
+            } finally {
+                setIsGeocoding(false)
+            }
+        }
+
+        const timer = setTimeout(() => {
+            if (!isLoading) fetchCoordinates()
+        }, 1000)
+
+        return () => clearTimeout(timer)
+    }, [formData.province_id, formData.city_id, formData.district_id, formData.subdistrict_id])
 
     const handleDelete = async () => {
         setIsDeleting(true)
@@ -371,11 +430,28 @@ export default function EditSupplierPage({
                                 />
                             </div>
 
-                            <div className="rounded-lg border border-border p-3 bg-muted/50">
-                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                    <MapPin className="h-4 w-4" />
-                                    <span>Koordinat lokasi tidak dapat diubah secara langsung</span>
+                            <div className="space-y-2">
+                                <Label>Lokasi Peta</Label>
+                                <div className="rounded-md border overflow-hidden">
+                                    <MapPicker
+                                        center={mapCenter}
+                                        zoom={15}
+                                        onLocationSelect={(lat, lng) => setFormData(prev => ({ ...prev, latitude: String(lat), longitude: String(lng) }))}
+                                    />
                                 </div>
+                                <div className="grid grid-cols-2 gap-4 text-xs text-muted-foreground mt-2">
+                                    <div className="flex flex-col">
+                                        <span>Latitude:</span>
+                                        <span className="font-mono">{parseFloat(formData.latitude).toFixed(6)}</span>
+                                        <input type="hidden" name="latitude" value={formData.latitude} />
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <span>Longitude:</span>
+                                        <span className="font-mono">{parseFloat(formData.longitude).toFixed(6)}</span>
+                                        <input type="hidden" name="longitude" value={formData.longitude} />
+                                    </div>
+                                </div>
+                                {isGeocoding && <p className="text-xs text-yellow-600 animate-pulse">Sedang mencari lokasi...</p>}
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="delivery_radius_km">Radius Pengiriman (km)</Label>

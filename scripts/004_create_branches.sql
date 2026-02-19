@@ -36,6 +36,14 @@ CREATE TABLE IF NOT EXISTS public.branch_users (
   UNIQUE(branch_id, user_id)
 );
 
+-- View for organizations with latitude and longitude
+CREATE view v_organizations with (security_invoker = on) AS
+SELECT
+  *,
+  ST_Y(coords::geometry) AS latitude,
+  ST_X(coords::geometry) AS longitude
+FROM organizations;
+
 -- Enable RLS
 ALTER TABLE public.branches ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.branch_users ENABLE ROW LEVEL SECURITY;
