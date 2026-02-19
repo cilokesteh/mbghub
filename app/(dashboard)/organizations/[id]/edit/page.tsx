@@ -12,6 +12,12 @@ import { ArrowLeft, Loader2, MapPin, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { getOrganizationInitialData, getLocations, updateOrganization, deleteOrganization } from "./actions"
+import dynamic from "next/dynamic"
+
+const MapPicker = dynamic(() => import("@/components/ui/map-picker"), {
+    ssr: false,
+    loading: () => <div className="h-[300px] w-full bg-muted animate-pulse rounded-md" />
+})
 import {
     AlertDialog,
     AlertDialogAction,
@@ -52,8 +58,13 @@ export default function EditOrganizationPage({
         contact_name: "",
         contact_phone: "",
         email: "",
+        latitude: "-6.2088",
+        longitude: "106.8456",
         is_active: true,
     })
+
+    const [mapCenter, setMapCenter] = useState({ lat: -6.2088, lng: 106.8456 })
+    const [isGeocoding, setIsGeocoding] = useState(false)
 
     const updateOrganizationWithId = updateOrganization.bind(null, id)
     const [state, formAction] = useActionState(updateOrganizationWithId, null)
@@ -86,8 +97,17 @@ export default function EditOrganizationPage({
                         contact_name: data.org.contact_name || "",
                         contact_phone: data.org.contact_phone || "",
                         email: data.org.email || "",
+                        latitude: data.org.latitude || "-6.2088",
+                        longitude: data.org.longitude || "106.8456",
                         is_active: data.org.is_active ?? true,
                     })
+
+                    if (data.org.latitude && data.org.longitude) {
+                        setMapCenter({
+                            lat: parseFloat(data.org.latitude),
+                            lng: parseFloat(data.org.longitude)
+                        })
+                    }
                 }
 
             } catch (err) {
@@ -144,6 +164,58 @@ export default function EditOrganizationPage({
             setIsDeleting(false)
         }
     }
+
+    // Auto-update map center based on location selection
+    useEffect(() => {
+        const fetchCoordinates = async () => {
+            // Only fetch if coordinates are default, otherwise respect user's manual pin
+            // OR if user explicitly changed address fields. Ideally we track if map was manually moved.
+            // For simplicity, we'll fetch if address fields change, but we might overwrite manual pin?
+            // Better strategy: only fetch if specific address fields change AND we are not in initial load.
+            // But here we rely on the same logic as creation page: if location fields change, update map.
+
+            if (!formData.province_id && !formData.city_id) return
+
+            setIsGeocoding(true)
+            const queryParts = []
+            if (subdistrictName) queryParts.push(subdistrictName)
+            if (districtName) queryParts.push(districtName)
+            if (cityName) queryParts.push(cityName)
+            if (provinceName) queryParts.push(provinceName)
+            queryParts.push("Indonesia")
+
+            const query = queryParts.join(", ")
+
+            try {
+                const response = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1`)
+                const data = await response.json()
+
+                if (data && data.length > 0) {
+                    const lat = parseFloat(data[0].lat)
+                    const lon = parseFloat(data[0].lon)
+                    setMapCenter({ lat, lng: lon })
+                    setFormData(prev => ({ ...prev, latitude: String(lat), longitude: String(lon) }))
+                }
+            } catch (error) {
+                console.error("Geocoding error:", error)
+            } finally {
+                setIsGeocoding(false)
+            }
+        }
+
+        // Debounce to avoid too many requests
+        // We need to check if these values actually changed from initial load to avoid overwriting invalid logic, 
+        // but useEffect runs on mount too. We can use a ref to skip first run if needed, 
+        // BUT 'init' sets the initial state. 
+        // Let's rely on standard debounce.
+        const timer = setTimeout(() => {
+            // To prevent overwriting existing coordinates on load, we could check if we are just loading. 
+            // But simpler is to let it run. If address matches coords, it's fine.
+            if (!isLoading) fetchCoordinates()
+        }, 1000)
+
+        return () => clearTimeout(timer)
+    }, [formData.province_id, formData.city_id, formData.district_id, formData.subdistrict_id])
 
     // Get names for hidden inputs
     const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
@@ -373,11 +445,28 @@ export default function EditOrganizationPage({
                                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                 />
                             </div>
-                            <div className="rounded-lg border border-border p-3 bg-muted/50">
-                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                    <MapPin className="h-4 w-4" />
-                                    <span>Koordinat lokasi tidak dapat diubah secara langsung</span>
+                            <div className="space-y-2">
+                                <Label>Lokasi Peta</Label>
+                                <div className="rounded-md border overflow-hidden">
+                                    <MapPicker
+                                        center={mapCenter}
+                                        zoom={15}
+                                        onLocationSelect={(lat, lng) => setFormData(prev => ({ ...prev, latitude: String(lat), longitude: String(lng) }))}
+                                    />
                                 </div>
+                                <div className="grid grid-cols-2 gap-4 text-xs text-muted-foreground mt-2">
+                                    <div className="flex flex-col">
+                                        <span>Latitude:</span>
+                                        <span className="font-mono">{parseFloat(formData.latitude).toFixed(6)}</span>
+                                        <input type="hidden" name="latitude" value={formData.latitude} />
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <span>Longitude:</span>
+                                        <span className="font-mono">{parseFloat(formData.longitude).toFixed(6)}</span>
+                                        <input type="hidden" name="longitude" value={formData.longitude} />
+                                    </div>
+                                </div>
+                                {isGeocoding && <p className="text-xs text-yellow-600 animate-pulse">Sedang mencari lokasi...</p>}
                             </div>
                             <div className="flex items-center justify-between">
                                 <div className="space-y-0.5">

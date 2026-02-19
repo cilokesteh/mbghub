@@ -43,6 +43,14 @@ CREATE TABLE IF NOT EXISTS public.organization_users (
   UNIQUE(organization_id, user_id)
 );
 
+-- View for organizations with latitude and longitude
+CREATE view v_organizations with (security_invoker = on) AS
+SELECT
+  *,
+  ST_Y(coords::geometry) AS latitude,
+  ST_X(coords::geometry) AS longitude
+FROM organizations;
+
 -- Enable RLS
 ALTER TABLE public.organizations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.organization_users ENABLE ROW LEVEL SECURITY;

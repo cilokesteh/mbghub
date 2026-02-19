@@ -20,6 +20,8 @@ const organizationSchema = z.object({
     contact_name: z.string().optional(),
     contact_phone: z.string().optional(),
     email: z.string().email("Email tidak valid").optional().or(z.literal("")),
+    latitude: z.string().optional(),
+    longitude: z.string().optional(),
     is_active: z.boolean().default(true),
 })
 
@@ -27,10 +29,15 @@ export async function getOrganizationInitialData(id: string) {
     const supabase = await createClient()
 
     // Load Organization
-    const { data: org, error: orgError } = await supabase.from("organizations").select("*").eq("id", id).single()
+    const { data: org, error: orgError } = await supabase
+        .from("v_organizations")
+        .select("*")
+        .eq("id", id)
+        .single()
 
     if (orgError || !org) {
-        return { error: "Organization not found" }
+        return { error: orgError.message }
+        //return { error: "Organization not found" }
     }
 
     // Load Provinces
@@ -111,6 +118,8 @@ export async function updateOrganization(id: string, prevState: any, formData: F
         contact_name: formData.get("contact_name"),
         contact_phone: formData.get("contact_phone"),
         email: formData.get("email"),
+        latitude: formData.get("latitude"),
+        longitude: formData.get("longitude"),
         is_active: formData.get("is_active") === "true",
     }
 
@@ -139,6 +148,9 @@ export async function updateOrganization(id: string, prevState: any, formData: F
                 contact_name: data.contact_name,
                 contact_phone: data.contact_phone,
                 email: data.email,
+                coords: data.longitude && data.latitude
+                    ? `SRID=4326;POINT(${data.longitude} ${data.latitude})`
+                    : undefined,
                 is_active: data.is_active,
                 updated_at: new Date().toISOString(),
             })
