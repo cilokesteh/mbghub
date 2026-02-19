@@ -12,6 +12,12 @@ import { ArrowLeft, Loader2, MapPin } from "lucide-react"
 import Link from "next/link"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { getOrganizationInitialData, getLocations, createOrganization } from "./actions"
+import dynamic from "next/dynamic"
+
+const MapPicker = dynamic(() => import("@/components/ui/map-picker"), {
+    ssr: false,
+    loading: () => <div className="h-[300px] w-full bg-muted animate-pulse rounded-md" />
+})
 
 export default function NewOrganizationPage() {
     const router = useRouter()
@@ -25,6 +31,9 @@ export default function NewOrganizationPage() {
     const [subdistricts, setSubdistricts] = useState<{ id: string; name: string }[]>([])
     const [userRole, setUserRole] = useState<string | null>(null)
 
+    const [mapCenter, setMapCenter] = useState({ lat: -6.2088, lng: 106.8456 })
+    const [isGeocoding, setIsGeocoding] = useState(false)
+
     const [formData, setFormData] = useState({
         name: "",
         address: "",
@@ -36,8 +45,8 @@ export default function NewOrganizationPage() {
         contact_name: "",
         contact_phone: "",
         email: "",
-        latitude: "",
-        longitude: "",
+        latitude: "-6.2088",
+        longitude: "106.8456",
         is_active: true,
     })
 
@@ -95,6 +104,46 @@ export default function NewOrganizationPage() {
     const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
     const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
     const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
+
+    // Auto-update map center based on location selection
+    useEffect(() => {
+        const fetchCoordinates = async () => {
+            if (!provinceName && !cityName) return
+
+            setIsGeocoding(true)
+            const queryParts = []
+            if (subdistrictName) queryParts.push(subdistrictName)
+            if (districtName) queryParts.push(districtName)
+            if (cityName) queryParts.push(cityName)
+            if (provinceName) queryParts.push(provinceName)
+            queryParts.push("Indonesia")
+
+            const query = queryParts.join(", ")
+
+            try {
+                const response = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1`)
+                const data = await response.json()
+
+                if (data && data.length > 0) {
+                    const lat = parseFloat(data[0].lat)
+                    const lon = parseFloat(data[0].lon)
+                    setMapCenter({ lat, lng: lon })
+                    setFormData(prev => ({ ...prev, latitude: String(lat), longitude: String(lon) }))
+                }
+            } catch (error) {
+                console.error("Geocoding error:", error)
+            } finally {
+                setIsGeocoding(false)
+            }
+        }
+
+        // Debounce to avoid too many requests if user changes quickly, though selects are usually slow enough.
+        const timer = setTimeout(() => {
+            fetchCoordinates()
+        }, 1000)
+
+        return () => clearTimeout(timer)
+    }, [provinceName, cityName, districtName, subdistrictName])
 
     if (isLoading) {
         return (
@@ -286,33 +335,28 @@ export default function NewOrganizationPage() {
                                     placeholder="yayasan@example.com"
                                 />
                             </div>
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="grid gap-2">
-                                    <Label htmlFor="latitude">Latitude *</Label>
-                                    <Input
-                                        id="latitude"
-                                        name="latitude"
-                                        required
-                                        type="number"
-                                        step="any"
-                                        value={formData.latitude}
-                                        onChange={(e) => setFormData({ ...formData, latitude: e.target.value })}
-                                        placeholder="-6.2088"
+                            <div className="space-y-2">
+                                <Label>Lokasi Peta *</Label>
+                                <div className="rounded-md border overflow-hidden">
+                                    <MapPicker
+                                        center={mapCenter}
+                                        zoom={15}
+                                        onLocationSelect={(lat, lng) => setFormData(prev => ({ ...prev, latitude: String(lat), longitude: String(lng) }))}
                                     />
                                 </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="longitude">Longitude *</Label>
-                                    <Input
-                                        id="longitude"
-                                        name="longitude"
-                                        required
-                                        type="number"
-                                        step="any"
-                                        value={formData.longitude}
-                                        onChange={(e) => setFormData({ ...formData, longitude: e.target.value })}
-                                        placeholder="106.8456"
-                                    />
+                                <div className="grid grid-cols-2 gap-4 text-xs text-muted-foreground mt-2">
+                                    <div className="flex flex-col">
+                                        <span>Latitude:</span>
+                                        <span className="font-mono">{parseFloat(formData.latitude).toFixed(6)}</span>
+                                        <input type="hidden" name="latitude" value={formData.latitude} />
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <span>Longitude:</span>
+                                        <span className="font-mono">{parseFloat(formData.longitude).toFixed(6)}</span>
+                                        <input type="hidden" name="longitude" value={formData.longitude} />
+                                    </div>
                                 </div>
+                                {isGeocoding && <p className="text-xs text-yellow-600 animate-pulse">Sedang mencari lokasi...</p>}
                             </div>
                             <div className="rounded-lg border border-border p-3 bg-muted/50">
                                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
