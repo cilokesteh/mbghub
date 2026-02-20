@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 import { Sidebar } from "@/components/dashboard/sidebar"
 import { Header } from "@/components/dashboard/header"
 import type { Profile } from "@/lib/types/database"
+import { MobileAlert } from "@/components/mobile-alert"
 
 export default async function DashboardLayout({
   children,
@@ -53,6 +54,7 @@ export default async function DashboardLayout({
         <Header user={profile as Profile | null} notifications={notifications || []} />
         <main className="p-6">{children}</main>
       </div>
+      <MobileAlert />
     </div>
   )
 }
