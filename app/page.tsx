@@ -36,18 +36,18 @@ export default function LandingPage() {
             <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl text-balance">
               Manajemen Pemasok Cerdas untuk <span className="text-primary">Operasional Multi-Cabang</span>
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg font-bold text-muted-foreground text-pretty">
+            <p className="mx-auto mt-6 max-w-2xl text-lg text-primary text-pretty">
               Rekomendasi sadar lokasi, pelacakan real-time, dan analisis kinerja. Kurangi kerusakan, pastikan pengiriman tepat waktu,
               dan sederhanakan pengadaan di seluruh lokasi Anda.
             </p>
-            <div className="mt-10 flex items-center justify-center gap-4">
+            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link href="/auth/login">
-                <Button size="lg" className="h-12 px-8 cursor-pointer">
+                <Button size="lg" variant="secondary" className="h-12 px-8 cursor-pointer w-full sm:w-auto">
                   Mulai Uji Coba Gratis
                 </Button>
               </Link>
               <Link href="#features">
-                <Button size="lg" variant="outline" className="h-12 px-8 bg-transparent cursor-pointer">
+                <Button size="lg" variant="default" className="h-12 px-8 cursor-pointer w-full sm:w-auto">
                   Pelajari Lebih Lanjut
                 </Button>
               </Link>
