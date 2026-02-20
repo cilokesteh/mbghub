@@ -57,7 +57,7 @@ export default function SignUpPage() {
 
           <Card className="border-border bg-card">
             <CardHeader className="text-center">
-              <CardTitle className="text-2xl text-foreground">Buat akun</CardTitle>
+              <CardTitle className="text-2xl text-foreground">Membuat Akun</CardTitle>
               <CardDescription className="text-muted-foreground">Mulai dengan MBGHub hari ini</CardDescription>
             </CardHeader>
             <CardContent>

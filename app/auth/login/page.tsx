@@ -45,7 +45,7 @@ export default function LoginPage() {
 
           <Card className="border-border bg-card">
             <CardHeader className="text-center">
-              <CardTitle className="text-2xl text-foreground">Selamat datang kembali</CardTitle>
+              <CardTitle className="text-2xl text-foreground">Selamat Datang</CardTitle>
               <CardDescription className="text-muted-foreground">Masuk ke akun Anda untuk melanjutkan</CardDescription>
             </CardHeader>
             <CardContent>
