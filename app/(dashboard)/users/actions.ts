@@ -169,3 +169,117 @@ export async function createUser(formData: any) {
     revalidatePath("/users")
     return { success: true }
 }
+
+export async function getLinkableEntities(role: string) {
+    const supabase = await createClient()
+
+    // Authorization check
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: "Unauthorized", data: null }
+
+    const { data: adminProfile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (adminProfile?.role !== "admin") return { error: "Permission denied", data: null }
+
+    // Map role to table names
+    const roleMap: Record<string, { entityTable: string, linkTable: string, entityIdField: string }> = {
+        organization: { entityTable: "organizations", linkTable: "organization_users", entityIdField: "organization_id" },
+        branch: { entityTable: "branches", linkTable: "branch_users", entityIdField: "branch_id" },
+        supplier: { entityTable: "suppliers", linkTable: "supplier_users", entityIdField: "supplier_id" },
+        school: { entityTable: "schools", linkTable: "school_users", entityIdField: "school_id" },
+    }
+
+    const mapping = roleMap[role]
+    if (!mapping) {
+        return { error: "Invalid role for linking", data: null }
+    }
+
+    // 1. Get all entities of this type that already have an owner
+    const { data: owners } = await supabase
+        .from(mapping.linkTable)
+        .select(mapping.entityIdField)
+        .eq("role", "owner")
+
+    const ownerEntityIds = owners ? owners.map(o => o[mapping.entityIdField]) : []
+
+    // 2. Query entities, excluding those that already have an owner
+    let query = supabase
+        .from(mapping.entityTable)
+        .select("id, name")
+        .order("name")
+
+    if (ownerEntityIds.length > 0) {
+        query = query.not("id", "in", `(${ownerEntityIds.join(',')})`)
+    }
+
+    const { data, error } = await query
+
+    if (error) {
+        console.error(`Failed to fetch ${mapping.entityTable}:`, error)
+        return { error: `Gagal mengambil data ${formatRole(role)}`, data: null }
+    }
+
+    return { data, error: null }
+}
+
+function formatRole(role: string) {
+    const roleNames: Record<string, string> = {
+        organization: "Yayasan",
+        branch: "SPPG",
+        supplier: "Pemasok",
+        school: "Sekolah",
+    }
+    return roleNames[role] || role
+}
+
+export async function linkUserToEntity(userId: string, entityId: string, role: string) {
+    const supabase = await createClient()
+
+    // Authorization check
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: "Unauthorized" }
+
+    const { data: adminProfile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (adminProfile?.role !== "admin") return { error: "Permission denied" }
+
+    const roleTableMap: Record<string, { table: string, idField: string }> = {
+        organization: { table: "organization_users", idField: "organization_id" },
+        branch: { table: "branch_users", idField: "branch_id" },
+        supplier: { table: "supplier_users", idField: "supplier_id" },
+        school: { table: "school_users", idField: "school_id" },
+    }
+
+    const mapping = roleTableMap[role]
+    if (!mapping) {
+        return { error: "Invalid role for linking" }
+    }
+
+    // Insert into relation table
+    const { error: insertError } = await supabase
+        .from(mapping.table)
+        .insert({
+            user_id: userId,
+            [mapping.idField]: entityId,
+            role: "owner", // By default owner for all new linked users from admin menu
+            is_active: true
+        })
+
+    if (insertError) {
+        console.error("Failed to link user:", insertError)
+        return { error: "Gagal menghubungkan pengguna ke entitas" }
+    }
+
+    // Update profile is_linked
+    const { error: updateError } = await supabase
+        .from("profiles")
+        .update({ is_linked: true, updated_at: new Date().toISOString() })
+        .eq("id", userId)
+
+    if (updateError) {
+        console.error("Failed to update user profile:", updateError)
+        // Note: rollback logic could be here if critical, but simplified for now
+        return { error: "Gagal memperbarui status pengguna" }
+    }
+
+    revalidatePath("/users")
+    return { success: true, error: null }
+}

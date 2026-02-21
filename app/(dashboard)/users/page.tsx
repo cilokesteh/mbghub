@@ -27,8 +27,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
-import { Search, Trash2, Users, Shield, Building2, Truck, School, NotebookPen, Landmark, Loader2, Edit, UserPlus } from "lucide-react"
-import { getUsers, updateUser, deleteUser, createUser } from "./actions"
+import { Search, Trash2, Users, Shield, Building2, Truck, School, NotebookPen, Landmark, Loader2, Edit, UserPlus, Link as LinkIcon } from "lucide-react"
+import { getUsers, updateUser, deleteUser, createUser, getLinkableEntities, linkUserToEntity } from "./actions"
 import { Switch } from "@/components/ui/switch"
 
 interface User {
@@ -65,6 +65,14 @@ export default function UsersPage() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+
+  // Link User state
+  const [isLinkDialogOpen, setIsLinkDialogOpen] = useState(false)
+  const [selectedLinkUser, setSelectedLinkUser] = useState<User | null>(null)
+  const [linkableEntities, setLinkableEntities] = useState<{ id: string, name: string }[]>([])
+  const [selectedEntityId, setSelectedEntityId] = useState<string>("")
+  const [loadingLinkOptions, setLoadingLinkOptions] = useState(false)
+
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -108,7 +116,7 @@ export default function UsersPage() {
       }
     }
     fetchData()
-  }, [])
+  }, [router])
 
   // Filter users
   const filteredUsers = users.filter((user) => {
@@ -216,6 +224,39 @@ export default function UsersPage() {
       alert(res?.error || "Gagal membuat pengguna")
     }
 
+    setLoading(false)
+  }
+
+  const handleOpenLinkDialog = async (user: User) => {
+    setSelectedLinkUser(user)
+    setLinkableEntities([])
+    setSelectedEntityId("")
+    setIsLinkDialogOpen(true)
+    setLoadingLinkOptions(true)
+
+    const res = await getLinkableEntities(user.role)
+    if (res.data) {
+      setLinkableEntities(res.data)
+    } else {
+      alert(res.error || "Gagal memuat opsi tautan")
+    }
+    setLoadingLinkOptions(false)
+  }
+
+  const handleLinkUser = async () => {
+    if (!selectedLinkUser || !selectedEntityId) return
+    setLoading(true)
+
+    const res = await linkUserToEntity(selectedLinkUser.id, selectedEntityId, selectedLinkUser.role)
+
+    if (res.success) {
+      // Refresh list
+      const { users } = await getUsers()
+      if (users) setUsers(users)
+      setIsLinkDialogOpen(false)
+    } else {
+      alert(res.error || "Gagal menautkan pengguna")
+    }
     setLoading(false)
   }
 
@@ -415,6 +456,11 @@ export default function UsersPage() {
                         </Badge>
                       </TableCell>
                       <TableCell className="flex gap-1">
+                        {currentUserRole === "admin" && !user.is_linked && ["organization", "branch", "supplier", "school"].includes(user.role) && (
+                          <Button variant="ghost" size="sm" title="Hubungkan" onClick={() => handleOpenLinkDialog(user)} className="text-blue-600 hover:text-blue-700 cursor-pointer">
+                            <LinkIcon className="h-4 w-4" />
+                          </Button>
+                        )}
                         {currentUserRole === "admin" && !user.is_linked && (
                           <Button variant="ghost" size="sm" title="Ubah" onClick={() => handleEditClick(user)} className="cursor-pointer">
                             <Edit className="h-4 w-4" />
@@ -591,6 +637,64 @@ export default function UsersPage() {
       </Dialog>
 
 
+
+      {/* Link User Dialog */}
+      <Dialog open={isLinkDialogOpen} onOpenChange={setIsLinkDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Hubungkan Pengguna</DialogTitle>
+            <DialogDescription>
+              Hubungkan pengguna <span className="font-semibold">{selectedLinkUser?.full_name || selectedLinkUser?.email}</span> ke entitas <span className="font-semibold capitalize">{selectedLinkUser ? formatRole(selectedLinkUser.role) : ""}</span>.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="entity-select">Pilih {selectedLinkUser ? formatRole(selectedLinkUser.role) : "Entitas"}</Label>
+              {loadingLinkOptions ? (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Memuat pilihan...
+                </div>
+              ) : linkableEntities.length === 0 ? (
+                <div className="text-sm text-muted-foreground p-2 bg-muted rounded-md text-center">
+                  Tidak ada data tersedia.
+                </div>
+              ) : (
+                <Select value={selectedEntityId} onValueChange={setSelectedEntityId}>
+                  <SelectTrigger id="entity-select">
+                    <SelectValue placeholder="Pilih yang akan dihubungkan" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {linkableEntities.map((entity) => (
+                      <SelectItem key={entity.id} value={entity.id}>
+                        {entity.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsLinkDialogOpen(false)}>
+              Batal
+            </Button>
+            <Button
+              onClick={handleLinkUser}
+              disabled={loading || !selectedEntityId || linkableEntities.length === 0}
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Menghubungkan...
+                </>
+              ) : (
+                "Hubungkan"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
