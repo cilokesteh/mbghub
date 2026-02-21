@@ -20,6 +20,7 @@ import {
   Users,
   Box,
   School,
+  UserCog,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
@@ -35,13 +36,13 @@ const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Yayasan", href: "/organizations", icon: Landmark },
   { name: "SPPG", href: "/branches", icon: Building2 },
-  { name: "Pemasok", href: "/suppliers", icon: Truck },
   { name: "Sekolah", href: "/schools", icon: School },
+  { name: "Pemasok", href: "/suppliers", icon: Truck },
   { name: "Produk", href: "/products", icon: Box },
   { name: "Permintaan", href: "/requests", icon: ClipboardList },
   { name: "Pesanan", href: "/orders", icon: ShoppingCart },
   { name: "Analisis", href: "/analytics", icon: BarChart3 },
-  { name: "Karyawan", href: "/staff", icon: Users },
+  { name: "Karyawan", href: "/staff", icon: UserCog },
 ]
 
 const adminNavigation = [
@@ -69,7 +70,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
 
   if (isOrganization) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/branches", "/suppliers", "/products", "/requests", "/orders", "/staff"].includes(item.href),
+      ["/dashboard", "/branches", "/schools", "/suppliers", "/products", "/requests", "/orders", "/staff"].includes(item.href),
     )
   } else if (isSupplier) {
     filteredNavigation = navigation.filter((item) => ["/dashboard"].includes(item.href))
