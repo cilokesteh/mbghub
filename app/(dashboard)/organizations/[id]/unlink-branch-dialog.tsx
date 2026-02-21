@@ -18,9 +18,11 @@ import { unlinkBranch } from "./actions"
 export function UnlinkBranchDialog({
     branchId,
     branchName,
+    onSuccess,
 }: {
     branchId: string
     branchName: string
+    onSuccess?: () => void | Promise<void>
 }) {
     const [open, setOpen] = useState(false)
     const router = useRouter()
@@ -32,8 +34,9 @@ export function UnlinkBranchDialog({
         if (state?.success) {
             setOpen(false)
             router.refresh()
+            if (onSuccess) onSuccess()
         }
-    }, [state, router])
+    }, [state, router, onSuccess])
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>

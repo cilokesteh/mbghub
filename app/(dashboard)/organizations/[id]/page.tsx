@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, use } from "react"
+import { useState, useEffect, use, useCallback } from "react"
 import { notFound, redirect } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -24,37 +24,36 @@ export default function OrganizationDetailPage({
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<OrganizationDetailsError | null>(null)
 
-    useEffect(() => {
-        async function fetchData() {
-            setLoading(true)
-            try {
-                const [orgResult, branchesResult] = await Promise.all([
-                    getOrganizationDetails(id),
-                    getUnlinkedBranches()
-                ])
+    const fetchData = useCallback(async () => {
+        if (!id) return;
+        setLoading(true)
+        try {
+            const [orgResult, branchesResult] = await Promise.all([
+                getOrganizationDetails(id),
+                getUnlinkedBranches()
+            ])
 
-                if ('error' in orgResult && orgResult.error) {
-                    setError(orgResult as OrganizationDetailsError)
-                } else {
-                    setData(orgResult as GetOrganizationDetailsResult)
-                }
-
-                if (branchesResult.data) {
-                    setUnlinkedBranches(branchesResult.data)
-                }
-
-            } catch (err) {
-                console.error("Failed to fetch organization details:", err)
-                setError({ error: "Failed to fetch organization details", code: "NOT_FOUND" }) // Default to NOT_FOUND for safety, or SERVER_ERROR
-            } finally {
-                setLoading(false)
+            if ('error' in orgResult && orgResult.error) {
+                setError(orgResult as OrganizationDetailsError)
+            } else {
+                setData(orgResult as GetOrganizationDetailsResult)
             }
-        }
 
-        if (id) {
-            fetchData()
+            if (branchesResult.data) {
+                setUnlinkedBranches(branchesResult.data)
+            }
+
+        } catch (err) {
+            console.error("Failed to fetch organization details:", err)
+            setError({ error: "Failed to fetch organization details", code: "NOT_FOUND" }) // Default to NOT_FOUND for safety, or SERVER_ERROR
+        } finally {
+            setLoading(false)
         }
     }, [id])
+
+    useEffect(() => {
+        fetchData()
+    }, [fetchData])
 
     if (loading) {
         return (
@@ -162,7 +161,7 @@ export default function OrganizationDetailPage({
                             <CardTitle>Daftar SPPG (Branches)</CardTitle>
                             <CardDescription>Lokasi (SPPG) yang bernaung di bawah yayasan ini</CardDescription>
                         </div>
-                        <LinkBranchDialog organizationId={organization.id} unlinkedBranches={unlinkedBranches} />
+                        <LinkBranchDialog organizationId={organization.id} unlinkedBranches={unlinkedBranches} onSuccess={fetchData} />
                     </CardHeader>
                     <CardContent>
                         {branches && branches.length > 0 ? (
@@ -177,7 +176,7 @@ export default function OrganizationDetailPage({
                                             </div>
                                         </Link>
                                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <UnlinkBranchDialog branchId={branch.id} branchName={branch.name} />
+                                            <UnlinkBranchDialog branchId={branch.id} branchName={branch.name} onSuccess={fetchData} />
                                         </div>
                                     </div>
                                 ))}

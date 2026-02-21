@@ -25,9 +25,11 @@ import { Branch } from "@/lib/types/database"
 export function LinkBranchDialog({
     organizationId,
     unlinkedBranches,
+    onSuccess,
 }: {
     organizationId: string
     unlinkedBranches: Branch[]
+    onSuccess?: () => void | Promise<void>
 }) {
     const [open, setOpen] = useState(false)
     const [openCombobox, setOpenCombobox] = useState(false)
@@ -44,8 +46,9 @@ export function LinkBranchDialog({
             setBranchId("")
             setSearchQuery("")
             router.refresh()
+            if (onSuccess) onSuccess()
         }
-    }, [state, router])
+    }, [state, router, onSuccess])
 
     const filteredBranches = unlinkedBranches
         .filter((branch) =>
