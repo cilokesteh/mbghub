@@ -69,7 +69,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
 
   if (isOrganization) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/schools", "/branches", "/suppliers", "/products", "/requests", "/orders", "/staff"].includes(item.href),
+      ["/dashboard", "/branches", "/suppliers", "/products", "/requests", "/orders", "/staff"].includes(item.href),
     )
   } else if (isSupplier) {
     filteredNavigation = navigation.filter((item) => ["/dashboard"].includes(item.href))
