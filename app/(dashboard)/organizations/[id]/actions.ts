@@ -82,3 +82,19 @@ export async function linkBranch(organizationId: string, _prevState: any, formDa
 
     return { success: true, error: null }
 }
+
+export async function unlinkBranch(branchId: string, _prevState: any) {
+    const supabase = await createClient()
+
+    const { error } = await supabase
+        .from("branches")
+        .update({ organization_id: null })
+        .eq("id", branchId)
+
+    if (error) {
+        console.error("Failed to unlink branch:", error)
+        return { error: "Gagal menghapus tautan SPPG", success: false }
+    }
+
+    return { success: true, error: null }
+}

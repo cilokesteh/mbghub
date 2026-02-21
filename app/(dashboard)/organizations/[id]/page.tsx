@@ -10,6 +10,7 @@ import Link from "next/link"
 import { BackButton } from "@/components/ui/back-button"
 import { getOrganizationDetails, getUnlinkedBranches, type GetOrganizationDetailsResult, type OrganizationDetailsError } from "./actions"
 import { LinkBranchDialog } from "./link-branch-dialog"
+import { UnlinkBranchDialog } from "./unlink-branch-dialog"
 import type { Branch } from "@/lib/types/database"
 
 export default function OrganizationDetailPage({
@@ -167,18 +168,18 @@ export default function OrganizationDetailPage({
                         {branches && branches.length > 0 ? (
                             <div className="space-y-3">
                                 {branches.map((branch) => (
-                                    <Link key={branch.id} href={`/branches/${branch.id}`}>
-                                        <div className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted transition-colors">
-                                            <div className="flex items-center gap-3">
-                                                <Building2 className="h-8 w-8 text-primary/40" />
-                                                <div>
-                                                    <p className="font-medium">{branch.name}</p>
-                                                    <p className="text-xs text-muted-foreground">{branch.city}</p>
-                                                </div>
+                                    <div key={branch.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted transition-colors group">
+                                        <Link href={`/branches/${branch.id}`} className="flex items-center gap-3 flex-1">
+                                            <Building2 className="h-8 w-8 text-primary/40 group-hover:text-primary/60 transition-colors" />
+                                            <div>
+                                                <p className="font-medium group-hover:text-primary transition-colors">{branch.name}</p>
+                                                <p className="text-xs text-muted-foreground">{branch.city}</p>
                                             </div>
-                                            <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                                        </Link>
+                                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <UnlinkBranchDialog branchId={branch.id} branchName={branch.name} />
                                         </div>
-                                    </Link>
+                                    </div>
                                 ))}
                             </div>
                         ) : (
