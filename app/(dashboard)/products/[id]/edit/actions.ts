@@ -29,6 +29,12 @@ export async function getProduct(id: string) {
 export async function updateProduct(id: string, prevState: any, formData: FormData) {
     const supabase = await createClient()
 
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: "Unauthorized" }
+
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (profile?.role !== "admin") return { error: "Permission denied" }
+
     const rawData = {
         name: formData.get("name"),
         sku: formData.get("sku"),
@@ -78,6 +84,12 @@ export async function updateProduct(id: string, prevState: any, formData: FormDa
 
 export async function deleteProduct(id: string) {
     const supabase = await createClient()
+
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: "Unauthorized" }
+
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (profile?.role !== "admin") return { error: "Permission denied" }
     const { error } = await supabase.from("products").delete().eq("id", id)
 
     if (error) {

@@ -72,6 +72,14 @@ export async function assignSupplier(purchaseItemId: string, supplierProductId: 
 export async function getProductDetails(id: string) {
     const supabase = await createClient()
 
+    // Fetch user role
+    const { data: { user } } = await supabase.auth.getUser()
+    let userRole = null
+    if (user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+        if (profile) userRole = profile.role
+    }
+
     // Fetch product details
     const { data: product, error: productError } = await supabase.from("products").select("*").eq("id", id).single()
 
@@ -92,6 +100,7 @@ export async function getProductDetails(id: string) {
     return {
         product,
         supplierProducts: supplierProducts || [],
+        userRole, // Now returning userRole
         error: null
     }
 }

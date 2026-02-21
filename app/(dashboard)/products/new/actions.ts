@@ -18,6 +18,12 @@ const productSchema = z.object({
 export async function createProduct(prevState: any, formData: FormData) {
     const supabase = await createClient()
 
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: "Unauthorized" }
+
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (profile?.role !== "admin") return { error: "Permission denied" }
+
     const rawData = {
         name: formData.get("name"),
         sku: formData.get("sku"),

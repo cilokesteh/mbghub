@@ -29,6 +29,7 @@ export default function ProductDetailPage() {
 
     const [product, setProduct] = useState<any>(null)
     const [supplierProducts, setSupplierProducts] = useState<any[]>([])
+    const [userRole, setUserRole] = useState<string | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
@@ -50,7 +51,8 @@ export default function ProductDetailPage() {
                     setError(result.error)
                 } else {
                     setProduct(result.product)
-                    setSupplierProducts(result.supplierProducts)
+                    setSupplierProducts(result.supplierProducts || [])
+                    setUserRole(result.userRole || null)
                 }
             } catch (err) {
                 setError("Failed to fetch product details")
@@ -126,12 +128,14 @@ export default function ProductDetailPage() {
                         </p>
                     </div>
                 </div>
-                <Link href={`/products/${id}/edit`}>
-                    <Button variant="outline">
-                        <Edit className="mr-2 h-4 w-4" />
-                        Ubah Produk
-                    </Button>
-                </Link>
+                {userRole === "admin" && (
+                    <Link href={`/products/${id}/edit`}>
+                        <Button variant="outline">
+                            <Edit className="mr-2 h-4 w-4" />
+                            Ubah Produk
+                        </Button>
+                    </Link>
+                )}
             </div>
 
             {/* Performance Stats */}

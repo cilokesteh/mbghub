@@ -66,12 +66,14 @@ export default function ProductsPage({
           <h1 className="text-2xl font-bold text-foreground">Produk</h1>
           <p className="text-muted-foreground">Kelola katalog produk Anda</p>
         </div>
-        <Link href="/products/new">
-          <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            Tambah Produk
-          </Button>
-        </Link>
+        {userRole === "admin" && (
+          <Link href="/products/new">
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Tambah Produk
+            </Button>
+          </Link>
+        )}
       </div>
 
       {/* Search */}
@@ -156,13 +158,17 @@ export default function ProductsPage({
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Box className="h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-lg font-medium mb-2">Belum ada produk</h3>
-            <p className="text-muted-foreground text-center mb-4">Mulai dengan menambahkan produk ke katalog Anda</p>
-            <Link href="/products/new">
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Tambah Produk
-              </Button>
-            </Link>
+            <p className="text-muted-foreground text-center mb-4">
+              {userRole === "admin" ? "Mulai dengan menambahkan produk ke katalog Anda" : "Katalog produk kosong"}
+            </p>
+            {userRole === "admin" && (
+              <Link href="/products/new">
+                <Button>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Tambah Produk
+                </Button>
+              </Link>
+            )}
           </CardContent>
         </Card>
       )}
