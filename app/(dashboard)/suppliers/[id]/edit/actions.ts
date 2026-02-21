@@ -87,6 +87,12 @@ export async function getLocations(type: 'city' | 'district' | 'subdistrict', pa
 export async function updateSupplier(id: string, prevState: any, formData: FormData) {
     const supabase = await createClient()
 
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: "Unauthorized" }
+
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (profile?.role !== "admin" && profile?.role !== "supplier") return { error: "Permission denied" }
+
     const rawData = {
         name: formData.get("name"),
         contact_name: formData.get("contact_name"),
@@ -155,6 +161,12 @@ export async function updateSupplier(id: string, prevState: any, formData: FormD
 
 export async function deleteSupplier(id: string) {
     const supabase = await createClient()
+
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: "Unauthorized" }
+
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (profile?.role !== "admin" && profile?.role !== "supplier") return { error: "Permission denied" }
 
     try {
         const { error: deleteError } = await supabase.from("suppliers").delete().eq("id", id)

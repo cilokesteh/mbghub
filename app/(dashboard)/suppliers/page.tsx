@@ -49,12 +49,14 @@ export default function SuppliersPage({
           <h1 className="text-2xl font-bold text-foreground">Pemasok</h1>
           <p className="text-muted-foreground">Kelola jaringan pemasok dan penawaran mereka</p>
         </div>
-        <Link href="/suppliers/new">
-          <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            Tambah Pemasok
-          </Button>
-        </Link>
+        {(data?.userRole === "admin" || data?.userRole === "supplier") && (
+          <Link href="/suppliers/new">
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Tambah Pemasok
+            </Button>
+          </Link>
+        )}
       </div>
 
       {/* Search and filters */}
@@ -137,7 +139,19 @@ export default function SuppliersPage({
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Truck className="h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-lg font-medium mb-2">Belum ada pemasok</h3>
-            <p className="text-muted-foreground text-center mb-4">Mulai dengan menambahkan pemasok pertama Anda</p>
+            <p className="text-muted-foreground text-center mb-4">
+              {(data?.userRole === "admin" || data?.userRole === "supplier")
+                ? "Mulai dengan menambahkan pemasok pertama Anda"
+                : "Daftar pemasok kosong"}
+            </p>
+            {(data?.userRole === "admin" || data?.userRole === "supplier") && (
+              <Link href="/suppliers/new">
+                <Button>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Tambah Pemasok
+                </Button>
+              </Link>
+            )}
           </CardContent>
         </Card>
       )}

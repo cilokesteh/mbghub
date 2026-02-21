@@ -23,6 +23,7 @@ export default function SupplierProductsPage({
     const [supplier, setSupplier] = useState<any>(null)
     const [supplierProducts, setSupplierProducts] = useState<any[]>([])
     const [availableProducts, setAvailableProducts] = useState<any[]>([])
+    const [userRole, setUserRole] = useState<string | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
@@ -37,6 +38,7 @@ export default function SupplierProductsPage({
                 setSupplier(result.supplier)
                 setSupplierProducts(result.supplierProducts || [])
                 setAvailableProducts(result.availableProducts || [])
+                setUserRole(result.userRole || null)
             }
             setLoading(false)
         }
@@ -84,7 +86,9 @@ export default function SupplierProductsPage({
                         </p>
                     </div>
                 </div>
-                <AddProductDialog supplierId={id} availableProducts={availableProducts} />
+                {(userRole === "admin" || userRole === "supplier") && (
+                    <AddProductDialog supplierId={id} availableProducts={availableProducts} />
+                )}
             </div>
 
             <Card>
@@ -103,7 +107,9 @@ export default function SupplierProductsPage({
                                 <TableHead>Kaps. Harian</TableHead>
                                 <TableHead>Waktu Tunggu</TableHead>
                                 <TableHead>Status</TableHead>
-                                <TableHead>Aksi</TableHead>
+                                {(userRole === "admin" || userRole === "supplier") && (
+                                    <TableHead>Aksi</TableHead>
+                                )}
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -132,14 +138,16 @@ export default function SupplierProductsPage({
                                                 {sp.available ? "Tersedia" : "Tidak Tersedia"}
                                             </Badge>
                                         </TableCell>
-                                        <TableCell className="flex gap-1">
-                                            <Button variant="ghost" size="sm" title="Ubah" asChild>
-                                                <Link href={`/suppliers/${id}/products/${sp.id}/edit`}>
-                                                    <Edit className="h-4 w-4" />
-                                                </Link>
-                                            </Button>
-                                            <DeleteProductDialog id={sp.id} supplierId={id} />
-                                        </TableCell>
+                                        {(userRole === "admin" || userRole === "supplier") && (
+                                            <TableCell className="flex gap-1">
+                                                <Button variant="ghost" size="sm" title="Ubah" asChild>
+                                                    <Link href={`/suppliers/${id}/products/${sp.id}/edit`}>
+                                                        <Edit className="h-4 w-4" />
+                                                    </Link>
+                                                </Button>
+                                                <DeleteProductDialog id={sp.id} supplierId={id} />
+                                            </TableCell>
+                                        )}
                                     </TableRow>
                                 ))
                             ) : (

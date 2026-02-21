@@ -74,16 +74,16 @@ export async function createSupplier(prevState: any, formData: FormData) {
     // Get User ID for linking
     const { data: { user } } = await supabase.auth.getUser()
     let userId = user?.id
-
-    // We can also double check role here if needed, but the client also checks.
-    // Ideally, we should fetch role again to be secure, or pass it via hidden input if we trust it (we shouldn't trust it for security).
-    // Safest is to refetch or assume if they are creating they might be a supplier.
-    // Actually, we should fetch the role to decide if we link them.
+    if (!userId) return { error: "Unauthorized" }
 
     let userRole = null;
     if (userId) {
         const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).single()
-        userRole = profile?.role
+        if (profile) userRole = profile.role
+    }
+
+    if (userRole !== "admin" && userRole !== "supplier") {
+        return { error: "Permission denied" }
     }
 
     const rawData = {

@@ -95,12 +95,14 @@ export default function SupplierDetailPage({
             </p>
           </div>
         </div>
-        <Link href={`/suppliers/${id}/edit`}>
-          <Button variant="outline">
-            <Edit className="mr-2 h-4 w-4" />
-            Ubah Pemasok
-          </Button>
-        </Link>
+        {(currentUserRole === "admin" || currentUserRole === "supplier") && (
+          <Link href={`/suppliers/${id}/edit`}>
+            <Button variant="outline">
+              <Edit className="mr-2 h-4 w-4" />
+              Ubah Pemasok
+            </Button>
+          </Link>
+        )}
       </div>
 
       {/* Performance Stats */}
@@ -259,11 +261,13 @@ export default function SupplierDetailPage({
             <CardTitle>Katalog Produk</CardTitle>
             <CardDescription>Produk yang ditawarkan oleh pemasok ini</CardDescription>
           </div>
-          <Link href={`/suppliers/${id}/products`}>
-            <Button variant="outline" size="sm">
-              Kelola Produk
-            </Button>
-          </Link>
+          {(currentUserRole === "admin" || currentUserRole === "supplier") && (
+            <Link href={`/suppliers/${id}/products`}>
+              <Button variant="outline" size="sm">
+                Kelola Produk
+              </Button>
+            </Link>
+          )}
         </CardHeader>
         <CardContent>
           {supplierProducts && supplierProducts.length > 0 ? (

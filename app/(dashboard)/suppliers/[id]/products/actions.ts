@@ -6,6 +6,12 @@ import { revalidatePath } from "next/cache"
 export async function addProduct(supplierId: string, prevState: any, formData: FormData) {
     const supabase = await createClient()
 
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: "Unauthorized" }
+
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (profile?.role !== "admin" && profile?.role !== "supplier") return { error: "Permission denied" }
+
     const productId = formData.get("productId") as string
     const price = formData.get("price")
     const minOrderQty = formData.get("minOrderQty")
@@ -41,6 +47,12 @@ export async function addProduct(supplierId: string, prevState: any, formData: F
 
 export async function deleteProduct(id: string, supplierId: string) {
     const supabase = await createClient()
+
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: "Unauthorized" }
+
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (profile?.role !== "admin" && profile?.role !== "supplier") return { error: "Permission denied" }
 
     try {
         const { error } = await supabase.from("supplier_products").delete().eq("id", id)
@@ -93,10 +105,18 @@ export async function getSupplierProductsPageData(supplierId: string) {
         const existingProductIds = new Set(supplierProducts?.map((sp) => sp.product_id))
         const availableProducts = allProducts?.filter((p) => !existingProductIds.has(p.id)) || []
 
+        const { data: { user } } = await supabase.auth.getUser()
+        let userRole = null
+        if (user) {
+            const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+            if (profile) userRole = profile.role
+        }
+
         return {
             supplier,
             supplierProducts: supplierProducts || [],
             availableProducts,
+            userRole,
         }
     } catch (error: any) {
         console.error("Error fetching supplier products page data:", error)
