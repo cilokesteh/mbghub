@@ -7,6 +7,7 @@ export type GetBranchesResult = {
     branches: Branch[]
     count: number | null
     userCounts: Record<string, number>
+    currentUserRole: string | undefined
 }
 
 export async function getBranches(page: number = 1, pageSize: number = 9): Promise<GetBranchesResult> {
@@ -63,9 +64,16 @@ export async function getBranches(page: number = 1, pageSize: number = 9): Promi
             {} as Record<string, number>,
         ) || {}
 
+    let currentUserRole = undefined
+    if (user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+        currentUserRole = profile?.role
+    }
+
     return {
         branches: branches || [],
         count: count || 0,
         userCounts: branchUserCounts,
+        currentUserRole
     }
 }

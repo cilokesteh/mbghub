@@ -83,12 +83,14 @@ export default function BranchDetailPage({
             </p>
           </div>
         </div>
-        <Link href={`/branches/${id}/edit`}>
-          <Button variant="outline">
-            <Edit className="mr-2 h-4 w-4" />
-            Ubah Cabang
-          </Button>
-        </Link>
+        {currentUserRole !== "organization" && (
+          <Link href={`/branches/${id}/edit`}>
+            <Button variant="outline">
+              <Edit className="mr-2 h-4 w-4" />
+              Ubah Cabang
+            </Button>
+          </Link>
+        )}
       </div>
 
       {/* Stats */}

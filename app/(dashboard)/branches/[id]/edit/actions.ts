@@ -152,6 +152,10 @@ export async function updateBranch(id: string, prevState: any, formData: FormDat
 
     const userRole = profile?.role
 
+    if (userRole === "organization") {
+        return { error: "Organization users cannot edit branches" }
+    }
+
     // 3. Extract and validate form data
     const rawData: any = {
         name: formData.get("name"),

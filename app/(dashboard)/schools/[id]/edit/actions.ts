@@ -121,6 +121,15 @@ export async function getLocations(type: 'city' | 'district' | 'subdistrict', pa
 export async function updateSchool(id: string, prevState: any, formData: FormData) {
     const supabase = await createClient()
 
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) {
+        return { error: "User not authenticated" }
+    }
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (profile?.role === "organization") {
+        return { error: "Organization users cannot edit schools" }
+    }
+
     const rawData = {
         name: formData.get("name"),
         branch_id: formData.get("branch_id"),
@@ -191,6 +200,14 @@ export async function updateSchool(id: string, prevState: any, formData: FormDat
 
 export async function deleteSchool(id: string) {
     const supabase = await createClient()
+
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+        if (profile?.role === "organization") {
+            return { error: "Organization users cannot delete schools" }
+        }
+    }
 
     try {
         const { error: deleteError } = await supabase.from("schools").delete().eq("id", id)

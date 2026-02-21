@@ -44,6 +44,10 @@ export async function createBranch(prevState: any, formData: FormData) {
 
     const userRole = profile?.role
 
+    if (userRole === "organization") {
+        return { error: "Organization users cannot create branches" }
+    }
+
     // 3. Extract and validate form data
     const rawData: any = {
         name: formData.get("name"),

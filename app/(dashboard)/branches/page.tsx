@@ -42,6 +42,7 @@ export default function BranchesPage({
   const count = data?.count || 0
   const branchUserCounts = data?.userCounts || {}
   const totalPages = count ? Math.ceil(count / pageSize) : 1
+  const currentUserRole = data?.currentUserRole
 
   return (
     <div className="space-y-6">
@@ -50,12 +51,14 @@ export default function BranchesPage({
           <h1 className="text-2xl font-bold text-foreground">SPPG</h1>
           <p className="text-muted-foreground">Kelola lokasi restoran dan detailnya</p>
         </div>
-        <Link href="/branches/new">
-          <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            Tambah SPPG
-          </Button>
-        </Link>
+        {currentUserRole !== "organization" && (
+          <Link href="/branches/new">
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Tambah SPPG
+            </Button>
+          </Link>
+        )}
       </div>
 
       {loading ? (
@@ -125,12 +128,14 @@ export default function BranchesPage({
             <Building2 className="h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-lg font-medium mb-2">Belum ada SPPG</h3>
             <p className="text-muted-foreground text-center mb-4">Mulai dengan menambahkan lokasi SPPG pertama Anda</p>
-            <Link href="/branches/new">
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Tambah SPPG
-              </Button>
-            </Link>
+            {currentUserRole !== "organization" && (
+              <Link href="/branches/new">
+                <Button>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Tambah SPPG
+                </Button>
+              </Link>
+            )}
           </CardContent>
         </Card>
       )}

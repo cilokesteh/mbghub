@@ -83,12 +83,14 @@ export default function SchoolDetailPage({
                         </p>
                     </div>
                 </div>
-                <Link href={`/schools/${id}/edit`}>
-                    <Button variant="outline">
-                        <Edit className="mr-2 h-4 w-4" />
-                        Ubah Sekolah
-                    </Button>
-                </Link>
+                {currentUserRole !== "organization" && (
+                    <Link href={`/schools/${id}/edit`}>
+                        <Button variant="outline">
+                            <Edit className="mr-2 h-4 w-4" />
+                            Ubah Sekolah
+                        </Button>
+                    </Link>
+                )}
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">

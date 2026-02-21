@@ -10,6 +10,7 @@ export type SchoolWithBranch = School & {
 export type GetSchoolsResult = {
     schools: SchoolWithBranch[]
     count: number | null
+    currentUserRole: string | undefined
 }
 
 export async function getSchools(page: number = 1, pageSize: number = 9): Promise<GetSchoolsResult> {
@@ -21,10 +22,13 @@ export async function getSchools(page: number = 1, pageSize: number = 9): Promis
     // Fetch user profile to check role
     const { data: { user } } = await supabase.auth.getUser()
     let branchId = null
+    let currentUserRole = undefined
 
     if (user) {
         const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-        if (profile?.role === "branch") {
+        currentUserRole = profile?.role
+
+        if (currentUserRole === "branch") {
             const { data: branchUser } = await supabase
                 .from("branch_users")
                 .select("branch_id")
@@ -35,12 +39,13 @@ export async function getSchools(page: number = 1, pageSize: number = 9): Promis
             if (!branchUser?.branch_id) {
                 return {
                     schools: [],
-                    count: 0
+                    count: 0,
+                    currentUserRole
                 }
             }
 
             branchId = branchUser.branch_id
-        } else if (profile?.role === "organization") {
+        } else if (currentUserRole === "organization") {
             // Get organization ID
             const { data: orgUser } = await supabase
                 .from("organization_users")
@@ -51,7 +56,8 @@ export async function getSchools(page: number = 1, pageSize: number = 9): Promis
             if (!orgUser?.organization_id) {
                 return {
                     schools: [],
-                    count: 0
+                    count: 0,
+                    currentUserRole
                 }
             }
 
@@ -64,7 +70,8 @@ export async function getSchools(page: number = 1, pageSize: number = 9): Promis
             if (!branches || branches.length === 0) {
                 return {
                     schools: [],
-                    count: 0
+                    count: 0,
+                    currentUserRole
                 }
             }
 
@@ -82,6 +89,7 @@ export async function getSchools(page: number = 1, pageSize: number = 9): Promis
             return {
                 schools: (schools as unknown as SchoolWithBranch[]) || [],
                 count: count || 0,
+                currentUserRole
             }
         }
     }
@@ -102,5 +110,6 @@ export async function getSchools(page: number = 1, pageSize: number = 9): Promis
     return {
         schools: (schools as unknown as SchoolWithBranch[]) || [],
         count: count || 0,
+        currentUserRole
     }
 }

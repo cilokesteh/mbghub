@@ -92,6 +92,10 @@ export async function createSchool(prevState: any, formData: FormData) {
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
     const userRole = profile?.role
 
+    if (userRole === "organization") {
+        return { error: "Organization users cannot create schools" }
+    }
+
     const rawData = {
         name: formData.get("name"),
         branch_id: formData.get("branch_id"),

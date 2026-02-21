@@ -40,6 +40,7 @@ export default function SchoolsPage({
     const schools = data?.schools || []
     const count = data?.count || 0
     const totalPages = count ? Math.ceil(count / pageSize) : 1
+    const currentUserRole = data?.currentUserRole
 
     return (
         <div className="space-y-6">
@@ -48,12 +49,14 @@ export default function SchoolsPage({
                     <h1 className="text-2xl font-bold text-foreground">Sekolah</h1>
                     <p className="text-muted-foreground">Kelola data sekolah dalam jaringan</p>
                 </div>
-                <Link href="/schools/new">
-                    <Button>
-                        <Plus className="mr-2 h-4 w-4" />
-                        Tambah Sekolah
-                    </Button>
-                </Link>
+                {currentUserRole !== "organization" && (
+                    <Link href="/schools/new">
+                        <Button>
+                            <Plus className="mr-2 h-4 w-4" />
+                            Tambah Sekolah
+                        </Button>
+                    </Link>
+                )}
             </div>
 
             {loading ? (
@@ -117,12 +120,14 @@ export default function SchoolsPage({
                         <School className="h-12 w-12 text-muted-foreground mb-4" />
                         <h3 className="text-lg font-medium mb-2">Belum ada Sekolah</h3>
                         <p className="text-muted-foreground text-center mb-4">Mulai dengan menambahkan sekolah pertama Anda</p>
-                        <Link href="/schools/new">
-                            <Button>
-                                <Plus className="mr-2 h-4 w-4" />
-                                Tambah Sekolah
-                            </Button>
-                        </Link>
+                        {currentUserRole !== "organization" && (
+                            <Link href="/schools/new">
+                                <Button>
+                                    <Plus className="mr-2 h-4 w-4" />
+                                    Tambah Sekolah
+                                </Button>
+                            </Link>
+                        )}
                     </CardContent>
                 </Card>
             )}
