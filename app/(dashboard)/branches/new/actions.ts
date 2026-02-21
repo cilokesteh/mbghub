@@ -131,7 +131,6 @@ export async function createBranch(prevState: any, formData: FormData) {
         }
 
         // 6. Link user to branch
-        // Logic from original file: check if userRole is one of branch roles
         const isBranchRole = userRole === "branch"
         if (isBranchRole && newBranch) {
             const { error: userError } = await supabase.from("branch_users").insert({
@@ -142,6 +141,9 @@ export async function createBranch(prevState: any, formData: FormData) {
             if (userError) {
                 console.error("Error linking user to branch:", userError)
                 // We don't fail the whole request here, but might want to log it
+            } else {
+                // Update profile is_linked to true
+                await supabase.from("profiles").update({ is_linked: true }).eq("id", user.id)
             }
         }
 

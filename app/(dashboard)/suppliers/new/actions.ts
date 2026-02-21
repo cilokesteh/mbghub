@@ -163,6 +163,9 @@ export async function createSupplier(prevState: any, formData: FormData) {
             if (userError) {
                 console.error("Error linking user to supplier:", userError)
                 // We log but don't fail the whole request, although strictly we should ensure consistency.
+            } else {
+                // Update profile is_linked to true
+                await supabase.from("profiles").update({ is_linked: true }).eq("id", userId)
             }
         }
 

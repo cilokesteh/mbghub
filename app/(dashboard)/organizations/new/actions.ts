@@ -147,6 +147,9 @@ export async function createOrganization(prevState: any, formData: FormData) {
             if (userError) {
                 console.error("Error linking user to organization:", userError)
                 // We don't fail the whole request here, but we log it.
+            } else {
+                // Update profile is_linked to true
+                await supabase.from("profiles").update({ is_linked: true }).eq("id", user.id)
             }
         }
 
