@@ -44,3 +44,41 @@ export async function getOrganizationDetails(id: string): Promise<GetOrganizatio
         currentUserRole: profile?.role,
     }
 }
+
+export async function getUnlinkedBranches() {
+    const supabase = await createClient()
+
+    const { data, error } = await supabase
+        .from("branches")
+        .select("*")
+        .is("organization_id", null)
+        .order("name")
+
+    if (error) {
+        console.error("Failed to fetch unlinked branches:", error)
+        return { error: "Gagal mengambil data SPPG yang tersedia", data: null }
+    }
+
+    return { data, error: null }
+}
+
+export async function linkBranch(organizationId: string, _prevState: any, formData: FormData) {
+    const supabase = await createClient()
+    const branchId = formData.get("branchId") as string
+
+    if (!branchId) {
+        return { error: "Silakan pilih SPPG", success: false }
+    }
+
+    const { error } = await supabase
+        .from("branches")
+        .update({ organization_id: organizationId })
+        .eq("id", branchId)
+
+    if (error) {
+        console.error("Failed to link branch:", error)
+        return { error: "Gagal menautkan SPPG", success: false }
+    }
+
+    return { success: true, error: null }
+}

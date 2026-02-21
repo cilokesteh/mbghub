@@ -8,7 +8,9 @@ import { Badge } from "@/components/ui/badge"
 import { ArrowRight, Building2, MapPin, Phone, Mail, Users, Edit, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { BackButton } from "@/components/ui/back-button"
-import { getOrganizationDetails, type GetOrganizationDetailsResult, type OrganizationDetailsError } from "./actions"
+import { getOrganizationDetails, getUnlinkedBranches, type GetOrganizationDetailsResult, type OrganizationDetailsError } from "./actions"
+import { LinkBranchDialog } from "./link-branch-dialog"
+import type { Branch } from "@/lib/types/database"
 
 export default function OrganizationDetailPage({
     params,
@@ -17,6 +19,7 @@ export default function OrganizationDetailPage({
 }) {
     const { id } = use(params)
     const [data, setData] = useState<GetOrganizationDetailsResult | null>(null)
+    const [unlinkedBranches, setUnlinkedBranches] = useState<Branch[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<OrganizationDetailsError | null>(null)
 
@@ -24,12 +27,21 @@ export default function OrganizationDetailPage({
         async function fetchData() {
             setLoading(true)
             try {
-                const result = await getOrganizationDetails(id)
-                if ('error' in result) {
-                    setError(result)
+                const [orgResult, branchesResult] = await Promise.all([
+                    getOrganizationDetails(id),
+                    getUnlinkedBranches()
+                ])
+
+                if ('error' in orgResult && orgResult.error) {
+                    setError(orgResult as OrganizationDetailsError)
                 } else {
-                    setData(result)
+                    setData(orgResult as GetOrganizationDetailsResult)
                 }
+
+                if (branchesResult.data) {
+                    setUnlinkedBranches(branchesResult.data)
+                }
+
             } catch (err) {
                 console.error("Failed to fetch organization details:", err)
                 setError({ error: "Failed to fetch organization details", code: "NOT_FOUND" }) // Default to NOT_FOUND for safety, or SERVER_ERROR
@@ -144,9 +156,12 @@ export default function OrganizationDetailPage({
 
                 {/* Linked Branches (SPPG) */}
                 <Card>
-                    <CardHeader>
-                        <CardTitle>Daftar SPPG (Branches)</CardTitle>
-                        <CardDescription>Lokasi (SPPG) yang bernaung di bawah yayasan ini</CardDescription>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <div className="space-y-1">
+                            <CardTitle>Daftar SPPG (Branches)</CardTitle>
+                            <CardDescription>Lokasi (SPPG) yang bernaung di bawah yayasan ini</CardDescription>
+                        </div>
+                        <LinkBranchDialog organizationId={organization.id} unlinkedBranches={unlinkedBranches} />
                     </CardHeader>
                     <CardContent>
                         {branches && branches.length > 0 ? (
@@ -170,11 +185,6 @@ export default function OrganizationDetailPage({
                             <div className="text-center py-6">
                                 <Building2 className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
                                 <p className="text-sm text-muted-foreground">Belum ada SPPG yang terhubung</p>
-                                <Link href="/branches/new">
-                                    <Button variant="link" size="sm">
-                                        Tambah SPPG Baru
-                                    </Button>
-                                </Link>
                             </div>
                         )}
                     </CardContent>
