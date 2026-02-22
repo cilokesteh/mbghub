@@ -52,3 +52,22 @@ export async function getProducts(page: number = 1, pageSize: number = 10): Prom
         userRole,
     }
 }
+
+export async function getProductStats() {
+    const supabase = await createClient()
+
+    const { data: products } = await supabase
+        .from("products")
+        .select("id, category, perishability_score")
+        .eq("is_active", true)
+
+    const total = products?.length || 0
+
+    const categories = new Set(products?.map(p => p.category).filter(Boolean))
+    const totalCategories = categories.size
+
+    const highRisk = products?.filter(p => (p.perishability_score || 0) >= 8).length || 0
+    const lowRisk = products?.filter(p => (p.perishability_score || 0) <= 4).length || 0
+
+    return { total, totalCategories, highRisk, lowRisk }
+}
