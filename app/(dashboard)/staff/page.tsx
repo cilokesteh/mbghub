@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { getStaff, addStaff, removeStaff, updateStaff } from "./actions"
+import { getStaff, getStaffStats, addStaff, removeStaff, updateStaff } from "./actions"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
     Table,
@@ -28,7 +29,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { Trash2, Pencil, Loader2, UserPlus } from "lucide-react"
+import { Trash2, Pencil, Loader2, UserPlus, Users, Search, Briefcase, Car } from "lucide-react"
 import { useToast } from "@/components/ui/use-toast"
 import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
@@ -49,9 +50,12 @@ interface StaffMember {
 
 export default function StaffPage() {
     const [staff, setStaff] = useState<StaffMember[]>([])
+    const [stats, setStats] = useState({ total: 0, active: 0, managers: 0, drivers: 0 })
     const [currentUserRole, setCurrentUserRole] = useState<string | null>(null)
     const [currentUserId, setCurrentUserId] = useState<string | null>(null)
     const [loading, setLoading] = useState(true)
+    const [search, setSearch] = useState("")
+
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
     const [isSubmitLoading, setIsSubmitLoading] = useState(false)
     const { toast } = useToast()
@@ -68,7 +72,10 @@ export default function StaffPage() {
 
     const fetchStaff = async () => {
         setLoading(true)
-        const result = await getStaff()
+        const [result, statsResult] = await Promise.all([
+            getStaff(),
+            getStaffStats()
+        ])
         if (result.error) {
             toast({
                 title: "Error",
@@ -79,6 +86,7 @@ export default function StaffPage() {
             setStaff(result.staff as StaffMember[])
             setCurrentUserRole(result.currentUserRole)
             setCurrentUserId(result.currentUserId)
+            setStats(statsResult)
         }
         setLoading(false)
     }
@@ -86,6 +94,12 @@ export default function StaffPage() {
     useEffect(() => {
         fetchStaff()
     }, [])
+
+    const filteredStaff = staff.filter((member) =>
+        member?.user?.full_name?.toLowerCase().includes(search.toLowerCase()) ||
+        member?.user?.email?.toLowerCase().includes(search.toLowerCase()) ||
+        member?.user?.phone?.toLowerCase().includes(search.toLowerCase())
+    )
 
     const handleAddStaff = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -161,19 +175,11 @@ export default function StaffPage() {
 
     const isOwner = currentUserRole === "owner"
 
-    if (loading) {
-        return (
-            <div className="flex items-center justify-center h-screen">
-                <Loader2 className="h-8 w-8 animate-spin" />
-            </div>
-        )
-    }
-
     return (
-        <div className="p-6 space-y-6">
+        <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Karyawan</h1>
+                    <h1 className="text-3xl font-bold tracking-tight text-foreground">Karyawan</h1>
                     <p className="text-muted-foreground">Kelola karyawan dan hak akses mereka.</p>
                 </div>
                 {isOwner && (
@@ -184,77 +190,140 @@ export default function StaffPage() {
                 )}
             </div>
 
-            <div className="bg-white rounded-lg border shadow-sm">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Nama</TableHead>
-                            <TableHead>Email</TableHead>
-                            <TableHead>No. Telepon</TableHead>
-                            <TableHead>Role</TableHead>
-                            <TableHead>Bergabung Pada</TableHead>
-                            <TableHead>Status</TableHead>
-                            {isOwner && <TableHead>Aksi</TableHead>}
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {staff.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={isOwner ? 6 : 5} className="text-center py-8 text-muted-foreground">
-                                    Belum ada karyawan yang terdaftar.
-                                </TableCell>
-                            </TableRow>
-                        ) : (
-                            staff.map((member) => (
-                                <TableRow key={member.id}>
-                                    <TableCell className="font-medium">{member.user.full_name || "-"}</TableCell>
-                                    <TableCell>{member.user.email}</TableCell>
-                                    <TableCell>{member.user.phone || "-"}</TableCell>
-                                    <TableCell>
-                                        <Badge variant={member.role === "owner" ? "default" : "secondary"}>
-                                            {member.role === "owner" ? "Pemilik" : member.role === "manager" ? "Manajer" : member.role === "staff" ? "Staf" : "Supir"}
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell>{new Date(member.created_at).toLocaleDateString("id-ID")}</TableCell>
-                                    <TableCell>
-                                        <Badge variant={member.is_active ? "default" : "secondary"} className={member.is_active ? "bg-green-600 hover:bg-green-600" : ""}>
-                                            {member.is_active ? "Aktif" : "Tidak Aktif"}
-                                        </Badge>
-                                    </TableCell>
-                                    {isOwner && (
-                                        <TableCell className="flex gap-1">
-                                            {member.user.id !== currentUserId && (
-                                                <>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="cursor-pointer"
-                                                        onClick={() => {
-                                                            setEditingStaff(member)
-                                                            setNewRole(member.role)
-                                                            setNewStatus(member.is_active)
-                                                        }}
-                                                    >
-                                                        <Pencil className="h-4 w-4" />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="text-destructive hover:text-destructive cursor-pointer"
-                                                        onClick={() => setDeletingStaff(member)}
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </Button>
-                                                </>
-                                            )}
-                                        </TableCell>
-                                    )}
-                                </TableRow>
-                            ))
-                        )}
-                    </TableBody>
-                </Table>
+            <div className="grid gap-4 md:grid-cols-4">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">Total Karyawan</CardTitle>
+                        <Users className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{stats.total}</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">Karyawan Aktif</CardTitle>
+                        <Users className="h-4 w-4 text-emerald-500" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{stats.active}</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">Total Manajer</CardTitle>
+                        <Briefcase className="h-4 w-4 text-amber-500" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{stats.managers}</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">Total Supir</CardTitle>
+                        <Car className="h-4 w-4 text-blue-500" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{stats.drivers}</div>
+                    </CardContent>
+                </Card>
             </div>
+
+            <Card>
+                <CardHeader>
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        <CardTitle>Semua Karyawan</CardTitle>
+                        <div className="relative">
+                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                placeholder="Cari karyawan..."
+                                className="pl-8 w-[250px]"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                            />
+                        </div>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    {loading ? (
+                        <div className="flex justify-center items-center py-12">
+                            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                        </div>
+                    ) : (
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Nama</TableHead>
+                                    <TableHead>Email</TableHead>
+                                    <TableHead>No. Telepon</TableHead>
+                                    <TableHead>Role</TableHead>
+                                    <TableHead>Bergabung Pada</TableHead>
+                                    <TableHead>Status</TableHead>
+                                    {isOwner && <TableHead>Aksi</TableHead>}
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {filteredStaff.length === 0 ? (
+                                    <TableRow>
+                                        <TableCell colSpan={isOwner ? 7 : 6} className="text-center py-8 text-muted-foreground">
+                                            {search ? "Pencarian tidak menemukan karyawan satupun." : "Belum ada karyawan yang terdaftar."}
+                                        </TableCell>
+                                    </TableRow>
+                                ) : (
+                                    filteredStaff.map((member) => (
+                                        <TableRow key={member.id}>
+                                            <TableCell className="font-medium text-base">{member.user.full_name || "-"}</TableCell>
+                                            <TableCell>{member.user.email}</TableCell>
+                                            <TableCell>{member.user.phone || "-"}</TableCell>
+                                            <TableCell>
+                                                <Badge variant={member.role === "owner" ? "default" : "secondary"}>
+                                                    {member.role === "owner" ? "Pemilik" : member.role === "manager" ? "Manajer" : member.role === "staff" ? "Staf" : "Supir"}
+                                                </Badge>
+                                            </TableCell>
+                                            <TableCell>{new Date(member.created_at).toLocaleDateString("id-ID")}</TableCell>
+                                            <TableCell>
+                                                <Badge variant={member.is_active ? "default" : "secondary"} className={member.is_active ? "bg-green-600 hover:bg-green-600" : ""}>
+                                                    {member.is_active ? "Aktif" : "Tidak Aktif"}
+                                                </Badge>
+                                            </TableCell>
+                                            {isOwner && (
+                                                <TableCell className="flex gap-1">
+                                                    {member.user.id !== currentUserId && (
+                                                        <>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                className="cursor-pointer"
+                                                                title="Edit"
+                                                                onClick={() => {
+                                                                    setEditingStaff(member)
+                                                                    setNewRole(member.role)
+                                                                    setNewStatus(member.is_active)
+                                                                }}
+                                                            >
+                                                                <Pencil className="h-4 w-4" />
+                                                            </Button>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                className="text-destructive hover:text-destructive cursor-pointer"
+                                                                title="Hapus"
+                                                                onClick={() => setDeletingStaff(member)}
+                                                            >
+                                                                <Trash2 className="h-4 w-4" />
+                                                            </Button>
+                                                        </>
+                                                    )}
+                                                </TableCell>
+                                            )}
+                                        </TableRow>
+                                    ))
+                                )}
+                            </TableBody>
+                        </Table>
+                    )}
+                </CardContent>
+            </Card>
 
             {/* Add Staff Dialog */}
             <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
@@ -376,3 +445,4 @@ export default function StaffPage() {
         </div>
     )
 }
+

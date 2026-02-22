@@ -318,3 +318,45 @@ export async function updateStaff(staffId: string, newRole: string, isActive: bo
     revalidatePath("/staff")
     return { success: true }
 }
+
+export async function getStaffStats() {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) return { total: 0, active: 0, managers: 0, drivers: 0 }
+
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (!profile) return { total: 0, active: 0, managers: 0, drivers: 0 }
+
+    let table = ""
+    let entityIdField = ""
+    let entityId = ""
+
+    if (profile.role === "branch") {
+        const { data } = await supabase.from("branch_users").select("branch_id").eq("user_id", user.id).single()
+        if (data) { table = "branch_users"; entityIdField = "branch_id"; entityId = data.branch_id }
+    } else if (profile.role === "organization") {
+        const { data } = await supabase.from("organization_users").select("organization_id").eq("user_id", user.id).single()
+        if (data) { table = "organization_users"; entityIdField = "organization_id"; entityId = data.organization_id }
+    } else if (profile.role === "school") {
+        const { data } = await supabase.from("school_users").select("school_id").eq("user_id", user.id).single()
+        if (data) { table = "school_users"; entityIdField = "school_id"; entityId = data.school_id }
+    } else if (profile.role === "supplier") {
+        const { data } = await supabase.from("supplier_users").select("supplier_id").eq("user_id", user.id).single()
+        if (data) { table = "supplier_users"; entityIdField = "supplier_id"; entityId = data.supplier_id }
+    }
+
+    if (!table || !entityId) return { total: 0, active: 0, managers: 0, drivers: 0 }
+
+    const { data: staffList } = await supabase
+        .from(table)
+        .select("role, is_active")
+        .eq(entityIdField, entityId)
+
+    const total = staffList?.length || 0
+    const active = staffList?.filter(s => s.is_active).length || 0
+    const managers = staffList?.filter(s => s.role === "manager").length || 0
+    const drivers = staffList?.filter(s => s.role === "driver").length || 0
+
+    return { total, active, managers, drivers }
+}
