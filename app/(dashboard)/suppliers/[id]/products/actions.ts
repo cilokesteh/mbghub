@@ -66,7 +66,7 @@ export async function deleteProduct(id: string, supplierId: string) {
     }
 }
 
-export async function getSupplierProductsPageData(supplierId: string) {
+export async function getSupplierProductsPageData(supplierId: string, page: number = 1, limit: number = 10) {
     const supabase = await createClient()
 
     try {
@@ -81,14 +81,18 @@ export async function getSupplierProductsPageData(supplierId: string) {
         if (!supplier) throw new Error("Supplier not found")
 
         // Fetch supplier products
-        const { data: supplierProducts, error: spError } = await supabase
+        const from = (page - 1) * limit
+        const to = from + limit - 1
+
+        const { data: supplierProducts, count: productsCount, error: spError } = await supabase
             .from("supplier_products")
             .select(`
                 *,
                 product:products(*)
-            `)
+            `, { count: "exact" })
             .eq("supplier_id", supplierId)
             .order("created_at", { ascending: false })
+            .range(from, to)
 
         if (spError) throw spError
 
@@ -115,6 +119,7 @@ export async function getSupplierProductsPageData(supplierId: string) {
         return {
             supplier,
             supplierProducts: supplierProducts || [],
+            productsCount: productsCount || 0,
             availableProducts,
             userRole,
         }

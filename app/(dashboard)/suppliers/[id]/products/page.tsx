@@ -11,17 +11,24 @@ import Link from "next/link"
 import { AddProductDialog } from "./add-product-dialog"
 import { DeleteProductDialog } from "./delete-product-dialog"
 import { getSupplierProductsPageData } from "./actions"
+import { Pagination } from "@/components/ui/pagination"
 
 export default function SupplierProductsPage({
     params,
+    searchParams,
 }: {
     params: Promise<{ id: string }>
+    searchParams: Promise<{ page?: string }>
 }) {
     const router = useRouter()
     const { id } = use(params)
+    const resolvedParams = use(searchParams)
+    const page = Math.max(1, Number(resolvedParams?.page) || 1)
+    const limit = 10
 
     const [supplier, setSupplier] = useState<any>(null)
     const [supplierProducts, setSupplierProducts] = useState<any[]>([])
+    const [productsCount, setProductsCount] = useState(0)
     const [availableProducts, setAvailableProducts] = useState<any[]>([])
     const [userRole, setUserRole] = useState<string | null>(null)
     const [loading, setLoading] = useState(true)
@@ -30,20 +37,21 @@ export default function SupplierProductsPage({
     useEffect(() => {
         async function fetchData() {
             setLoading(true)
-            const result = await getSupplierProductsPageData(id)
+            const result = await getSupplierProductsPageData(id, page, limit)
 
             if (result.error) {
                 setError(result.error)
             } else {
                 setSupplier(result.supplier)
                 setSupplierProducts(result.supplierProducts || [])
+                setProductsCount(result.productsCount || 0)
                 setAvailableProducts(result.availableProducts || [])
                 setUserRole(result.userRole || null)
             }
             setLoading(false)
         }
         fetchData()
-    }, [id])
+    }, [id, page, limit])
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat("id-ID", {
@@ -71,6 +79,8 @@ export default function SupplierProductsPage({
             </div>
         )
     }
+
+    const totalPages = productsCount ? Math.ceil(productsCount / limit) : 1
 
     return (
         <div className="space-y-6">
@@ -162,6 +172,11 @@ export default function SupplierProductsPage({
                             )}
                         </TableBody>
                     </Table>
+                    {totalPages > 1 && (
+                        <div className="mt-4">
+                            <Pagination currentPage={page} totalPages={totalPages} baseUrl={`/suppliers/${id}/products`} />
+                        </div>
+                    )}
                 </CardContent>
             </Card>
         </div>
