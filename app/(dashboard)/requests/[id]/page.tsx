@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useState, useCallback } from "react"
-import { useParams, useRouter } from "next/navigation"
+import { useEffect, useState, useCallback, use } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { getRequestDetails, updateRequestStatus, submitOrder, PurchaseRequestDetail, PurchaseItemDetail, OrderDetail } from "./actions"
 import { RemoveSupplierDialog } from "./remove-supplier-dialog"
+import { Pagination } from "@/components/ui/pagination"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -32,17 +33,29 @@ const statusSteps = [
   "cancelled"
 ]
 
-export default function RequestDetailPage() {
+export default function RequestDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ page?: string }>
+}) {
   const router = useRouter()
-  const params = useParams()
+  const { id } = use(params)
+  const resolvedParams = use(searchParams)
+  const page = Math.max(1, Number(resolvedParams?.page) || 1)
+  const limit = 3
+
   const [request, setRequest] = useState<PurchaseRequestDetail | null>(null)
   const [items, setItems] = useState<PurchaseItemDetail[]>([])
+  const [itemsCount, setItemsCount] = useState(0)
+  const [matchedItemsCount, setMatchedItemsCount] = useState(0)
   const [orders, setOrders] = useState<OrderDetail[]>([])
   const [loading, setLoading] = useState(true)
   const [userRole, setUserRole] = useState<string | null>(null)
   const [isRejecting, setIsRejecting] = useState(false)
 
-  const requestId = typeof params.id === "string" ? params.id : undefined
+  const requestId = typeof id === "string" ? id : undefined
 
   const fetchData = useCallback(async () => {
     if (!requestId) {
@@ -50,7 +63,7 @@ export default function RequestDetailPage() {
       return
     }
 
-    const { request, items, orders, userRole, error } = await getRequestDetails(requestId)
+    const { request, items, itemsCount, matchedItemsCount, orders, userRole, error } = await getRequestDetails(requestId, page, limit)
 
     if (error) {
       console.error("Error fetching request details:", error)
@@ -58,10 +71,12 @@ export default function RequestDetailPage() {
 
     setRequest(request)
     setItems(items)
+    setItemsCount(itemsCount)
+    setMatchedItemsCount(matchedItemsCount || 0)
     setOrders(orders)
     setUserRole(userRole || null)
     setLoading(false)
-  }, [requestId])
+  }, [requestId, page, limit])
 
   useEffect(() => {
     fetchData()
@@ -111,6 +126,8 @@ export default function RequestDetailPage() {
     cancelled: "Dibatalkan",
     rejected: "Ditolak",
   }
+
+  const totalPages = itemsCount ? Math.ceil(itemsCount / limit) : 1
 
   return (
     <div className="flex flex-col gap-6">
@@ -332,6 +349,11 @@ export default function RequestDetailPage() {
               ))}
             </TableBody>
           </Table>
+          {totalPages > 1 && (
+            <div className="mt-4">
+              <Pagination currentPage={page} totalPages={totalPages} baseUrl={`/requests/${requestId}`} />
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -398,7 +420,8 @@ export default function RequestDetailPage() {
       {userRole === "organization" && ["open", "matched"].includes(request.status) && (
         <div className="flex items-center gap-4">
           <SubmitOrderButton
-            items={items}
+            totalItemsCount={itemsCount}
+            matchedItemsCount={matchedItemsCount}
             onSubmit={async () => {
               const result = await submitOrder(requestId!)
               if (result.error) {
@@ -414,14 +437,12 @@ export default function RequestDetailPage() {
   )
 }
 
-function SubmitOrderButton({ items, onSubmit }: { items: PurchaseItemDetail[], onSubmit: () => Promise<void> }) {
+function SubmitOrderButton({ totalItemsCount, matchedItemsCount, onSubmit }: { totalItemsCount: number, matchedItemsCount: number, onSubmit: () => Promise<void> }) {
   const [open, setOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
-  const itemsWithSupplier = items.filter(i => i.supplier_product_id).length
-  const totalItems = items.length
-  const isPartial = itemsWithSupplier < totalItems
-  const hasAnySupplier = itemsWithSupplier > 0
+  const isPartial = matchedItemsCount < totalItemsCount
+  const hasAnySupplier = matchedItemsCount > 0
 
   const handleSubmit = async () => {
     setSubmitting(true)
@@ -452,8 +473,8 @@ function SubmitOrderButton({ items, onSubmit }: { items: PurchaseItemDetail[], o
           </AlertDialogTitle>
           <AlertDialogDescription>
             {isPartial
-              ? `Hanya ${itemsWithSupplier} dari ${totalItems} barang yang memiliki pemasok. Pesanan hanya akan dibuat untuk barang yang sudah memiliki pemasok. Status permintaan akan menjadi "Dipesan Sebagian".`
-              : `Akan membuat pesanan untuk semua ${totalItems} barang ke pemasok yang telah ditentukan. Status permintaan akan menjadi "Dipesan".`
+              ? `Hanya ${matchedItemsCount} dari ${totalItemsCount} barang yang memiliki pemasok. Pesanan hanya akan dibuat untuk barang yang sudah memiliki pemasok. Status permintaan akan menjadi "Dipesan Sebagian".`
+              : `Akan membuat pesanan untuk semua ${totalItemsCount} barang ke pemasok yang telah ditentukan. Status permintaan akan menjadi "Dipesan".`
             }
           </AlertDialogDescription>
         </AlertDialogHeader>

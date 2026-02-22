@@ -37,7 +37,7 @@ export type OrderDetail = {
     suppliers: { name: string } | null
 }
 
-export async function getRequestDetails(requestId: string) {
+export async function getRequestDetails(requestId: string, page: number = 1, limit: number = 10) {
     const supabase = await createClient()
 
     const [requestRes, itemsRes, ordersRes] = await Promise.all([
@@ -63,9 +63,10 @@ export async function getRequestDetails(requestId: string) {
                 name
             )
         )
-      `)
+      `, { count: "exact" })
             .eq("purchase_request_id", requestId)
-            .order("id", { ascending: false }),
+            .order("id", { ascending: false })
+            .range((page - 1) * limit, page * limit - 1),
         supabase
             .from("orders")
             .select(`
@@ -104,6 +105,13 @@ export async function getRequestDetails(requestId: string) {
         suppliers: Array.isArray(order.suppliers) ? order.suppliers[0] : order.suppliers,
     }))
 
+    // Fetch matched items count across all pages
+    const { count: matchedCount } = await supabase
+        .from("purchase_items")
+        .select("*", { count: "exact", head: true })
+        .eq("purchase_request_id", requestId)
+        .not("supplier_product_id", "is", null)
+
     // ... existing code ...
     const { data: { user } } = await supabase.auth.getUser()
     let userRole = null
@@ -118,6 +126,8 @@ export async function getRequestDetails(requestId: string) {
     return {
         request: rData as PurchaseRequestDetail | null,
         items: formattedItems as PurchaseItemDetail[],
+        itemsCount: itemsRes.count || 0,
+        matchedItemsCount: matchedCount || 0,
         orders: formattedOrders as OrderDetail[],
         userRole, // Return userRole
         error: requestRes.error ? requestRes.error.message : null
