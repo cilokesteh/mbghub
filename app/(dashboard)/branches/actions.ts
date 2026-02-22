@@ -10,7 +10,7 @@ export type GetBranchesResult = {
     currentUserRole: string | undefined
 }
 
-export async function getBranches(page: number = 1, pageSize: number = 9): Promise<GetBranchesResult> {
+export async function getBranches(page: number = 1, pageSize: number = 10): Promise<GetBranchesResult> {
     const supabase = await createClient()
 
     // Calculate pagination range
@@ -76,4 +76,40 @@ export async function getBranches(page: number = 1, pageSize: number = 9): Promi
         userCounts: branchUserCounts,
         currentUserRole
     }
+}
+
+export async function getBranchStats() {
+    const supabase = await createClient()
+
+    const { data: { user } } = await supabase.auth.getUser()
+
+    let query = supabase.from("branches").select("id, is_active")
+
+    if (user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+
+        if (profile?.role === "organization") {
+            const { data: orgUser } = await supabase.from("organization_users").select("organization_id").eq("user_id", user.id).single()
+            if (!orgUser?.organization_id) return { total: 0, active: 0, totalStaff: 0, avgStaff: 0 }
+
+            query = query.eq("organization_id", orgUser.organization_id)
+        }
+    }
+
+    const { data: branches } = await query
+
+    const total = branches?.length || 0
+    const active = branches?.filter(b => b.is_active).length || 0
+
+    // Get total staff count for these branches
+    let totalStaff = 0
+    if (branches && branches.length > 0) {
+        const branchIds = branches.map(b => b.id)
+        const { data: staff } = await supabase.from("branch_users").select("id").in("branch_id", branchIds)
+        totalStaff = staff?.length || 0
+    }
+
+    const avgStaff = total > 0 ? Math.round(totalStaff / total) : 0
+
+    return { total, active, totalStaff, avgStaff }
 }
