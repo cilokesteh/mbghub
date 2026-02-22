@@ -166,7 +166,7 @@ export default function OrdersPage({
                   {(userRole !== "supplier") && (
                     <TableHead>Pemasok</TableHead>
                   )}
-                  {(userRole === "organization" || userRole === "supplier") && (
+                  {['organization', 'supplier', 'admin'].includes(userRole!) && (
                     <>
                       <TableHead>Cabang</TableHead>
                       <TableHead>Jumlah</TableHead>
@@ -184,7 +184,7 @@ export default function OrdersPage({
                     {(userRole !== "supplier") && (
                       <TableCell className="font-medium">{order.suppliers?.name || "—"}</TableCell>
                     )}
-                    {(userRole === "organization" || userRole === "supplier") && (
+                    {['organization', 'supplier', 'admin'].includes(userRole!) && (
                       <>
                         <TableCell>{order.branches?.name || "—"}</TableCell>
                         <TableCell>Rp {order.total_amount?.toLocaleString() || "0"}</TableCell>

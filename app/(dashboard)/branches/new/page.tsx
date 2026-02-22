@@ -153,7 +153,7 @@ export default function NewBranchPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        {userRole !== "branch" && (
+        {userRole === "admin" && (
           <Button variant="ghost" size="icon" onClick={() => router.back()}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
@@ -172,10 +172,7 @@ export default function NewBranchPage() {
         <input type="hidden" name="subdistrict" value={subdistrictName} />
         <input type="hidden" name="is_active" value={String(formData.is_active)} />
 
-        {/* Only include organization_id if user is NOT organization role (so others can select) */}
-        {/* Actually, if user IS organization role, we intentionally omit this field so backend lookup takes over. */}
-        {/* If user is NOT organization role, we include the selected value. */}
-        {userRole !== "organization" && (
+        {userRole !== "admin" && (
           <input type="hidden" name="organization_id" value={formData.organization_id} />
         )}
 
@@ -188,7 +185,7 @@ export default function NewBranchPage() {
             </CardHeader>
             <CardContent className="space-y-4">
 
-              {userRole !== "organization" && (
+              {userRole === "admin" && (
                 <div className="grid gap-2">
                   <Label htmlFor="organization">Yayasan (Opsional)</Label>
                   <Select
@@ -383,11 +380,13 @@ export default function NewBranchPage() {
 
         <div className="mt-6 flex items-center gap-4">
           <SubmitButton />
-          <Link href="/branches">
-            <Button type="button" variant="outline">
-              Batal
-            </Button>
-          </Link>
+          {userRole === "admin" && (
+            <Link href="/branches">
+              <Button type="button" variant="outline">
+                Batal
+              </Button>
+            </Link>
+          )}
         </div>
       </form>
     </div>

@@ -155,7 +155,7 @@ export default function NewSupplierPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        {userRole !== "supplier" && (
+        {userRole === "admin" && (
           <Button variant="ghost" size="icon" onClick={() => router.back()}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
@@ -390,7 +390,7 @@ export default function NewSupplierPage() {
 
         <div className="mt-6 flex items-center gap-4">
           <SubmitButton />
-          {userRole !== "supplier" && (
+          {userRole === "admin" && (
             <Link href="/suppliers">
               <Button type="button" variant="outline">
                 Batal

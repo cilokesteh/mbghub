@@ -83,7 +83,7 @@ export default function SchoolDetailPage({
                         </p>
                     </div>
                 </div>
-                {currentUserRole !== "organization" && (
+                {(currentUserRole === "school" || currentUserRole === "admin") && (
                     <Link href={`/schools/${id}/edit`}>
                         <Button variant="outline">
                             <Edit className="mr-2 h-4 w-4" />

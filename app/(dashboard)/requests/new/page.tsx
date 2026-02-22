@@ -206,7 +206,7 @@ export default function NewRequestPage() {
             <CardDescription>Informasi dasar tentang permintaan Anda</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            {userRole !== "branch" && (
+            {userRole === "admin" && (
               <div className="flex flex-col gap-2">
                 <Label htmlFor="branch">Cabang *</Label>
                 <Select value={branchId} onValueChange={setBranchId}>

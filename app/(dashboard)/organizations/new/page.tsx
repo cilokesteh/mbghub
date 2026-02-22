@@ -156,7 +156,7 @@ export default function NewOrganizationPage() {
     return (
         <div className="space-y-6">
             <div className="flex items-center gap-4">
-                {userRole !== "organization" && (
+                {userRole === "admin" && (
                     <Button variant="ghost" size="icon" onClick={() => router.back()}>
                         <ArrowLeft className="h-5 w-5" />
                     </Button>
@@ -385,7 +385,7 @@ export default function NewOrganizationPage() {
 
                 <div className="mt-6 flex items-center gap-4">
                     <SubmitButton />
-                    {userRole !== "organization" && (
+                    {userRole === "admin" && (
                         <Link href="/organizations">
                             <Button type="button" variant="outline">
                                 Batal

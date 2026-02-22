@@ -287,7 +287,7 @@ export default function EditBranchPage({
         <input type="hidden" name="is_active" value={String(formData.is_active)} />
         <input type="hidden" name="timezone" value={formData.timezone} />
 
-        {userRole !== "organization" && (
+        {userRole !== "admin" && (
           <input type="hidden" name="organization_id" value={formData.organization_id} />
         )}
 

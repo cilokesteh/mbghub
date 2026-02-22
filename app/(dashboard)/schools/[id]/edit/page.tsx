@@ -290,7 +290,7 @@ export default function EditSchoolPage({
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div className="grid gap-2">
-                                {userRole !== "branch" && (
+                                {userRole === "admin" && (
                                     <>
                                         <Label htmlFor="branch">SPPG (Branch)</Label>
                                         <Select
