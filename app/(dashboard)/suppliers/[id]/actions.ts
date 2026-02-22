@@ -24,6 +24,7 @@ export type ReviewWithBranch = Review & {
 export type GetSupplierDetailsResult = {
     supplier: Supplier | null
     supplierProducts: SupplierProductWithProduct[]
+    productCount: number
     recentOrders: OrderWithBranch[]
     reviews: ReviewWithBranch[]
     reviewCount: number
@@ -32,7 +33,7 @@ export type GetSupplierDetailsResult = {
     error?: "NOT_FOUND" | "UNAUTHORIZED"
 }
 
-export async function getSupplierDetails(id: string): Promise<GetSupplierDetailsResult> {
+export async function getSupplierDetails(id: string, page: number = 1, limit: number = 10): Promise<GetSupplierDetailsResult> {
     const supabase = await createClient()
 
     const {
@@ -43,6 +44,7 @@ export async function getSupplierDetails(id: string): Promise<GetSupplierDetails
         return {
             supplier: null,
             supplierProducts: [],
+            productCount: 0,
             recentOrders: [],
             reviews: [],
             reviewCount: 0,
@@ -58,6 +60,7 @@ export async function getSupplierDetails(id: string): Promise<GetSupplierDetails
         return {
             supplier: null,
             supplierProducts: [],
+            productCount: 0,
             recentOrders: [],
             reviews: [],
             reviewCount: 0,
@@ -70,14 +73,18 @@ export async function getSupplierDetails(id: string): Promise<GetSupplierDetails
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
 
     // Fetch supplier products with product details
-    const { data: supplierProducts } = await supabase
+    const from = (page - 1) * limit
+    const to = from + limit - 1
+
+    const { data: supplierProducts, count: productCount } = await supabase
         .from("supplier_products")
         .select(`
       *,
       product:products(*)
-    `)
+    `, { count: "exact" })
         .eq("supplier_id", id)
         .order("created_at", { ascending: false })
+        .range(from, to)
 
     // Fetch recent orders
     const { data: recentOrders, count: orderCount } = await supabase
@@ -110,6 +117,7 @@ export async function getSupplierDetails(id: string): Promise<GetSupplierDetails
     return {
         supplier,
         supplierProducts: (supplierProducts as unknown as SupplierProductWithProduct[]) || [],
+        productCount: productCount || 0,
         recentOrders: (recentOrders as unknown as OrderWithBranch[]) || [],
         reviews: (reviews as unknown as ReviewWithBranch[]) || [],
         reviewCount: reviewCount || 0,

@@ -22,14 +22,21 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { BackButton } from "@/components/ui/back-button"
+import { Pagination } from "@/components/ui/pagination"
 import { getSupplierDetails, type GetSupplierDetailsResult } from "./actions"
 
 export default function SupplierDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ page?: string }>
 }) {
   const { id } = use(params)
+  const resolvedParams = use(searchParams)
+  const page = Math.max(1, Number(resolvedParams?.page) || 1)
+  const limit = 10
+
   const router = useRouter()
 
   const [data, setData] = useState<GetSupplierDetailsResult | null>(null)
@@ -39,7 +46,7 @@ export default function SupplierDetailPage({
     async function fetchData() {
       setLoading(true)
       try {
-        const result = await getSupplierDetails(id)
+        const result = await getSupplierDetails(id, page, limit)
         if (result.error === "UNAUTHORIZED") {
           router.push("/login")
         }
@@ -52,7 +59,7 @@ export default function SupplierDetailPage({
     }
 
     fetchData()
-  }, [id, router])
+  }, [id, router, page])
 
   if (loading) {
     return (
@@ -66,7 +73,9 @@ export default function SupplierDetailPage({
     return notFound()
   }
 
-  const { supplier, supplierProducts, recentOrders, reviews, reviewCount, orderCount, currentUserRole } = data
+  const { supplier, supplierProducts, productCount, recentOrders, reviews, reviewCount, orderCount, currentUserRole } = data
+
+  const totalPages = productCount ? Math.ceil(productCount / limit) : 1
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("id-ID", {
@@ -310,6 +319,11 @@ export default function SupplierDetailPage({
             <div className="text-center py-6">
               <Package className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
               <p className="text-sm text-muted-foreground">Belum ada produk ditambahkan</p>
+            </div>
+          )}
+          {totalPages > 1 && (
+            <div className="mt-4">
+              <Pagination currentPage={page} totalPages={totalPages} baseUrl={`/suppliers/${id}`} />
             </div>
           )}
         </CardContent>
