@@ -2,9 +2,9 @@
 
 import type React from "react"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, use } from "react"
 import Link from "next/link"
-import { getOrders, Order } from "./actions"
+import { getOrders, getOrderStats, Order } from "./actions"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Search, Package, Clock, Truck, CheckCircle, XCircle, ClipboardList } from "lucide-react"
+import { Pagination } from "@/components/ui/pagination"
 
 const statusConfig: Record<
   string,
@@ -25,8 +26,18 @@ const statusConfig: Record<
   rejected: { label: "Ditolak", variant: "destructive", icon: <XCircle className="h-3 w-3" /> },
 }
 
-export default function OrdersPage() {
+export default function OrdersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>
+}) {
+  const resolvedParams = use(searchParams)
+  const page = Math.max(1, Number(resolvedParams?.page) || 1)
+  const limit = 10
+
   const [orders, setOrders] = useState<Order[]>([])
+  const [totalCount, setTotalCount] = useState(0)
+  const [stats, setStats] = useState({ total: 0, pending: 0, inTransit: 0, delivered: 0 })
   const [userRole, setUserRole] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
@@ -36,9 +47,14 @@ export default function OrdersPage() {
     async function fetchOrders() {
       setLoading(true)
       try {
-        const { orders, userRole } = await getOrders(statusFilter)
-        setOrders(orders)
-        setUserRole(userRole)
+        const [ordersResult, statsResult] = await Promise.all([
+          getOrders(statusFilter, page, limit),
+          getOrderStats()
+        ])
+        setOrders(ordersResult.orders)
+        setTotalCount(ordersResult.count)
+        setUserRole(ordersResult.userRole)
+        setStats(statsResult)
       } catch (error) {
         console.error("Failed to fetch orders:", error)
       } finally {
@@ -46,7 +62,7 @@ export default function OrdersPage() {
       }
     }
     fetchOrders()
-  }, [statusFilter])
+  }, [statusFilter, page])
 
   const filteredOrders = orders.filter(
     (o) =>
@@ -54,12 +70,7 @@ export default function OrdersPage() {
       o.branches?.name?.toLowerCase().includes(search.toLowerCase()),
   )
 
-  const stats = {
-    total: orders.length,
-    pending: orders.filter((o) => o.status === "pending").length,
-    inTransit: orders.filter((o) => ["accepted", "dispatched"].includes(o.status)).length,
-    delivered: orders.filter((o) => o.status === "delivered").length,
-  }
+  const totalPages = totalCount ? Math.ceil(totalCount / limit) : 1
 
   return (
     <div className="flex flex-col gap-6">
@@ -198,6 +209,11 @@ export default function OrdersPage() {
                 ))}
               </TableBody>
             </Table>
+          )}
+          {totalPages > 1 && (
+            <div className="mt-4">
+              <Pagination currentPage={page} totalPages={totalPages} baseUrl="/orders" />
+            </div>
           )}
         </CardContent>
       </Card>
