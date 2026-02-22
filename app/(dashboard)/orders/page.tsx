@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Search, Package, Clock, Truck, CheckCircle, XCircle, ClipboardList } from "lucide-react"
+import { Search, Package, Clock, Truck, CheckCircle, XCircle, ClipboardList, Loader2 } from "lucide-react"
 import { Pagination } from "@/components/ui/pagination"
 
 const statusConfig: Record<
@@ -150,7 +150,9 @@ export default function OrdersPage({
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="flex items-center justify-center py-8 text-muted-foreground">Memuat pesanan...</div>
+            <div className="flex justify-center items-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
           ) : filteredOrders.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
               <Package className="h-12 w-12 mb-4" />

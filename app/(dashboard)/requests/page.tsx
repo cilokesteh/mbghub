@@ -255,7 +255,9 @@ export default function RequestsPage({
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="flex items-center justify-center py-8 text-muted-foreground">Memuat permintaan...</div>
+            <div className="flex justify-center items-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
           ) : error ? (
             <div className="flex flex-col items-center justify-center py-8 text-destructive">
               <p>Gagal memuat permintaan: {error}</p>

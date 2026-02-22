@@ -33,6 +33,7 @@ import {
   Truck,
   Star,
   Building2,
+  Loader2,
 } from "lucide-react"
 
 export default function AnalyticsPage() {
@@ -84,12 +85,6 @@ export default function AnalyticsPage() {
     "hsl(var(--chart-4))",
     "hsl(var(--chart-5))",
   ]
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12 text-muted-foreground">Memuat analisis...</div>
-    )
-  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -177,47 +172,53 @@ export default function AnalyticsPage() {
             <CardDescription>Pesanan dan pengeluaran seiring waktu</CardDescription>
           </CardHeader>
           <CardContent>
-            <ChartContainer
-              config={{
-                orders: { label: "Pesanan", color: "hsl(var(--chart-1))" },
-                amount: { label: "Jumlah (Rp)", color: "hsl(var(--chart-2))" },
-              }}
-              className="h-[300px]"
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={orderTrends}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis
-                    dataKey="date"
-                    tickFormatter={(value) =>
-                      new Date(value).toLocaleDateString("id-ID", { month: "short", day: "numeric" })
-                    }
-                  />
-                  <YAxis yAxisId="left" />
-                  <YAxis yAxisId="right" orientation="right" />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Legend />
-                  <Line
-                    yAxisId="left"
-                    type="monotone"
-                    dataKey="orders"
-                    stroke="var(--color-orders)"
-                    strokeWidth={2}
-                    dot={false}
-                    name="Pesanan"
-                  />
-                  <Line
-                    yAxisId="right"
-                    type="monotone"
-                    dataKey="amount"
-                    stroke="var(--color-amount)"
-                    strokeWidth={2}
-                    dot={false}
-                    name="Jumlah (Rp)"
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </ChartContainer>
+            {loading ? (
+              <div className="flex justify-center items-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            ) : (
+              <ChartContainer
+                config={{
+                  orders: { label: "Pesanan", color: "hsl(var(--chart-1))" },
+                  amount: { label: "Jumlah (Rp)", color: "hsl(var(--chart-2))" },
+                }}
+                className="h-[300px]"
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={orderTrends}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis
+                      dataKey="date"
+                      tickFormatter={(value) =>
+                        new Date(value).toLocaleDateString("id-ID", { month: "short", day: "numeric" })
+                      }
+                    />
+                    <YAxis yAxisId="left" />
+                    <YAxis yAxisId="right" orientation="right" />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Legend />
+                    <Line
+                      yAxisId="left"
+                      type="monotone"
+                      dataKey="orders"
+                      stroke="var(--color-orders)"
+                      strokeWidth={2}
+                      dot={false}
+                      name="Pesanan"
+                    />
+                    <Line
+                      yAxisId="right"
+                      type="monotone"
+                      dataKey="amount"
+                      stroke="var(--color-amount)"
+                      strokeWidth={2}
+                      dot={false}
+                      name="Jumlah (Rp)"
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </ChartContainer>
+            )}
           </CardContent>
         </Card>
 
