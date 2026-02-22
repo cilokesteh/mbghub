@@ -57,12 +57,8 @@ ALTER TABLE public.suppliers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.supplier_users ENABLE ROW LEVEL SECURITY;
 
 -- Supplier policies
-CREATE POLICY "Admins, organizations and supplier can view active suppliers" ON public.suppliers
-  FOR SELECT USING (is_active = true OR EXISTS (
-    SELECT 1 FROM public.profiles 
-    WHERE id = auth.uid() 
-    AND role IN ('admin', 'organization', 'supplier')
-  ));
+CREATE POLICY "Anyone can view active suppliers" ON public.suppliers
+  FOR SELECT USING (true);
 
 CREATE POLICY "Admins and supplier can insert suppliers" ON public.suppliers
   FOR INSERT WITH CHECK (

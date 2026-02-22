@@ -88,7 +88,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
     )
   } else if (isCentralSupervisor || isRegionalSupervisor) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/organizations", "/branches", "/schools", "/analytics"].includes(item.href),
+      ["/dashboard", "/organizations", "/branches", "/schools", "/suppliers", "/analytics"].includes(item.href),
     )
   }
 
