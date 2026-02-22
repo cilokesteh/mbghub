@@ -93,9 +93,11 @@ export default function SupplierProductsPage({
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
-                        <ArrowLeft className="h-5 w-5" />
-                    </Button>
+                    {userRole === "admin" && (
+                        <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                            <ArrowLeft className="h-5 w-5" />
+                        </Button>
+                    )}
                     <div>
                         <h1 className="text-2xl font-bold text-foreground">Kelola Produk Pemasok</h1>
                         <p className="text-muted-foreground">
