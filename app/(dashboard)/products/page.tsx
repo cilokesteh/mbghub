@@ -159,7 +159,7 @@ export default function ProductsPage({
                     <TableHead>Satuan</TableHead>
                     <TableHead>Ketahanan</TableHead>
                     {!shouldHideSupplierCount && <TableHead>Pemasok</TableHead>}
-                    <TableHead>Aksi</TableHead>
+                    {userRole === "admin" && <TableHead>Aksi</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -201,13 +201,15 @@ export default function ProductsPage({
                           </span>
                         </TableCell>
                       )}
-                      <TableCell>
-                        <Button variant="ghost" size="sm" title="Detail" asChild>
-                          <Link href={`/products/${product.id}`}>
-                            <ClipboardList className="h-4 w-4" />
-                          </Link>
-                        </Button>
-                      </TableCell>
+                      {userRole === "admin" && (
+                        <TableCell>
+                          <Button variant="ghost" size="sm" title="Detail" asChild>
+                            <Link href={`/products/${product.id}`}>
+                              <ClipboardList className="h-4 w-4" />
+                            </Link>
+                          </Button>
+                        </TableCell>
+                      )}
                     </TableRow>
                   ))}
                 </TableBody>
