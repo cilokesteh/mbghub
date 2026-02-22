@@ -27,7 +27,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
-import { Search, Trash2, Users, Shield, Building2, Truck, School, NotebookPen, Landmark, Loader2, Edit, UserPlus, Link as LinkIcon, UserCheck, AlertCircle } from "lucide-react"
+import { Search, Trash2, Users, Shield, Building2, Truck, School, NotebookPen, Landmark, Loader2, Edit, UserPlus, Link as LinkIcon, UserCheck, AlertCircle, FileText } from "lucide-react"
 import { getUsers, getUserStats, updateUser, deleteUser, createUser, getLinkableEntities, linkUserToEntity } from "./actions"
 import { Switch } from "@/components/ui/switch"
 import { Pagination } from "@/components/ui/pagination"
@@ -280,14 +280,6 @@ export default function UsersPage({
     return role.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())
   }
 
-  if (loadingInitial) {
-    return (
-      <div className="flex items-center justify-center p-12">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    )
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -346,37 +338,45 @@ export default function UsersPage({
       {/* Filters */}
       <Card>
         <CardHeader>
-          <CardTitle>Semua Pengguna</CardTitle>
-          <CardDescription>Lihat dan kelola akun pengguna di seluruh sistem</CardDescription>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <CardTitle>Semua Pengguna</CardTitle>
+            <div className="flex gap-2">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Cari nama atau email..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+              <Select value={roleFilter} onValueChange={setRoleFilter}>
+                <SelectTrigger className="w-full sm:w-[180px]">
+                  <SelectValue placeholder="Filter berdasarkan peran" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Semua Peran</SelectItem>
+                  {roles.map((role) => (
+                    <SelectItem key={role.value} value={role.value}>
+                      {role.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col sm:flex-row gap-4 mb-6">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Cari nama atau email..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9"
-              />
+          {loadingInitial ? (
+            <div className="flex justify-center items-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
-            <Select value={roleFilter} onValueChange={setRoleFilter}>
-              <SelectTrigger className="w-full sm:w-[180px]">
-                <SelectValue placeholder="Filter berdasarkan peran" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Semua Peran</SelectItem>
-                {roles.map((role) => (
-                  <SelectItem key={role.value} value={role.value}>
-                    {role.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Users Table */}
-          <div className="rounded-md border">
+          ) : filteredUsers.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
+              <FileText className="h-12 w-12 mb-4" />
+              <p>Tidak ada pengguna ditemukan</p>
+            </div>
+          ) : (
             <Table>
               <TableHeader>
                 <TableRow>
@@ -390,64 +390,56 @@ export default function UsersPage({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredUsers.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
-                      Tidak ada pengguna ditemukan
+                {filteredUsers.map((user) => (
+                  <TableRow key={user.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-medium">
+                          {user.full_name?.charAt(0) || user.email.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                          <p className="font-medium">{user.full_name || "Tanpa nama"}</p>
+                          <p className="text-sm text-muted-foreground">{user.email}</p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={getRoleBadgeVariant(user.role)}>{formatRole(user.role)}</Badge>
+                    </TableCell>
+                    <TableCell>{user.phone || <span className="text-muted-foreground">-</span>}</TableCell>
+                    <TableCell>{new Date(user.created_at).toLocaleDateString()}</TableCell>
+                    <TableCell>
+                      <Badge variant={user.is_active ? "default" : "secondary"} className={user.is_active ? "bg-green-600 hover:bg-green-600" : ""}>
+                        {user.is_active ? "Aktif" : "Tidak Aktif"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={user.is_linked ? "default" : "outline"} className={user.is_linked ? "bg-blue-600 hover:bg-blue-600" : ""}>
+                        {user.is_linked ? "Ya" : "Tidak"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="flex gap-1">
+                      {currentUserRole === "admin" && !user.is_linked && ["organization", "branch", "supplier", "school"].includes(user.role) && (
+                        <Button variant="ghost" size="sm" title="Hubungkan" onClick={() => handleOpenLinkDialog(user)} className="text-blue-600 hover:text-blue-700 cursor-pointer">
+                          <LinkIcon className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {currentUserRole === "admin" && !user.is_linked && (
+                        <Button variant="ghost" size="sm" title="Ubah" onClick={() => handleEditClick(user)} className="cursor-pointer">
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {currentUserRole === "admin" && (
+                        <Button variant="ghost" size="sm" title="Hapus" onClick={() => handleDeleteClick(user)} className="text-destructive hover:text-destructive cursor-pointer">
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
-                ) : (
-                  filteredUsers.map((user) => (
-                    <TableRow key={user.id}>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-medium">
-                            {user.full_name?.charAt(0) || user.email.charAt(0).toUpperCase()}
-                          </div>
-                          <div>
-                            <p className="font-medium">{user.full_name || "Tanpa nama"}</p>
-                            <p className="text-sm text-muted-foreground">{user.email}</p>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={getRoleBadgeVariant(user.role)}>{formatRole(user.role)}</Badge>
-                      </TableCell>
-                      <TableCell>{user.phone || <span className="text-muted-foreground">-</span>}</TableCell>
-                      <TableCell>{new Date(user.created_at).toLocaleDateString()}</TableCell>
-                      <TableCell>
-                        <Badge variant={user.is_active ? "default" : "secondary"} className={user.is_active ? "bg-green-600 hover:bg-green-600" : ""}>
-                          {user.is_active ? "Aktif" : "Tidak Aktif"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={user.is_linked ? "default" : "outline"} className={user.is_linked ? "bg-blue-600 hover:bg-blue-600" : ""}>
-                          {user.is_linked ? "Ya" : "Tidak"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="flex gap-1">
-                        {currentUserRole === "admin" && !user.is_linked && ["organization", "branch", "supplier", "school"].includes(user.role) && (
-                          <Button variant="ghost" size="sm" title="Hubungkan" onClick={() => handleOpenLinkDialog(user)} className="text-blue-600 hover:text-blue-700 cursor-pointer">
-                            <LinkIcon className="h-4 w-4" />
-                          </Button>
-                        )}
-                        {currentUserRole === "admin" && !user.is_linked && (
-                          <Button variant="ghost" size="sm" title="Ubah" onClick={() => handleEditClick(user)} className="cursor-pointer">
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                        )}
-                        {currentUserRole === "admin" && (
-                          <Button variant="ghost" size="sm" title="Hapus" onClick={() => handleDeleteClick(user)} className="text-destructive hover:text-destructive cursor-pointer">
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
+                ))}
               </TableBody>
             </Table>
-          </div>
+          )}
           {totalPages > 1 && (
             <div className="mt-4">
               <Pagination currentPage={page} totalPages={totalPages} baseUrl="/users" />
