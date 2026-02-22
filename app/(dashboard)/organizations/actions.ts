@@ -10,6 +10,7 @@ export type OrganizationWithRelations = Organization & {
 export type GetOrganizationsResult = {
     organizations: OrganizationWithRelations[]
     count: number | null
+    currentUserRole: string | undefined
 }
 
 export async function getOrganizations(page: number = 1, pageSize: number = 10): Promise<GetOrganizationsResult> {
@@ -18,6 +19,11 @@ export async function getOrganizations(page: number = 1, pageSize: number = 10):
     const start = (page - 1) * pageSize
     const end = start + pageSize - 1
 
+    // Fetch user profile to check role
+    const {
+        data: { user },
+    } = await supabase.auth.getUser()
+
     // Fetch organizations with pagination
     const { data: organizations, count } = await supabase
         .from("organizations")
@@ -25,9 +31,16 @@ export async function getOrganizations(page: number = 1, pageSize: number = 10):
         .order("created_at", { ascending: false })
         .range(start, end)
 
+    let currentUserRole = undefined
+    if (user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+        currentUserRole = profile?.role
+    }
+
     return {
         organizations: (organizations as unknown as OrganizationWithRelations[]) || [],
         count: count || 0,
+        currentUserRole
     }
 }
 

@@ -54,6 +54,7 @@ export default function OrganizationsPage({
 
     const count = data?.count || 0
     const totalPages = count ? Math.ceil(count / limit) : 1
+    const currentUserRole = data?.currentUserRole
 
     return (
         <div className="space-y-6">
@@ -62,12 +63,14 @@ export default function OrganizationsPage({
                     <h1 className="text-3xl font-bold tracking-tight text-foreground">Yayasan</h1>
                     <p className="text-muted-foreground">Kelola data yayasan dan monitoring jaringan</p>
                 </div>
-                <Link href="/organizations/new">
-                    <Button>
-                        <Plus className="mr-2 h-4 w-4" />
-                        Tambah Yayasan
-                    </Button>
-                </Link>
+                {currentUserRole === "admin" && (
+                    <Link href="/organizations/new">
+                        <Button>
+                            <Plus className="mr-2 h-4 w-4" />
+                            Tambah Yayasan
+                        </Button>
+                    </Link>
+                )}
             </div>
 
             <div className="grid gap-4 md:grid-cols-4">
