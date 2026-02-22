@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import { User, Mail, Shield, LogOut, Save, Lock as LockIcon } from "lucide-react"
+import { User, Mail, Shield, LogOut, Save, Lock as LockIcon, Loader2 } from "lucide-react"
 import { getProfile, updateProfile, changePassword, signOutAction } from "./actions"
 
 type Profile = {
@@ -37,7 +37,11 @@ export default function SettingsPage() {
   }, [])
 
   if (loading) {
-    return <div className="flex items-center justify-center py-12 text-muted-foreground">Loading settings...</div>
+    return (
+      <div className="flex justify-center items-center h-96">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    )
   }
 
   return (

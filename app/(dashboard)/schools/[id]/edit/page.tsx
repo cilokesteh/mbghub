@@ -167,6 +167,12 @@ export default function EditSchoolPage({
         if (data) setSubdistricts(data)
     }
 
+    // Get names
+    const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
+    const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
+    const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
+    const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
+
     // Auto-update map center based on location selection
     useEffect(() => {
         const fetchCoordinates = async () => {
@@ -219,11 +225,6 @@ export default function EditSchoolPage({
         }
     }
 
-    // Get names
-    const provinceName = provinces.find(p => p.id === formData.province_id)?.name || ""
-    const cityName = cities.find(c => c.id === formData.city_id)?.name || ""
-    const districtName = districts.find(d => d.id === formData.district_id)?.name || ""
-    const subdistrictName = subdistricts.find(s => s.id === formData.subdistrict_id)?.name || ""
 
 
     if (isLoading) {

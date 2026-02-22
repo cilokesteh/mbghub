@@ -26,7 +26,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { ArrowLeft, Building2, Truck, Package, Clock, CheckCircle, AlertTriangle, Star } from "lucide-react"
+import { ArrowLeft, Building2, Truck, Package, Clock, CheckCircle, AlertTriangle, Star, Loader2 } from "lucide-react"
 import { Pagination } from "@/components/ui/pagination"
 
 export default function OrderDetailPage({
@@ -117,7 +117,11 @@ export default function OrderDetailPage({
   }
 
   if (loading) {
-    return <div className="flex items-center justify-center py-12 text-muted-foreground">Memuat detail pesanan...</div>
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    )
   }
 
   if (!order) {
