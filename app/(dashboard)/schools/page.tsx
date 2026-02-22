@@ -49,7 +49,7 @@ export default function SchoolsPage({
                     <h1 className="text-2xl font-bold text-foreground">Sekolah</h1>
                     <p className="text-muted-foreground">Kelola data sekolah dalam jaringan</p>
                 </div>
-                {currentUserRole !== "organization" && (
+                {currentUserRole === "admin" && (
                     <Link href="/schools/new">
                         <Button>
                             <Plus className="mr-2 h-4 w-4" />
@@ -120,7 +120,7 @@ export default function SchoolsPage({
                         <School className="h-12 w-12 text-muted-foreground mb-4" />
                         <h3 className="text-lg font-medium mb-2">Belum ada Sekolah</h3>
                         <p className="text-muted-foreground text-center mb-4">Mulai dengan menambahkan sekolah pertama Anda</p>
-                        {currentUserRole !== "organization" && (
+                        {currentUserRole === "admin" && (
                             <Link href="/schools/new">
                                 <Button>
                                     <Plus className="mr-2 h-4 w-4" />
