@@ -44,7 +44,7 @@ export default function RequestDetailPage({
   const { id } = use(params)
   const resolvedParams = use(searchParams)
   const page = Math.max(1, Number(resolvedParams?.page) || 1)
-  const limit = 3
+  const limit = 10
 
   const [request, setRequest] = useState<PurchaseRequestDetail | null>(null)
   const [items, setItems] = useState<PurchaseItemDetail[]>([])
