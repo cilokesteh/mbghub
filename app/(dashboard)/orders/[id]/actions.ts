@@ -38,20 +38,28 @@ export type Delivery = {
     condition_notes: string | null
 }
 
-export async function getOrderDetail(id: string) {
+export async function getOrderDetail(id: string, page: number = 1, limit: number = 10) {
     const supabase = await createClient()
 
-    const [orderRes, deliveryRes, userRes] = await Promise.all([
+    const from = (page - 1) * limit
+    const to = from + limit - 1
+
+    const [orderRes, itemsRes, deliveryRes, userRes] = await Promise.all([
         supabase
             .from("orders")
             .select(`
         id, status, total_amount, created_at, accepted_at, dispatched_at, delivered_at, tracking_info,
         suppliers (id, name, contact_phone, address),
-        purchase_requests (id, needed_by, branches (name, address)),
-        order_items (id, qty, unit, unit_price, total_price, products (name, sku))
+        purchase_requests (id, needed_by, branches (name, address))
       `)
             .eq("id", id)
             .single(),
+        supabase
+            .from("order_items")
+            .select(`id, qty, unit, unit_price, total_price, products (name, sku)`, { count: "exact" })
+            .eq("order_id", id)
+            .order("id", { ascending: true })
+            .range(from, to),
         supabase.from("deliveries").select("*").eq("order_id", id).maybeSingle(),
         supabase.auth.getUser(),
     ])
@@ -89,7 +97,7 @@ export async function getOrderDetail(id: string) {
                         : orderData.purchase_requests.branches,
                 }
                 : null,
-        order_items: (orderData.order_items || []).map((item: any) => ({
+        order_items: (itemsRes.data || []).map((item: any) => ({
             ...item,
             products: Array.isArray(item.products) ? item.products[0] : item.products,
         })),
@@ -97,6 +105,7 @@ export async function getOrderDetail(id: string) {
 
     return {
         order: order as OrderDetail,
+        itemsCount: itemsRes.count || 0,
         delivery: deliveryRes.data as Delivery | null,
         userRole,
     }

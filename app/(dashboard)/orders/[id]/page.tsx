@@ -1,8 +1,8 @@
 "use client"
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { useEffect, useState } from "react"
-import { useParams, useRouter } from "next/navigation"
+import { useEffect, useState, use } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import {
   getOrderDetail,
@@ -27,11 +27,18 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { ArrowLeft, Building2, Truck, Package, Clock, CheckCircle, AlertTriangle, Star } from "lucide-react"
+import { Pagination } from "@/components/ui/pagination"
 
-export default function OrderDetailPage() {
+export default function OrderDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ page?: string }>
+}) {
   const router = useRouter()
-  const params = useParams()
   const [order, setOrder] = useState<OrderDetail | null>(null)
+  const [itemsCount, setItemsCount] = useState(0)
   const [delivery, setDelivery] = useState<Delivery | null>(null)
   const [userRole, setUserRole] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -41,13 +48,17 @@ export default function OrderDetailPage() {
   const [spoilageReport, setSpoilageReport] = useState(false)
   const [rating, setRating] = useState(5)
 
-  const orderId = params.id as string
+  const { id: orderId } = use(params)
+  const resolvedParams = use(searchParams)
+  const page = Math.max(1, Number(resolvedParams?.page) || 1)
+  const limit = 10
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const { order, delivery, userRole } = await getOrderDetail(orderId)
+        const { order, itemsCount, delivery, userRole } = await getOrderDetail(orderId, page, limit)
         setOrder(order)
+        setItemsCount(itemsCount)
         setDelivery(delivery)
         setUserRole(userRole)
       } catch (error) {
@@ -57,7 +68,7 @@ export default function OrderDetailPage() {
       }
     }
     fetchData()
-  }, [orderId])
+  }, [orderId, page, limit])
 
   async function updateOrderStatus(newStatus: string) {
     if (!order) return
@@ -119,6 +130,8 @@ export default function OrderDetailPage() {
       </div>
     )
   }
+
+  const totalPages = itemsCount ? Math.ceil(itemsCount / limit) : 1
 
   return (
     <div className="flex flex-col gap-6">
@@ -341,7 +354,7 @@ export default function OrderDetailPage() {
             <Package className="h-4 w-4" />
             Barang yang Dipesan
           </CardTitle>
-          <CardDescription>{order.order_items?.length || 0} barang dalam pesanan ini</CardDescription>
+          <CardDescription>{itemsCount || 0} barang dalam pesanan ini</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
@@ -376,6 +389,11 @@ export default function OrderDetailPage() {
               ))}
             </TableBody>
           </Table>
+          {totalPages > 1 && (
+            <div className="mt-4">
+              <Pagination currentPage={page} totalPages={totalPages} baseUrl={`/orders/${orderId}`} />
+            </div>
+          )}
         </CardContent>
       </Card>
 
