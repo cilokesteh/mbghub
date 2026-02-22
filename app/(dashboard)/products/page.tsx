@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
-import { Box, Plus, Search, Thermometer, Loader2, Tags } from "lucide-react"
+import { Box, Plus, Search, Thermometer, Loader2, Tags, ClipboardList } from "lucide-react"
 import Link from "next/link"
 import { Pagination } from "@/components/ui/pagination"
 import { getProducts, getProductStats, type GetProductsResult } from "./actions"
@@ -159,25 +159,24 @@ export default function ProductsPage({
                     <TableHead>Satuan</TableHead>
                     <TableHead>Ketahanan</TableHead>
                     {!shouldHideSupplierCount && <TableHead>Pemasok</TableHead>}
+                    <TableHead>Aksi</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredProducts.map((product) => (
                     <TableRow key={product.id}>
                       <TableCell>
-                        <Link href={`/products/${product.id}`} className="hover:underline">
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                              <Box className="h-5 w-5 text-primary" />
-                            </div>
-                            <div>
-                              <p className="font-medium text-base">{product.name}</p>
-                              {product.description && (
-                                <p className="text-xs text-muted-foreground line-clamp-1">{product.description}</p>
-                              )}
-                            </div>
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                            <Box className="h-5 w-5 text-primary" />
                           </div>
-                        </Link>
+                          <div>
+                            <p className="font-medium text-base">{product.name}</p>
+                            {product.description && (
+                              <p className="text-xs text-muted-foreground line-clamp-1">{product.description}</p>
+                            )}
+                          </div>
+                        </div>
                       </TableCell>
                       <TableCell>
                         <code className="text-xs bg-muted px-2 py-1 rounded">{product.sku || "N/A"}</code>
@@ -202,6 +201,13 @@ export default function ProductsPage({
                           </span>
                         </TableCell>
                       )}
+                      <TableCell>
+                        <Button variant="ghost" size="sm" title="Detail" asChild>
+                          <Link href={`/products/${product.id}`}>
+                            <ClipboardList className="h-4 w-4" />
+                          </Link>
+                        </Button>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
