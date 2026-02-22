@@ -41,8 +41,8 @@ const navigation = [
   { name: "Produk", href: "/products", icon: Box },
   { name: "Permintaan", href: "/requests", icon: ClipboardList },
   { name: "Pesanan", href: "/orders", icon: ShoppingCart },
-  { name: "Analisis", href: "/analytics", icon: BarChart3 },
   { name: "Karyawan", href: "/staff", icon: UserCog },
+  { name: "Analisis", href: "/analytics", icon: BarChart3 },
 ]
 
 const adminNavigation = [
