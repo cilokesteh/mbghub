@@ -128,3 +128,46 @@ export async function getSupplierProductsPageData(supplierId: string, page: numb
         return { error: error.message || "Failed to fetch data" }
     }
 }
+
+export async function getSupplierProductsStats(supplierId: string) {
+    const supabase = await createClient()
+
+    try {
+        const { data: supplierProducts, error } = await supabase
+            .from("supplier_products")
+            .select(`
+                price,
+                lead_time_hours,
+                product:products(category)
+            `)
+            .eq("supplier_id", supplierId)
+
+        if (error) throw error
+
+        const totalProducts = supplierProducts?.length || 0
+
+        const categories = new Set(
+            supplierProducts
+                ?.map(sp => sp.product as any)
+                .map(p => p?.category)
+                .filter(Boolean)
+        )
+        const totalCategories = categories.size
+
+        const prices = supplierProducts?.map(sp => sp.price) || []
+        const avgPrice = prices.length > 0 ? prices.reduce((a, b) => a + b, 0) / prices.length : 0
+
+        const leadTimes = supplierProducts?.map(sp => sp.lead_time_hours) || []
+        const avgLeadTime = leadTimes.length > 0 ? leadTimes.reduce((a, b) => a + b, 0) / leadTimes.length : 0
+
+        return {
+            totalProducts,
+            totalCategories,
+            avgPrice,
+            avgLeadTime
+        }
+    } catch (error: any) {
+        console.error("Error fetching supplier products stats:", error)
+        return { totalProducts: 0, totalCategories: 0, avgPrice: 0, avgLeadTime: 0 }
+    }
+}

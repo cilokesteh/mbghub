@@ -6,12 +6,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ArrowLeft, Edit, Package, Loader2 } from "lucide-react"
+import { ArrowLeft, Edit, Package, Loader2, BarChart3, Clock, CheckCircle, Search } from "lucide-react"
 import Link from "next/link"
 import { AddProductDialog } from "./add-product-dialog"
 import { DeleteProductDialog } from "./delete-product-dialog"
-import { getSupplierProductsPageData } from "./actions"
+import { getSupplierProductsPageData, getSupplierProductsStats } from "./actions"
 import { Pagination } from "@/components/ui/pagination"
+import { Input } from "@/components/ui/input"
 
 export default function SupplierProductsPage({
     params,
@@ -30,14 +31,19 @@ export default function SupplierProductsPage({
     const [supplierProducts, setSupplierProducts] = useState<any[]>([])
     const [productsCount, setProductsCount] = useState(0)
     const [availableProducts, setAvailableProducts] = useState<any[]>([])
+    const [stats, setStats] = useState({ totalProducts: 0, totalCategories: 0, avgPrice: 0, avgLeadTime: 0 })
     const [userRole, setUserRole] = useState<string | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
+    const [search, setSearch] = useState("")
 
     useEffect(() => {
         async function fetchData() {
             setLoading(true)
-            const result = await getSupplierProductsPageData(id, page, limit)
+            const [result, statsResult] = await Promise.all([
+                getSupplierProductsPageData(id, page, limit),
+                getSupplierProductsStats(id)
+            ])
 
             if (result.error) {
                 setError(result.error)
@@ -47,6 +53,7 @@ export default function SupplierProductsPage({
                 setProductsCount(result.productsCount || 0)
                 setAvailableProducts(result.availableProducts || [])
                 setUserRole(result.userRole || null)
+                setStats(statsResult)
             }
             setLoading(false)
         }
@@ -101,12 +108,64 @@ export default function SupplierProductsPage({
                 )}
             </div>
 
+            {/* Stats Cards */}
+            <div className="grid gap-4 md:grid-cols-4">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">Total Produk</CardTitle>
+                        <Package className="h-4 w-4 text-emerald-500" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{stats.totalProducts}</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">Kategori Produk</CardTitle>
+                        <BarChart3 className="h-4 w-4 text-blue-500" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{stats.totalCategories}</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">Rata-rata Harga</CardTitle>
+                        <CheckCircle className="h-4 w-4 text-indigo-500" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{formatCurrency(stats.avgPrice)}</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">Rata-rata Waktu Tunggu</CardTitle>
+                        <Clock className="h-4 w-4 text-amber-500" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{stats.avgLeadTime.toFixed(1)} Jam</div>
+                    </CardContent>
+                </Card>
+            </div>
+
             <Card>
                 <CardHeader>
                     <CardTitle>Daftar Produk</CardTitle>
                     <CardDescription>Produk yang disuplai oleh pemasok ini</CardDescription>
                 </CardHeader>
                 <CardContent>
+                    <div className="flex flex-col sm:flex-row gap-4 mb-6">
+                        <div className="relative flex-1">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                placeholder="Cari nama atau SKU produk..."
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                className="pl-9"
+                            />
+                        </div>
+                    </div>
+
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -124,42 +183,44 @@ export default function SupplierProductsPage({
                         </TableHeader>
                         <TableBody>
                             {supplierProducts && supplierProducts.length > 0 ? (
-                                supplierProducts.map((sp) => (
-                                    <TableRow key={sp.id}>
-                                        <TableCell>
-                                            <div>
-                                                <p className="font-medium">{sp.product?.name}</p>
-                                                <p className="text-xs text-muted-foreground">{sp.product?.sku}</p>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>
-                                            <Badge variant="secondary">{sp.product?.category || "N/A"}</Badge>
-                                        </TableCell>
-                                        <TableCell>{formatCurrency(sp.price)}</TableCell>
-                                        <TableCell>{sp.min_order_qty} {sp.product?.unit}</TableCell>
-                                        <TableCell>
-                                            {sp.max_daily_capacity
-                                                ? `${sp.max_daily_capacity} ${sp.product?.unit}`
-                                                : "∞"}
-                                        </TableCell>
-                                        <TableCell>{sp.lead_time_hours} Jam</TableCell>
-                                        <TableCell>
-                                            <Badge variant={sp.available ? "default" : "secondary"}>
-                                                {sp.available ? "Tersedia" : "Tidak Tersedia"}
-                                            </Badge>
-                                        </TableCell>
-                                        {(userRole === "admin" || userRole === "supplier") && (
-                                            <TableCell className="flex gap-1">
-                                                <Button variant="ghost" size="sm" title="Ubah" asChild>
-                                                    <Link href={`/suppliers/${id}/products/${sp.id}/edit`}>
-                                                        <Edit className="h-4 w-4" />
-                                                    </Link>
-                                                </Button>
-                                                <DeleteProductDialog id={sp.id} supplierId={id} />
+                                supplierProducts
+                                    .filter(sp => sp.product?.name.toLowerCase().includes(search.toLowerCase()) || sp.product?.sku.toLowerCase().includes(search.toLowerCase()))
+                                    .map((sp) => (
+                                        <TableRow key={sp.id}>
+                                            <TableCell>
+                                                <div>
+                                                    <p className="font-medium">{sp.product?.name}</p>
+                                                    <p className="text-xs text-muted-foreground">{sp.product?.sku}</p>
+                                                </div>
                                             </TableCell>
-                                        )}
-                                    </TableRow>
-                                ))
+                                            <TableCell>
+                                                <Badge variant="secondary">{sp.product?.category || "N/A"}</Badge>
+                                            </TableCell>
+                                            <TableCell>{formatCurrency(sp.price)}</TableCell>
+                                            <TableCell>{sp.min_order_qty} {sp.product?.unit}</TableCell>
+                                            <TableCell>
+                                                {sp.max_daily_capacity
+                                                    ? `${sp.max_daily_capacity} ${sp.product?.unit}`
+                                                    : "∞"}
+                                            </TableCell>
+                                            <TableCell>{sp.lead_time_hours} Jam</TableCell>
+                                            <TableCell>
+                                                <Badge variant={sp.available ? "default" : "secondary"}>
+                                                    {sp.available ? "Tersedia" : "Tidak Tersedia"}
+                                                </Badge>
+                                            </TableCell>
+                                            {(userRole === "admin" || userRole === "supplier") && (
+                                                <TableCell className="flex gap-1">
+                                                    <Button variant="ghost" size="sm" title="Ubah" asChild>
+                                                        <Link href={`/suppliers/${id}/products/${sp.id}/edit`}>
+                                                            <Edit className="h-4 w-4" />
+                                                        </Link>
+                                                    </Button>
+                                                    <DeleteProductDialog id={sp.id} supplierId={id} />
+                                                </TableCell>
+                                            )}
+                                        </TableRow>
+                                    ))
                             ) : (
                                 <TableRow>
                                     <TableCell colSpan={8} className="h-24 text-center">
