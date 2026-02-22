@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -28,8 +28,9 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Search, Trash2, Users, Shield, Building2, Truck, School, NotebookPen, Landmark, Loader2, Edit, UserPlus, Link as LinkIcon, UserCheck, AlertCircle } from "lucide-react"
-import { getUsers, updateUser, deleteUser, createUser, getLinkableEntities, linkUserToEntity } from "./actions"
+import { getUsers, getUserStats, updateUser, deleteUser, createUser, getLinkableEntities, linkUserToEntity } from "./actions"
 import { Switch } from "@/components/ui/switch"
+import { Pagination } from "@/components/ui/pagination"
 
 interface User {
   id: string
@@ -53,10 +54,20 @@ const roles = [
   { value: "regional_supervisor", label: "Kepala Daerah", icon: NotebookPen },
 ]
 
-export default function UsersPage() {
+export default function UsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>
+}) {
   const router = useRouter()
+  const resolvedParams = use(searchParams)
+  const page = Math.max(1, Number(resolvedParams?.page) || 1)
+  const limit = 10
 
   const [users, setUsers] = useState<User[]>([])
+  const [totalCount, setTotalCount] = useState(0)
+  const [stats, setStats] = useState({ total: 0, active: 0, admins: 0, needsLinking: 0 })
+
   const [currentUserRole, setCurrentUserRole] = useState<string>("")
   const [loadingInitial, setLoadingInitial] = useState(true)
 
@@ -96,7 +107,10 @@ export default function UsersPage() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const res = await getUsers()
+        const [res, statsResult] = await Promise.all([
+          getUsers(page, limit),
+          getUserStats()
+        ])
 
         if (res.redirect) {
           router.push(res.redirect)
@@ -107,8 +121,10 @@ export default function UsersPage() {
           // Handle error state or redirect
         } else {
           setUsers(res.users || [])
+          setTotalCount(res.count || 0)
           setCurrentUserRole(res.currentUserRole || "")
         }
+        setStats(statsResult)
       } catch (error) {
         console.error("Failed to fetch users", error)
       } finally {
@@ -116,7 +132,7 @@ export default function UsersPage() {
       }
     }
     fetchData()
-  }, [router])
+  }, [router, page])
 
   // Filter users
   const filteredUsers = users.filter((user) => {
@@ -127,13 +143,7 @@ export default function UsersPage() {
     return matchesSearch && matchesRole
   })
 
-  // Stats
-  const stats = {
-    total: users.length,
-    active: users.filter((u) => u.is_active).length,
-    admins: users.filter((u) => u.role === "admin").length,
-    needsLinking: users.filter((u) => !u.is_linked && ["organization", "branch", "supplier", "school"].includes(u.role)).length,
-  }
+  const totalPages = totalCount ? Math.ceil(totalCount / limit) : 1
 
   const handleEditClick = (user: User) => {
     setSelectedUser(user)
@@ -438,6 +448,11 @@ export default function UsersPage() {
               </TableBody>
             </Table>
           </div>
+          {totalPages > 1 && (
+            <div className="mt-4">
+              <Pagination currentPage={page} totalPages={totalPages} baseUrl="/users" />
+            </div>
+          )}
         </CardContent>
       </Card>
 

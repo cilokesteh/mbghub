@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { createClient as createSupabaseClient } from "@supabase/supabase-js"
 
-export async function getUsers() {
+export async function getUsers(page: number = 1, limit: number = 10) {
     const supabase = await createClient()
 
     // Authenticate user
@@ -29,16 +29,23 @@ export async function getUsers() {
     }
 
     // Fetch all users
-    const { data: users, error } = await supabase
+    let query = supabase
         .from("profiles")
-        .select("*")
+        .select("*", { count: "exact" })
         .order("created_at", { ascending: false })
+
+    const from = (page - 1) * limit
+    const to = from + limit - 1
+
+    query = query.range(from, to)
+
+    const { data: users, count, error } = await query
 
     if (error) {
         return { error: error.message }
     }
 
-    return { users, currentUserRole: profile.role }
+    return { users, count: count || 0, currentUserRole: profile.role }
 }
 
 export async function updateUser(id: string, formData: any) {
@@ -282,4 +289,28 @@ export async function linkUserToEntity(userId: string, entityId: string, role: s
 
     revalidatePath("/users")
     return { success: true, error: null }
+}
+
+export async function getUserStats() {
+    const supabase = await createClient()
+
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { total: 0, active: 0, admins: 0, needsLinking: 0 }
+
+    const { data: users, error } = await supabase
+        .from("profiles")
+        .select("role, is_active, is_linked")
+
+    if (error) {
+        return { total: 0, active: 0, admins: 0, needsLinking: 0 }
+    }
+
+    const allUsers = users || []
+
+    return {
+        total: allUsers.length,
+        active: allUsers.filter((u) => u.is_active).length,
+        admins: allUsers.filter((u) => u.role === "admin").length,
+        needsLinking: allUsers.filter((u) => !u.is_linked && ["organization", "branch", "supplier", "school"].includes(u.role)).length,
+    }
 }
