@@ -76,12 +76,10 @@ export function SupplierTable({ supplierProducts, purchaseItemId }: SupplierTabl
                 {supplierProducts.map((sp) => (
                     <TableRow key={sp.id}>
                         <TableCell>
-                            <Link href={`/suppliers/${sp.supplier?.id}`} className="hover:underline">
-                                <div>
-                                    <p className="font-medium">{sp.supplier?.name}</p>
-                                    <p className="text-xs text-muted-foreground">{sp.supplier?.city}</p>
-                                </div>
-                            </Link>
+                            <div>
+                                <p className="font-medium">{sp.supplier?.name}</p>
+                                <p className="text-xs text-muted-foreground">{sp.supplier?.city}</p>
+                            </div>
                         </TableCell>
                         <TableCell>{formatCurrency(sp.price)}</TableCell>
                         <TableCell>{sp.lead_time_hours}h</TableCell>
