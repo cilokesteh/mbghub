@@ -95,12 +95,14 @@ export default function OrganizationDetailPage({
                         </p>
                     </div>
                 </div>
-                <Link href={`/organizations/${id}/edit`}>
-                    <Button variant="outline">
-                        <Edit className="mr-2 h-4 w-4" />
-                        Ubah Yayasan
-                    </Button>
-                </Link>
+                {(currentUserRole === "admin" || currentUserRole === "organization") && (
+                    <Link href={`/organizations/${id}/edit`}>
+                        <Button variant="outline">
+                            <Edit className="mr-2 h-4 w-4" />
+                            Ubah Yayasan
+                        </Button>
+                    </Link>
+                )}
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
@@ -161,7 +163,9 @@ export default function OrganizationDetailPage({
                             <CardTitle>Daftar SPPG (Branches)</CardTitle>
                             <CardDescription>Lokasi (SPPG) yang bernaung di bawah yayasan ini</CardDescription>
                         </div>
-                        <LinkBranchDialog organizationId={organization.id} unlinkedBranches={unlinkedBranches} onSuccess={fetchData} />
+                        {(currentUserRole === "admin" || currentUserRole === "organization") && (
+                            <LinkBranchDialog organizationId={organization.id} unlinkedBranches={unlinkedBranches} onSuccess={fetchData} />
+                        )}
                     </CardHeader>
                     <CardContent>
                         {branches && branches.length > 0 ? (
@@ -175,9 +179,11 @@ export default function OrganizationDetailPage({
                                                 <p className="text-xs text-muted-foreground">{branch.city}</p>
                                             </div>
                                         </Link>
-                                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <UnlinkBranchDialog branchId={branch.id} branchName={branch.name} onSuccess={fetchData} />
-                                        </div>
+                                        {(currentUserRole === "admin" || currentUserRole === "organization") && (
+                                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <UnlinkBranchDialog branchId={branch.id} branchName={branch.name} onSuccess={fetchData} />
+                                            </div>
+                                        )}
                                     </div>
                                 ))}
                             </div>
