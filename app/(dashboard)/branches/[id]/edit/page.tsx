@@ -300,7 +300,7 @@ export default function EditBranchPage({
             </CardHeader>
             <CardContent className="space-y-4">
 
-              {userRole !== "organization" && (
+              {userRole === "admin" && (
                 <div className="grid gap-2">
                   <Label htmlFor="organization">Yayasan (Opsional)</Label>
                   <Select
