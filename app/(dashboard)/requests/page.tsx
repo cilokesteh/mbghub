@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, use } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -19,7 +19,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Plus, Search, FileText, Clock, CircleAlert, CheckCircle, CircleX, ClipboardList, Loader2, Edit } from "lucide-react"
-import { getRequests, cancelRequest } from "./actions"
+import { Pagination } from "@/components/ui/pagination"
+import { getRequests, cancelRequest, getRequestStats } from "./actions"
 
 type PurchaseRequest = {
   id: string
@@ -45,8 +46,18 @@ const statusConfig: Record<string, { label: string; variant: "default" | "second
   cancelled: { label: "Dibatalkan", variant: "destructive" },
 }
 
-export default function RequestsPage() {
+export default function RequestsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>
+}) {
+  const resolvedParams = use(searchParams)
+  const page = Math.max(1, Number(resolvedParams?.page) || 1)
+  const limit = 10
+
   const [requests, setRequests] = useState<PurchaseRequest[]>([])
+  const [totalCount, setTotalCount] = useState(0)
+  const [stats, setStats] = useState({ total: 0, draft: 0, inProgress: 0, completed: 0, rejected: 0 })
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
@@ -63,16 +74,23 @@ export default function RequestsPage() {
     setError(null)
 
     try {
-      const result = await getRequests(statusFilter)
+      const [result, statsResult] = await Promise.all([
+        getRequests(statusFilter, page, limit),
+        getRequestStats()
+      ])
 
       if (result.error) {
         setError(result.error)
         setRequests([])
+        setTotalCount(0)
       } else {
         setRequests((result.requests as unknown as PurchaseRequest[]) || [])
+        setTotalCount(result.count || 0)
         setUserRole(result.userRole || null)
         setUserBranchId(result.userBranchId || null)
       }
+
+      setStats(statsResult)
 
     } catch (err) {
       console.error("Fetch error:", err)
@@ -84,7 +102,7 @@ export default function RequestsPage() {
 
   useEffect(() => {
     fetchRequests()
-  }, [statusFilter])
+  }, [statusFilter, page])
 
   const handleCancelClick = (requestId: string) => {
     setRequestToCancel(requestId)
@@ -135,13 +153,7 @@ export default function RequestsPage() {
       r.profiles?.full_name?.toLowerCase().includes(search.toLowerCase()),
   )
 
-  const stats = {
-    total: requests.length,
-    draft: requests.filter((r) => r.status === "draft").length,
-    inProgress: requests.filter((r) => ["open", "matched"].includes(r.status)).length,
-    completed: requests.filter((r) => ["ordered", "partially_ordered"].includes(r.status)).length,
-    rejected: requests.filter((r) => r.status === "rejected").length,
-  }
+  const totalPages = totalCount ? Math.ceil(totalCount / limit) : 1
 
   return (
     <div className="flex flex-col gap-6">
@@ -302,6 +314,11 @@ export default function RequestsPage() {
                 ))}
               </TableBody>
             </Table>
+          )}
+          {totalPages > 1 && (
+            <div className="mt-4">
+              <Pagination currentPage={page} totalPages={totalPages} baseUrl="/requests" />
+            </div>
           )}
         </CardContent>
       </Card>

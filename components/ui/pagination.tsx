@@ -18,12 +18,10 @@ export function Pagination({ currentPage, totalPages, baseUrl }: PaginationProps
                 {currentPage > 1 ? (
                     <Link href={`${baseUrl}?page=${prevPage}`}>
                         <ChevronLeft className="mr-2 h-4 w-4" />
-                        Sebelumnya
                     </Link>
                 ) : (
                     <span>
                         <ChevronLeft className="mr-2 h-4 w-4" />
-                        Sebelumnya
                     </span>
                 )}
             </Button>
@@ -35,12 +33,10 @@ export function Pagination({ currentPage, totalPages, baseUrl }: PaginationProps
             <Button variant="outline" size="sm" disabled={currentPage >= totalPages} asChild={currentPage < totalPages}>
                 {currentPage < totalPages ? (
                     <Link href={`${baseUrl}?page=${nextPage}`}>
-                        Selanjutnya
                         <ChevronRight className="ml-2 h-4 w-4" />
                     </Link>
                 ) : (
                     <span>
-                        Selanjutnya
                         <ChevronRight className="ml-2 h-4 w-4" />
                     </span>
                 )}
