@@ -13,7 +13,7 @@ export type GetSchoolsResult = {
     currentUserRole: string | undefined
 }
 
-export async function getSchools(page: number = 1, pageSize: number = 9): Promise<GetSchoolsResult> {
+export async function getSchools(page: number = 1, pageSize: number = 10): Promise<GetSchoolsResult> {
     const supabase = await createClient()
 
     const start = (page - 1) * pageSize
@@ -112,4 +112,41 @@ export async function getSchools(page: number = 1, pageSize: number = 9): Promis
         count: count || 0,
         currentUserRole
     }
+}
+
+export async function getSchoolStats() {
+    const supabase = await createClient()
+
+    const { data: { user } } = await supabase.auth.getUser()
+
+    let query = supabase.from("schools").select("is_active, total_students")
+
+    if (user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+
+        if (profile?.role === "branch") {
+            const { data: branchUser } = await supabase.from("branch_users").select("branch_id").eq("user_id", user.id).single()
+            if (!branchUser?.branch_id) return { total: 0, active: 0, totalStudents: 0, avgStudents: 0 }
+
+            query = query.eq("branch_id", branchUser.branch_id)
+        } else if (profile?.role === "organization") {
+            const { data: orgUser } = await supabase.from("organization_users").select("organization_id").eq("user_id", user.id).single()
+            if (!orgUser?.organization_id) return { total: 0, active: 0, totalStudents: 0, avgStudents: 0 }
+
+            const { data: branches } = await supabase.from("branches").select("id").eq("organization_id", orgUser.organization_id)
+            if (!branches || branches.length === 0) return { total: 0, active: 0, totalStudents: 0, avgStudents: 0 }
+
+            const branchIds = branches.map(b => b.id)
+            query = query.in("branch_id", branchIds)
+        }
+    }
+
+    const { data } = await query
+
+    const total = data?.length || 0
+    const active = data?.filter(s => s.is_active).length || 0
+    const totalStudents = data?.reduce((acc, s) => acc + (s.total_students || 0), 0) || 0
+    const avgStudents = total > 0 ? Math.round(totalStudents / total) : 0
+
+    return { total, active, totalStudents, avgStudents }
 }
