@@ -50,34 +50,31 @@ export default function DashboardPage() {
   const supplierCount = stats?.supplierCount || 0
   const pendingOrderCount = stats?.pendingOrderCount || 0
   const openRequestCount = stats?.openRequestCount || 0
+  const currentRole = profile?.role || 0
 
   const statsList = [
     {
       title: "SPPG Aktif",
       value: branchCount,
       icon: Building2,
-      href: "/branches",
       color: "text-primary",
     },
     {
       title: "Pemasok Aktif",
       value: supplierCount,
       icon: Truck,
-      href: "/suppliers",
       color: "text-success",
     },
     {
       title: "Pesanan Tertunda",
       value: pendingOrderCount,
       icon: ShoppingCart,
-      href: "/orders",
       color: "text-warning",
     },
     {
       title: "Permintaan Terbuka",
       value: openRequestCount,
       icon: Clock,
-      href: "/requests",
       color: "text-chart-5",
     },
   ]
@@ -110,28 +107,20 @@ export default function DashboardPage() {
           </h1>
           <p className="text-muted-foreground">Inilah yang terjadi dengan rantai pasok Anda hari ini.</p>
         </div>
-        <Link href="/requests/new">
-          <Button>
-            <Package className="mr-2 h-4 w-4" />
-            Permintaan Baru
-          </Button>
-        </Link>
       </div>
 
       {/* Stats cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {statsList.map((stat) => (
-          <Link key={stat.title} href={stat.href}>
-            <Card className="hover:bg-card/80 transition-colors cursor-pointer">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
-                <stat.icon className={`h-5 w-5 ${stat.color}`} />
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold">{stat.value}</div>
-              </CardContent>
-            </Card>
-          </Link>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
+              <stat.icon className={`h-5 w-5 ${stat.color}`} />
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold">{stat.value}</div>
+            </CardContent>
+          </Card>
         ))}
       </div>
 
@@ -143,11 +132,13 @@ export default function DashboardPage() {
               <CardTitle>Pesanan Terbaru</CardTitle>
               <CardDescription>Pesanan terbaru di seluruh SPPG</CardDescription>
             </div>
-            <Link href="/orders">
-              <Button variant="ghost" size="sm">
-                Lihat semua
-              </Button>
-            </Link>
+            {currentRole === "admin" && (
+              <Link href="/orders">
+                <Button variant="ghost" size="sm">
+                  Lihat semua
+                </Button>
+              </Link>
+            )}
           </CardHeader>
           <CardContent>
             {recentOrders && recentOrders.length > 0 ? (
@@ -189,17 +180,19 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="grid gap-3">
-              <Link href="/requests/new">
-                <div className="flex items-center gap-3 rounded-lg border border-border p-3 hover:bg-muted transition-colors cursor-pointer">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                    <Package className="h-5 w-5 text-primary" />
+              {currentRole === "admin" && (
+                <Link href="/requests/new">
+                  <div className="flex items-center gap-3 rounded-lg border border-border p-3 hover:bg-muted transition-colors cursor-pointer">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                      <Package className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-sm">Buat Permintaan Pembelian</p>
+                      <p className="text-xs text-muted-foreground">Minta persediaan untuk SPPG Anda</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-medium text-sm">Buat Permintaan Pembelian</p>
-                    <p className="text-xs text-muted-foreground">Minta persediaan untuk SPPG Anda</p>
-                  </div>
-                </div>
-              </Link>
+                </Link>
+              )}
               <Link href="/suppliers">
                 <div className="flex items-center gap-3 rounded-lg border border-border p-3 hover:bg-muted transition-colors cursor-pointer">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-success/10">
