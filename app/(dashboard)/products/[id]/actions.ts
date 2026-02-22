@@ -69,7 +69,7 @@ export async function assignSupplier(purchaseItemId: string, supplierProductId: 
     return { success: true }
 }
 
-export async function getProductDetails(id: string) {
+export async function getProductDetails(id: string, page: number = 1, limit: number = 10) {
     const supabase = await createClient()
 
     // Fetch user role
@@ -87,19 +87,51 @@ export async function getProductDetails(id: string) {
         return { error: "Product not found" }
     }
 
+    // Fetch stats
+    const { data: statsData } = await supabase
+        .from("supplier_products")
+        .select("price, lead_time_hours")
+        .eq("product_id", id)
+
+    let supplierCount = 0
+    let minPrice = 0
+    let avgPrice = 0
+    let avgLeadTime = 0
+
+    if (statsData && statsData.length > 0) {
+        supplierCount = statsData.length
+        const prices = statsData.map(s => Number(s.price))
+        minPrice = Math.min(...prices)
+        avgPrice = prices.reduce((a, b) => a + b, 0) / prices.length
+
+        const leadTimes = statsData.map(s => Number(s.lead_time_hours))
+        avgLeadTime = Math.round(leadTimes.reduce((a, b) => a + b, 0) / leadTimes.length)
+    }
+
     // Fetch suppliers who provide this product
-    const { data: supplierProducts, error: supplierError } = await supabase
+    const from = (page - 1) * limit
+    const to = from + limit - 1
+
+    const { data: supplierProducts, count: totalCount, error: supplierError } = await supabase
         .from("supplier_products")
         .select(`
             *,
             supplier:suppliers(*)
-        `)
+        `, { count: "exact" })
         .eq("product_id", id)
         .order("price", { ascending: true })
+        .range(from, to)
 
     return {
         product,
         supplierProducts: supplierProducts || [],
+        totalCount: totalCount || 0,
+        stats: {
+            supplierCount,
+            minPrice,
+            avgPrice,
+            avgLeadTime
+        },
         userRole, // Now returning userRole
         error: null
     }

@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { SupplierTable } from "./supplier-table"
+import { Pagination } from "@/components/ui/pagination"
 import { getProductDetails } from "./actions"
 
 export default function ProductDetailPage() {
@@ -26,9 +27,14 @@ export default function ProductDetailPage() {
     const searchParams = useSearchParams()
     const id = typeof params.id === "string" ? params.id : Array.isArray(params.id) ? params.id[0] : undefined
     const purchaseItemId = searchParams.get("purchaseItemId") ?? undefined
+    const pageParam = searchParams.get("page")
+    const page = Math.max(1, Number(pageParam) || 1)
+    const limit = 10
 
     const [product, setProduct] = useState<any>(null)
     const [supplierProducts, setSupplierProducts] = useState<any[]>([])
+    const [totalCount, setTotalCount] = useState(0)
+    const [stats, setStats] = useState({ supplierCount: 0, minPrice: 0, avgPrice: 0, avgLeadTime: 0 })
     const [userRole, setUserRole] = useState<string | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -46,12 +52,14 @@ export default function ProductDetailPage() {
         async function fetchData() {
             setLoading(true)
             try {
-                const result = await getProductDetails(id!)
+                const result = await getProductDetails(id!, page, limit)
                 if (result.error) {
                     setError(result.error)
                 } else {
                     setProduct(result.product)
                     setSupplierProducts(result.supplierProducts || [])
+                    setTotalCount(result.totalCount || 0)
+                    setStats(result.stats || { supplierCount: 0, minPrice: 0, avgPrice: 0, avgLeadTime: 0 })
                     setUserRole(result.userRole || null)
                 }
             } catch (err) {
@@ -61,7 +69,7 @@ export default function ProductDetailPage() {
             }
         }
         fetchData()
-    }, [id])
+    }, [id, page])
 
     if (loading) {
         return (
@@ -91,16 +99,9 @@ export default function ProductDetailPage() {
     }
 
     // Calculate stats
-    const supplierCount = supplierProducts?.length || 0
-    const prices = supplierProducts?.map((sp) => sp.price) || []
-    const minPrice = prices.length > 0 ? Math.min(...prices) : 0
-    const avgPrice = prices.length > 0 ? prices.reduce((a, b) => a + b, 0) / prices.length : 0
+    const { supplierCount, minPrice, avgPrice, avgLeadTime } = stats
 
-    // Calculate average lead time
-    const leadTimes = supplierProducts?.map((sp) => sp.lead_time_hours) || []
-    const avgLeadTime = leadTimes.length > 0
-        ? Math.round(leadTimes.reduce((a, b) => a + b, 0) / leadTimes.length)
-        : 0
+    const totalPages = totalCount ? Math.ceil(totalCount / limit) : 1
 
     const getPerishabilityLabel = (score: number | null) => {
         if (!score) return "N/A"
@@ -234,6 +235,11 @@ export default function ProductDetailPage() {
                         <div className="text-center py-6">
                             <Truck className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
                             <p className="text-sm text-muted-foreground">Belum ada pemasok untuk produk ini</p>
+                        </div>
+                    )}
+                    {totalPages > 1 && (
+                        <div className="mt-4">
+                            <Pagination currentPage={page} totalPages={totalPages} baseUrl={`/products/${id}`} />
                         </div>
                     )}
                 </CardContent>
