@@ -13,7 +13,7 @@ export type GetSuppliersResult = {
     userRole: string | null
 }
 
-export async function getSuppliers(page: number = 1, pageSize: number = 9): Promise<GetSuppliersResult> {
+export async function getSuppliers(page: number = 1, pageSize: number = 10): Promise<GetSuppliersResult> {
     const supabase = await createClient()
 
     const { data: { user } } = await supabase.auth.getUser()
@@ -43,4 +43,21 @@ export async function getSuppliers(page: number = 1, pageSize: number = 9): Prom
         count: count || 0,
         userRole,
     }
+}
+
+export async function getSupplierStats() {
+    const supabase = await createClient()
+
+    const { data } = await supabase
+        .from("suppliers")
+        .select("is_active, rating, on_time_rate")
+
+    const stats = {
+        total: data?.length || 0,
+        active: data?.filter(s => s.is_active).length || 0,
+        topRated: data?.filter(s => (s.rating || 0) >= 4.5).length || 0,
+        reliable: data?.filter(s => (s.on_time_rate || 0) >= 90).length || 0,
+    }
+
+    return stats
 }
