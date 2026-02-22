@@ -61,3 +61,57 @@ export async function getBranchDetails(id: string): Promise<GetBranchDetailsResu
         currentUserRole: profile?.role,
     }
 }
+
+export async function getUnlinkedSchools() {
+    const supabase = await createClient()
+
+    const { data, error } = await supabase
+        .from("schools")
+        .select("*")
+        .is("branch_id", null)
+        .order("name")
+
+    if (error) {
+        console.error("Failed to fetch unlinked schools:", error)
+        return { error: "Gagal mengambil data sekolah yang tersedia", data: null }
+    }
+
+    return { data, error: null }
+}
+
+export async function linkSchool(branchId: string, _prevState: any, formData: FormData) {
+    const supabase = await createClient()
+    const schoolId = formData.get("schoolId") as string
+
+    if (!schoolId) {
+        return { error: "Silakan pilih sekolah", success: false }
+    }
+
+    const { error } = await supabase
+        .from("schools")
+        .update({ branch_id: branchId })
+        .eq("id", schoolId)
+
+    if (error) {
+        console.error("Failed to link school:", error)
+        return { error: "Gagal menautkan sekolah", success: false }
+    }
+
+    return { success: true, error: null }
+}
+
+export async function unlinkSchool(schoolId: string, _prevState: any) {
+    const supabase = await createClient()
+
+    const { error } = await supabase
+        .from("schools")
+        .update({ branch_id: null })
+        .eq("id", schoolId)
+
+    if (error) {
+        console.error("Failed to unlink school:", error)
+        return { error: "Gagal menghapus tautan sekolah", success: false }
+    }
+
+    return { success: true, error: null }
+}

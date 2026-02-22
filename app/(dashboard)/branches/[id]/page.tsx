@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, use } from "react"
+import { useState, useEffect, use, useCallback } from "react"
 import { notFound, redirect } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -8,7 +8,10 @@ import { Badge } from "@/components/ui/badge"
 import { Building2, MapPin, Phone, Mail, ShoppingCart, Clock, Edit, School, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { BackButton } from "@/components/ui/back-button"
-import { getBranchDetails, type GetBranchDetailsResult, type BranchDetailsError } from "./actions"
+import { getBranchDetails, getUnlinkedSchools, type GetBranchDetailsResult, type BranchDetailsError } from "./actions"
+import { LinkSchoolDialog } from "./link-school-dialog"
+import { UnlinkSchoolDialog } from "./unlink-school-dialog"
+import type { School as SchoolType } from "@/lib/types/database"
 
 export default function BranchDetailPage({
   params,
@@ -17,31 +20,40 @@ export default function BranchDetailPage({
 }) {
   const { id } = use(params)
   const [data, setData] = useState<GetBranchDetailsResult | null>(null)
+  const [unlinkedSchools, setUnlinkedSchools] = useState<SchoolType[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<BranchDetailsError | null>(null)
 
-  useEffect(() => {
-    async function fetchData() {
-      setLoading(true)
-      try {
-        const result = await getBranchDetails(id)
-        if ('error' in result) {
-          setError(result)
-        } else {
-          setData(result)
-        }
-      } catch (err) {
-        console.error("Failed to fetch branch details:", err)
-        setError({ error: "Failed to fetch branch details", code: "SERVER_ERROR" })
-      } finally {
-        setLoading(false)
-      }
-    }
+  const fetchData = useCallback(async () => {
+    if (!id) return;
+    setLoading(true)
+    try {
+      const [branchResult, schoolsResult] = await Promise.all([
+        getBranchDetails(id),
+        getUnlinkedSchools()
+      ])
 
-    if (id) {
-      fetchData()
+      if ('error' in branchResult && branchResult.error) {
+        setError(branchResult as BranchDetailsError)
+      } else {
+        setData(branchResult as GetBranchDetailsResult)
+      }
+
+      if (schoolsResult.data) {
+        setUnlinkedSchools(schoolsResult.data)
+      }
+
+    } catch (err) {
+      console.error("Failed to fetch branch details:", err)
+      setError({ error: "Failed to fetch branch details", code: "SERVER_ERROR" })
+    } finally {
+      setLoading(false)
     }
   }, [id])
+
+  useEffect(() => {
+    fetchData()
+  }, [fetchData])
 
   if (loading) {
     return (
@@ -179,29 +191,40 @@ export default function BranchDetailPage({
               <CardTitle>Daftar Sekolah</CardTitle>
               <CardDescription>Sekolah yang terdaftar di cabang ini</CardDescription>
             </div>
-            <Link href="/schools">
-              <Button variant="ghost" size="sm">Lihat Semua</Button>
-            </Link>
+            <div className="flex items-center gap-2">
+              {currentUserRole === "branch" && (
+                <LinkSchoolDialog branchId={branch.id} unlinkedSchools={unlinkedSchools} onSuccess={fetchData} />
+              )}
+            </div>
           </CardHeader>
           <CardContent>
             {schools && schools.length > 0 ? (
               <div className="space-y-3">
                 {schools.map((school) => (
-                  <div key={school.id} className="flex items-center justify-between rounded-lg border p-3">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-                        <School className="h-5 w-5" />
+                  <div key={school.id} className="flex items-center justify-between rounded-lg border p-3 group hover:bg-muted transition-colors">
+                    <Link href={`/schools/${school.id}`} className="flex items-center gap-3 flex-1">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                          <School className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-sm">{school.name}</p>
+                          <p className="text-xs text-muted-foreground truncate max-w-[200px]">
+                            {[school.education_type, school.subdistrict, school.city].filter(Boolean).join(" • ")}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="font-medium text-sm">{school.name}</p>
-                        <p className="text-xs text-muted-foreground truncate max-w-[200px]">
-                          {[school.education_type, school.subdistrict, school.city].filter(Boolean).join(" • ")}
-                        </p>
-                      </div>
+                    </Link>
+                    <div className="flex items-center gap-2">
+                      <Badge variant={school.status === 'A' ? "default" : "secondary"}>
+                        {school.education_type || "Sekolah"}
+                      </Badge>
+                      {currentUserRole === "branch" && (
+                        <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                          <UnlinkSchoolDialog schoolId={school.id} schoolName={school.name} onSuccess={fetchData} />
+                        </div>
+                      )}
                     </div>
-                    <Badge variant={school.status === 'A' ? "default" : "secondary"}>
-                      {school.education_type || "Sekolah"}
-                    </Badge>
                   </div>
                 ))}
               </div>
