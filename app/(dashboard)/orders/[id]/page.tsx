@@ -7,7 +7,7 @@ import Link from "next/link"
 import {
   getOrderDetail,
   updateOrderStatus as updateOrderStatusAction,
-  submitDeliveryQC as submitDeliveryQCAction,
+  processOrderReceipt,
   OrderDetail,
   Delivery,
 } from "./actions"
@@ -47,6 +47,8 @@ export default function OrderDetailPage({
   const [qcNotes, setQcNotes] = useState("")
   const [spoilageReport, setSpoilageReport] = useState(false)
   const [rating, setRating] = useState(5)
+  const [receivedItemsQty, setReceivedItemsQty] = useState<Record<string, number>>({})
+  const [submitting, setSubmitting] = useState(false)
 
   const { id: orderId } = use(params)
   const resolvedParams = use(searchParams)
@@ -88,15 +90,35 @@ export default function OrderDetailPage({
   }
 
   async function submitQualityCheck() {
-    if (!order?.suppliers?.id || !order?.purchase_requests?.id) return
+    if (!order?.suppliers?.id || !order?.purchase_requests?.id || !order.purchase_requests?.branches?.id) return
 
     try {
-      await submitDeliveryQCAction(orderId, order.suppliers.id, order.purchase_requests.id, {
-        passed: qcPassed,
-        notes: qcNotes,
-        spoilage: spoilageReport,
-        rating,
-      })
+      setSubmitting(true)
+
+      const itemsToReceive = order.order_items.map(item => ({
+        orderItemId: item.id,
+        productId: item.products?.id as string,
+        orderedQty: item.qty,
+        receivedQty: receivedItemsQty[item.id] !== undefined ? receivedItemsQty[item.id] : item.qty,
+        unitPrice: item.unit_price
+      }))
+
+      await processOrderReceipt(
+        orderId,
+        order.suppliers.id,
+        order.purchase_requests.branches.id,
+        order.purchase_requests.id,
+        itemsToReceive,
+        {
+          passed: qcPassed,
+          notes: qcNotes,
+          spoilage: spoilageReport,
+          rating,
+        }
+      )
+
+      const hasDiscrepancy = itemsToReceive.some(item => item.orderedQty !== item.receivedQty)
+      const newStatus = hasDiscrepancy ? "partially_received" : "received"
 
       // Update local state
       setDelivery({
@@ -109,10 +131,12 @@ export default function OrderDetailPage({
         condition_notes: qcNotes,
       })
 
-      setOrder((prev) => (prev ? { ...prev, status: "delivered", delivered_at: new Date().toISOString() } : null))
+      setOrder((prev) => (prev ? { ...prev, status: newStatus, delivered_at: new Date().toISOString() } : null))
       setQcOpen(false)
     } catch (error) {
       console.error("Failed to submit QC:", error)
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -170,58 +194,109 @@ export default function OrderDetailPage({
                   Konfirmasi Diterima
                 </Button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle>Pemeriksaan Kualitas Barang</DialogTitle>
-                  <DialogDescription>Catat kondisi barang dan berikan umpan balik</DialogDescription>
+                  <DialogTitle>Penerimaan Barang (Goods Receipt)</DialogTitle>
+                  <DialogDescription>Memverifikasi barang yang tiba sesuai dengan pesanan.</DialogDescription>
                 </DialogHeader>
-                <div className="flex flex-col gap-4 py-4">
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id="qcPassed"
-                      checked={qcPassed}
-                      onCheckedChange={(checked) => setQcPassed(checked as boolean)}
-                    />
-                    <Label htmlFor="qcPassed">Pemeriksaan Kualitas Lulus</Label>
+                <div className="flex flex-col gap-6 py-4">
+                  <div className="border rounded-md overflow-hidden">
+                    <Table>
+                      <TableHeader className="bg-muted">
+                        <TableRow>
+                          <TableHead>Produk</TableHead>
+                          <TableHead>SKU</TableHead>
+                          <TableHead>Pesan</TableHead>
+                          <TableHead>Diterima</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {order.order_items?.map((item) => (
+                          <TableRow key={item.id}>
+                            <TableCell className="font-medium">{item.products?.name}</TableCell>
+                            <TableCell className="text-sm text-muted-foreground">{item.products?.sku || "-"}</TableCell>
+                            <TableCell>{item.qty} {item.unit}</TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-2">
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  max={item.qty}
+                                  className="w-24"
+                                  value={receivedItemsQty[item.id] !== undefined ? receivedItemsQty[item.id] : item.qty}
+                                  onChange={(e) => {
+                                    const val = parseInt(e.target.value) || 0
+                                    setReceivedItemsQty(prev => ({
+                                      ...prev,
+                                      [item.id]: Math.min(val, item.qty) // prevent over-receiving
+                                    }))
+                                  }}
+                                />
+                                <span className="text-sm text-muted-foreground">{item.unit}</span>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id="spoilage"
-                      checked={spoilageReport}
-                      onCheckedChange={(checked) => setSpoilageReport(checked as boolean)}
-                    />
-                    <Label htmlFor="spoilage" className="text-destructive">
-                      Laporkan Masalah Kerusakan
-                    </Label>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label>Penilaian</Label>
-                    <div className="flex gap-1">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <button key={star} type="button" onClick={() => setRating(star)} className="p-1">
-                          <Star
-                            className={`h-6 w-6 ${star <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground"
-                              }`}
-                          />
-                        </button>
-                      ))}
+
+                  <div className="flex flex-col gap-4 p-4 bg-muted/50 rounded-lg">
+                    <h4 className="font-medium text-sm">Penilaian Pemasok & Kualitas</h4>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="flex items-center gap-2">
+                        <Checkbox
+                          id="qcPassed"
+                          checked={qcPassed}
+                          onCheckedChange={(checked) => setQcPassed(checked as boolean)}
+                        />
+                        <Label htmlFor="qcPassed">Kualitas Lulus Sesuai Standar</Label>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Checkbox
+                          id="spoilage"
+                          checked={spoilageReport}
+                          onCheckedChange={(checked) => setSpoilageReport(checked as boolean)}
+                        />
+                        <Label htmlFor="spoilage" className="text-destructive">
+                          Ada Barang Rusak / Busuk
+                        </Label>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="notes">Catatan Kondisi</Label>
-                    <Textarea
-                      id="notes"
-                      placeholder="Catatan tentang kondisi barang..."
-                      value={qcNotes}
-                      onChange={(e) => setQcNotes(e.target.value)}
-                    />
+
+                    <div className="flex flex-col gap-2 mt-2">
+                      <Label>Penilaian Pemasok</Label>
+                      <div className="flex gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button key={star} type="button" onClick={() => setRating(star)} className="p-1">
+                            <Star
+                              className={`h-6 w-6 ${star <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground"
+                                }`}
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2 mt-2">
+                      <Label htmlFor="notes">Catatan Penerimaan (Termasuk jika ada kekurangan/kerusakan)</Label>
+                      <Textarea
+                        id="notes"
+                        placeholder="Catatan tentang kondisi barang, alasan kekurangan..."
+                        value={qcNotes}
+                        onChange={(e) => setQcNotes(e.target.value)}
+                      />
+                    </div>
                   </div>
                 </div>
                 <DialogFooter>
-                  <Button variant="outline" onClick={() => setQcOpen(false)}>
+                  <Button variant="outline" onClick={() => setQcOpen(false)} disabled={submitting}>
                     Batal
                   </Button>
-                  <Button onClick={submitQualityCheck}>Kirim QC</Button>
+                  <Button onClick={submitQualityCheck} disabled={submitting}>
+                    {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                    Simpan Penerimaan
+                  </Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>

@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS public.orders (
   branch_id UUID REFERENCES public.branches(id),
   status TEXT CHECK (status IN (
     'pending', 'accepted', 'preparing', 'dispatched', 
-    'delivered', 'received', 'completed', 'cancelled', 'rejected'
+    'delivered', 'received', 'partially_received', 'completed', 'cancelled', 'rejected'
   )) DEFAULT 'pending',
   total_amount NUMERIC(12,2) DEFAULT 0,
   accepted_at TIMESTAMPTZ,

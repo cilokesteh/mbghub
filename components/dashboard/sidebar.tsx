@@ -21,6 +21,7 @@ import {
   Box,
   School,
   UserCog,
+  PackageOpen,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
@@ -41,6 +42,7 @@ const navigation = [
   { name: "Produk", href: "/products", icon: Box },
   { name: "Permintaan", href: "/requests", icon: ClipboardList },
   { name: "Pesanan", href: "/orders", icon: ShoppingCart },
+  { name: "Stok Opname", href: "/stock-opname", icon: PackageOpen },
   { name: "Karyawan", href: "/staff", icon: UserCog },
   { name: "Analisis", href: "/analytics", icon: BarChart3 },
 ]
@@ -70,7 +72,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
 
   if (isOrganization) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/branches", "/schools", "/suppliers", "/products", "/requests", "/orders", "/staff"].includes(item.href),
+      ["/dashboard", "/branches", "/schools", "/suppliers", "/products", "/requests", "/orders", "/stock-opname", "/staff"].includes(item.href),
     )
   } else if (isSupplier) {
     filteredNavigation = navigation.filter((item) => ["/dashboard"].includes(item.href))
@@ -84,11 +86,11 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
     )
   } else if (isBranch) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/schools", "/products", "/requests", "/orders", "/staff"].includes(item.href),
+      ["/dashboard", "/schools", "/products", "/requests", "/orders", "/stock-opname", "/staff"].includes(item.href),
     )
   } else if (isCentralSupervisor || isRegionalSupervisor) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/organizations", "/branches", "/schools", "/suppliers", "/analytics"].includes(item.href),
+      ["/dashboard", "/organizations", "/branches", "/schools", "/suppliers", "/stock-opname", "/analytics"].includes(item.href),
     )
   }
 

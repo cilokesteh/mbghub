@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Search, Package, Clock, Truck, CheckCircle, XCircle, ClipboardList, Loader2 } from "lucide-react"
+import { Search, Package, Clock, Truck, CheckCircle, XCircle, ClipboardList, Loader2, AlertTriangle } from "lucide-react"
 import { Pagination } from "@/components/ui/pagination"
 
 const statusConfig: Record<
@@ -22,6 +22,8 @@ const statusConfig: Record<
   accepted: { label: "Diterima", variant: "default", icon: <CheckCircle className="h-3 w-3" /> },
   dispatched: { label: "Dikirim", variant: "default", icon: <Truck className="h-3 w-3" /> },
   delivered: { label: "Terkirim", variant: "default", icon: <Package className="h-3 w-3" /> },
+  partially_received: { label: "Diterima Sebagian", variant: "destructive", icon: <AlertTriangle className="h-3 w-3" /> },
+  received: { label: "Diterima Lengkap", variant: "default", icon: <CheckCircle className="h-3 w-3" /> },
   cancelled: { label: "Dibatalkan", variant: "secondary", icon: <XCircle className="h-3 w-3" /> },
   rejected: { label: "Ditolak", variant: "destructive", icon: <XCircle className="h-3 w-3" /> },
 }

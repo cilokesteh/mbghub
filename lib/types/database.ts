@@ -42,6 +42,7 @@ export type OrderStatus =
   | "dispatched"
   | "delivered"
   | "received"
+  | "partially_received"
   | "completed"
   | "cancelled"
   | "rejected"
@@ -427,4 +428,45 @@ export interface SubDistrict {
   name: string
   created_at: string
   updated_at: string
+}
+
+export interface Inventory {
+  id: string
+  branch_id: string
+  product_id: string
+  qty: number
+  last_updated: string
+  product?: Product
+  branch?: Branch
+}
+
+export type StockOpnameStatus = "draft" | "completed" | "cancelled"
+
+export interface StockOpname {
+  id: string
+  branch_id: string
+  status: StockOpnameStatus
+  notes: string | null
+  created_by: string | null
+  created_at: string
+  completed_at: string | null
+  completed_by: string | null
+  branch?: Branch
+  creator?: Profile
+  completer?: Profile
+  items?: StockOpnameItem[]
+}
+
+export interface StockOpnameItem {
+  id: string
+  stock_opname_id: string
+  product_id: string
+  system_qty: number
+  physical_qty: number
+  variance_qty: number
+  reason: string | null
+  unit_price: number
+  variance_value: number
+  created_at: string
+  product?: Product
 }
