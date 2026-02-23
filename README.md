@@ -213,3 +213,11 @@ Teacher Validation
 
 - Upddate UI landing page, remove all sign-up button and change to login.
 - Fix bug submit order failed to order when open by organization/yayasan.
+
+## Version 1.1.0
+- Add feature purchase requests total estimated amount each time assign new supplier or remove existing supplier.
+- Update longitude and attitude input field into map picker.
+- Fix all permission page more details.
+- Add feature to link and unlink subordinate from dashboard.
+- Add summary to all main page.
+
