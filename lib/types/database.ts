@@ -470,3 +470,136 @@ export interface StockOpnameItem {
   created_at: string
   product?: Product
 }
+
+export interface Vehicle {
+  id: string
+  branch_id: string
+  plate_number: string
+  last_km: number
+  service_km: number
+  last_service_km: number
+  tax_price: number
+  tax_payed_at: string | null
+  last_tax_payed_at: string | null
+  created_at: string
+  branch?: Branch
+}
+
+export interface Recipe {
+  id: string
+  branch_id: string
+  name: string
+  description: string | null
+  created_by: string | null
+  created_at: string
+  updated_at: string
+  branch?: Branch
+  creator?: Profile
+  items?: RecipeItem[]
+}
+
+export interface RecipeItem {
+  id: string
+  recipe_id: string
+  product_id: string
+  gross_qty: number
+  net_qty: number
+  created_at: string
+  recipe?: Recipe
+  product?: Product
+}
+
+export type MenuStatus =
+  | "draft"
+  | "open"
+  | "preparing"
+  | "cooking"
+  | "packing"
+  | "delivering"
+  | "received"
+  | "completed"
+
+export interface Menu {
+  id: string
+  branch_id: string
+  menu_date: string
+  total_pax: number
+  status: MenuStatus
+  created_by: string | null
+  created_at: string
+  updated_at: string
+  branch?: Branch
+  creator?: Profile
+  items?: MenuItem[]
+}
+
+export interface MenuItem {
+  id: string
+  menu_id: string
+  recipe_id: string | null
+  product_id: string | null
+  planned_quantity: number
+  created_by: string | null
+  created_at: string
+  menu?: Menu
+  recipe?: Recipe
+  product?: Product
+  creator?: Profile
+}
+
+export type BranchDeliveryStatus =
+  | "waiting"
+  | "departed"
+  | "on_route"
+  | "arrived"
+  | "confirmed"
+
+export interface BranchDelivery {
+  id: string
+  menu_id: string
+  school_id: string
+  driver_id: string | null
+  vehicle_id: string | null
+  pax: number
+  status: BranchDeliveryStatus
+  coords: unknown // PostGIS
+  departure_time: string | null
+  arrival_time: string | null
+  created_at: string
+  menu?: Menu
+  school?: School
+  driver?: Profile
+  vehicle?: Vehicle
+}
+
+export interface DeliveryLocationLog {
+  id: string
+  branch_delivery_id: string
+  coords: unknown // PostGIS
+  covered_km: number
+  recorded_at: string
+  branch_delivery?: BranchDelivery
+}
+
+export interface DeliveryConfirmation {
+  id: string
+  branch_delivery_id: string
+  received_pax: number
+  food_condition_rating: number | null
+  food_variety_rating: number | null
+  taste_rating: number | null
+  notes: string | null
+  confirmed_by: string | null
+  confirmed_at: string
+  branch_delivery?: BranchDelivery
+  confirmer?: Profile
+}
+
+export interface SpoiledMenuItem {
+  id: string
+  confirmation_id: string
+  menu_item_id: string
+  note: string | null
+  confirmation?: DeliveryConfirmation
+  menu_item?: MenuItem
+}
