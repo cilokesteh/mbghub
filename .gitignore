@@ -7,3 +7,4 @@
 /GitExtensions.settings
 /tsconfig.tsbuildinfo
 /supabase
+/.env.local
