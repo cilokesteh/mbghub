@@ -15,7 +15,7 @@ export async function getDeliveries(branchId: string) {
       *,
       menu:menus(menu_date),
       school:schools(name, address),
-      driver:profiles!branch_deliveries_driver_id_fkey(full_name),
+      driver:profiles!branch_deliveries_driver_id_fkey1(full_name),
       vehicle:vehicles(plate_number)
     `)
         .eq("menu.branch_id", branchId)
