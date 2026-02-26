@@ -56,7 +56,25 @@ export type PurchaseRequestStatus =
   | "rejected"
   | "cancelled"
 
+export type BranchDeliveryStatus =
+  | "waiting"
+  | "departed"
+  | "on_route"
+  | "arrived"
+  | "confirmed"
+
+export type MenuStatus =
+  | "draft"
+  | "open"
+  | "preparing"
+  | "cooking"
+  | "packing"
+  | "delivering"
+  | "received"
+  | "completed"
+
 export type Priority = "low" | "normal" | "high" | "urgent"
+export type StockOpnameStatus = "draft" | "completed" | "cancelled"
 
 export interface Profile {
   id: string
@@ -440,8 +458,6 @@ export interface Inventory {
   branch?: Branch
 }
 
-export type StockOpnameStatus = "draft" | "completed" | "cancelled"
-
 export interface StockOpname {
   id: string
   branch_id: string
@@ -509,16 +525,6 @@ export interface RecipeItem {
   product?: Product
 }
 
-export type MenuStatus =
-  | "draft"
-  | "open"
-  | "preparing"
-  | "cooking"
-  | "packing"
-  | "delivering"
-  | "received"
-  | "completed"
-
 export interface Menu {
   id: string
   branch_id: string
@@ -546,13 +552,6 @@ export interface MenuItem {
   product?: Product
   creator?: Profile
 }
-
-export type BranchDeliveryStatus =
-  | "waiting"
-  | "departed"
-  | "on_route"
-  | "arrived"
-  | "confirmed"
 
 export interface BranchDelivery {
   id: string
