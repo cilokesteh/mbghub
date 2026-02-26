@@ -545,12 +545,10 @@ export interface MenuItem {
   recipe_id: string | null
   product_id: string | null
   planned_quantity: number
-  created_by: string | null
   created_at: string
   menu?: Menu
   recipe?: Recipe
   product?: Product
-  creator?: Profile
 }
 
 export interface BranchDelivery {

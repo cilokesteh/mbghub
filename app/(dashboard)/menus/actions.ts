@@ -120,7 +120,6 @@ export async function createMenu(input: CreateMenuInput) {
             recipe_id: item.recipeId || null,
             product_id: item.productId || null,
             planned_quantity: item.plannedQuantity,
-            created_by: userId,
         }))
 
         const { error: itemsError } = await supabase.from("menu_items").insert(itemsToInsert)
@@ -172,7 +171,6 @@ export async function updateMenu(input: UpdateMenuInput) {
                 recipe_id: item.recipeId || null,
                 product_id: item.productId || null,
                 planned_quantity: item.plannedQuantity,
-                created_by: userId,
             }))
 
             const { error: itemsError } = await supabase.from("menu_items").insert(itemsToInsert)
