@@ -186,8 +186,8 @@ export async function calculateRecipeRequirements(recipeId: string, pax: number)
     // Multiply by pax to scale.
     const scaledItems = recipe.items.map((item) => ({
         productId: item.product_id,
-        productName: item.product.name,
-        unit: item.product.unit,
+        productName: item?.product?.name,
+        unit: item?.product?.unit,
         grossQty: Number(item.gross_qty) * pax,
         netQty: Number(item.net_qty) * pax,
     }))
