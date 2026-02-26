@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS public.recipes (
   branch_id UUID NOT NULL REFERENCES public.branches(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   description TEXT,
-  created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_by UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
   updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
 );
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS public.menus (
   menu_date DATE NOT NULL,
   total_pax INTEGER DEFAULT 0,
   status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'open', 'preparing', 'cooking', 'packing', 'delivering', 'received', 'completed')),
-  created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_by UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
   updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
 );
@@ -58,7 +58,6 @@ CREATE TABLE IF NOT EXISTS public.menu_items (
   recipe_id UUID REFERENCES public.recipes(id) ON DELETE CASCADE,
   product_id UUID REFERENCES public.products(id) ON DELETE CASCADE,
   planned_quantity NUMERIC NOT NULL,
-  created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
   CONSTRAINT menu_items_item_check CHECK (
     (recipe_id IS NOT NULL AND product_id IS NULL) OR
@@ -72,7 +71,7 @@ CREATE TABLE IF NOT EXISTS public.branch_deliveries (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   menu_id UUID NOT NULL REFERENCES public.menus(id) ON DELETE CASCADE,
   school_id UUID NOT NULL REFERENCES public.schools(id) ON DELETE CASCADE,
-  driver_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  driver_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
   vehicle_id UUID REFERENCES public.vehicles(id) ON DELETE SET NULL,
   pax INTEGER NOT NULL,
   status TEXT NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'departed', 'on_route', 'arrived', 'confirmed')),
@@ -103,7 +102,7 @@ CREATE TABLE IF NOT EXISTS public.delivery_confirmations (
   food_variety_rating INTEGER CHECK (food_variety_rating BETWEEN 1 AND 5),
   taste_rating INTEGER CHECK (taste_rating BETWEEN 1 AND 5),
   notes TEXT,
-  confirmed_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  confirmed_by UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
   confirmed_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
 );
 CREATE INDEX IF NOT EXISTS delivery_conf_delivery_idx ON public.delivery_confirmations (branch_delivery_id);
