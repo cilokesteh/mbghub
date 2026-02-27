@@ -26,6 +26,7 @@ import {
   MapPin,
   ClipboardCheck,
   BookOpen,
+  Laptop,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
@@ -50,6 +51,7 @@ const navigation = [
   { name: "Pesanan", href: "/orders", icon: ShoppingCart },
   { name: "Stok Opname", href: "/stock-opname", icon: PackageOpen },
   { name: "Armada", href: "/vehicles", icon: Truck },
+  { name: "Aset", href: "/assets", icon: Laptop },
   { name: "Distribusi", href: "/deliveries", icon: MapPin },
   { name: "Tinjauan", href: "/confirmations", icon: ClipboardCheck },
   { name: "Karyawan", href: "/staff", icon: UserCog },
@@ -81,7 +83,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
 
   if (isOrganization) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/branches", "/schools", "/suppliers", "/products", "/recipes", "/menus", "/vehicles", "/requests", "/orders", "/deliveries", "/stock-opname", "/staff"].includes(item.href),
+      ["/dashboard", "/branches", "/schools", "/suppliers", "/products", "/recipes", "/menus", "/vehicles", "/assets", "/requests", "/orders", "/deliveries", "/stock-opname", "/staff"].includes(item.href),
     )
   } else if (isSupplier) {
     filteredNavigation = navigation.filter((item) => ["/dashboard"].includes(item.href))
@@ -95,11 +97,11 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
     )
   } else if (isBranch) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/schools", "/products", "/recipes", "/menus", "/vehicles", "/requests", "/orders", "/deliveries", "/stock-opname", "/staff"].includes(item.href),
+      ["/dashboard", "/schools", "/products", "/recipes", "/menus", "/vehicles", "/assets", "/requests", "/orders", "/deliveries", "/stock-opname", "/staff"].includes(item.href),
     )
   } else if (isCentralSupervisor || isRegionalSupervisor) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/organizations", "/branches", "/schools", "/suppliers", "/menus", "/deliveries", "/stock-opname", "/analytics"].includes(item.href),
+      ["/dashboard", "/organizations", "/branches", "/schools", "/suppliers", "/menus", "/assets", "/deliveries", "/stock-opname", "/analytics"].includes(item.href),
     )
   }
 

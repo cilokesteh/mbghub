@@ -75,6 +75,34 @@ export type MenuStatus =
 
 export type Priority = "low" | "normal" | "high" | "urgent"
 export type StockOpnameStatus = "draft" | "completed" | "cancelled"
+export type AttendanceStatus = "present" | "late" | "absent" | "leave" | "sick"
+
+export interface EmployeeProfile {
+  profile_id: string
+  daily_salary: number
+  created_at: string
+  updated_at: string
+  profile?: Profile
+}
+
+export interface Attendance {
+  id: string
+  profile_id: string
+  branch_id: string | null
+  date: string
+  check_in_time: string
+  check_in_location: unknown // PostGIS geography type
+  check_in_photo: string | null
+  check_out_time: string | null
+  check_out_location: unknown | null // PostGIS geography type
+  check_out_photo: string | null
+  work_hours: number | null
+  status: AttendanceStatus
+  created_at: string
+  updated_at: string
+  profile?: Profile
+  branch?: Branch
+}
 
 export interface Profile {
   id: string
@@ -87,6 +115,7 @@ export interface Profile {
   is_linked: boolean
   created_at: string
   updated_at: string
+  employee_profile?: EmployeeProfile
 }
 
 export interface Organization {
@@ -599,4 +628,44 @@ export interface SpoiledMenuItem {
   note: string | null
   confirmation?: DeliveryConfirmation
   menu_item?: MenuItem
+}
+
+export type AssetTransactionType = "lost" | "disposed" | "maintenance" | "retired" | "returned_to_active"
+
+export interface Asset {
+  id: string
+  branch_id: string
+  name: string
+  description: string | null
+  asset_number: string
+  created_by: string | null
+  order_item_id: string | null
+  location: string | null
+  purchase_date: string
+  purchase_price: number
+  useful_life_years: number
+  salvage_value: number
+  quantity: number
+  quantity_maintenance: number
+  quantity_lost: number
+  quantity_disposed: number
+  quantity_retired: number
+  created_at: string
+  updated_at: string
+  branch?: Branch
+  creator?: Profile
+  order_item?: OrderItem
+  transactions?: AssetTransaction[]
+}
+
+export interface AssetTransaction {
+  id: string
+  asset_id: string
+  transaction_type: AssetTransactionType
+  quantity: number
+  notes: string | null
+  reported_by: string | null
+  created_at: string
+  asset?: Asset
+  reporter?: Profile
 }
