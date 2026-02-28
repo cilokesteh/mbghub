@@ -1,45 +1,4 @@
--- Migration: Payroll and Attendance
--- Creates employee_profiles and attendances tables, sets up Row Level Security
-
--- 1. Create employee_profiles table
-CREATE TABLE IF NOT EXISTS public.employee_profiles (
-  profile_id UUID PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE,
-  daily_salary NUMERIC NOT NULL DEFAULT 0,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
-);
-
-ALTER TABLE public.employee_profiles ENABLE ROW LEVEL SECURITY;
-
--- Employee profiles policies
-CREATE POLICY "Users can view their own salary profile"
-  ON public.employee_profiles
-  FOR SELECT
-  USING (auth.uid() = profile_id);
-
-CREATE POLICY "Branch owners/managers can view their employees salaries"
-  ON public.employee_profiles
-  FOR SELECT
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.branch_users bu
-      WHERE bu.user_id = auth.uid()
-      AND bu.role IN ('owner', 'manager')
-    )
-  );
-  
-CREATE POLICY "Branch owners/managers can manage salaries"
-  ON public.employee_profiles
-  FOR ALL
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.branch_users bu
-      WHERE bu.user_id = auth.uid()
-      AND bu.role IN ('owner', 'manager')
-    )
-  );
-
--- 2. Create attendances table
+-- Create attendances table
 CREATE TABLE IF NOT EXISTS public.attendances (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   profile_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
@@ -57,7 +16,17 @@ CREATE TABLE IF NOT EXISTS public.attendances (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
 
+-- Create employee_profiles table
+CREATE TABLE IF NOT EXISTS public.employee_profiles (
+  profile_id UUID PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE,
+  daily_salary NUMERIC NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+-- Enable RLS
 ALTER TABLE public.attendances ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.employee_profiles ENABLE ROW LEVEL SECURITY;
 
 -- Attendances policies
 CREATE POLICY "Users can view their own attendances"
@@ -95,6 +64,34 @@ CREATE POLICY "Branch owners/managers can manage branch attendances"
       WHERE bu.user_id = auth.uid()
       AND bu.role IN ('owner', 'manager')
       AND bu.branch_id = attendances.branch_id
+    )
+  );
+
+-- Employee profiles policies
+CREATE POLICY "Users can view their own salary profile"
+  ON public.employee_profiles
+  FOR SELECT
+  USING (auth.uid() = profile_id);
+
+CREATE POLICY "Branch owners/managers can view their employees salaries"
+  ON public.employee_profiles
+  FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.branch_users bu
+      WHERE bu.user_id = auth.uid()
+      AND bu.role IN ('owner', 'manager')
+    )
+  );
+  
+CREATE POLICY "Branch owners/managers can manage salaries"
+  ON public.employee_profiles
+  FOR ALL
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.branch_users bu
+      WHERE bu.user_id = auth.uid()
+      AND bu.role IN ('owner', 'manager')
     )
   );
 

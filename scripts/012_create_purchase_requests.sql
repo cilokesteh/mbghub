@@ -17,24 +17,6 @@ CREATE TABLE IF NOT EXISTS public.purchase_requests (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Auto-generate request number
-CREATE OR REPLACE FUNCTION generate_request_number()
-RETURNS TRIGGER AS $$
-BEGIN
-  NEW.request_number := 'PR-' || TO_CHAR(NOW(), 'YYYYMMDD') || '-' || LPAD(NEXTVAL('purchase_request_seq')::TEXT, 5, '0');
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE SEQUENCE IF NOT EXISTS purchase_request_seq START 1;
-
-DROP TRIGGER IF EXISTS set_request_number ON public.purchase_requests;
-CREATE TRIGGER set_request_number
-  BEFORE INSERT ON public.purchase_requests
-  FOR EACH ROW
-  WHEN (NEW.request_number IS NULL)
-  EXECUTE FUNCTION generate_request_number();
-
 -- Purchase items (line items for each request)
 CREATE TABLE IF NOT EXISTS public.purchase_items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -111,3 +93,39 @@ CREATE POLICY "Admins, organizations and branches can manage purchase items" ON 
       AND role IN ('admin', 'organization', 'branch')
     )
   );
+
+-- Auto-generate request number
+CREATE OR REPLACE FUNCTION generate_request_number()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.request_number := 'PR-' || TO_CHAR(NOW(), 'YYYYMMDD') || '-' || LPAD(NEXTVAL('purchase_request_seq')::TEXT, 5, '0');
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE SEQUENCE IF NOT EXISTS purchase_request_seq START 1;
+
+DROP TRIGGER IF EXISTS set_request_number ON public.purchase_requests;
+CREATE TRIGGER set_request_number
+  BEFORE INSERT ON public.purchase_requests
+  FOR EACH ROW
+  WHEN (NEW.request_number IS NULL)
+  EXECUTE FUNCTION generate_request_number();
+
+-- Function to expire purchase requests
+CREATE OR REPLACE FUNCTION expire_purchase_requests()
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+BEGIN
+  UPDATE purchase_requests
+  SET 
+    status = 'cancelled',
+    notes = COALESCE(notes, '') || E'\n[System]: Automatically cancelled due to expiration.',
+    updated_at = NOW()
+  WHERE 
+    status = 'open' 
+    AND needed_by < NOW();
+END;
+$$;

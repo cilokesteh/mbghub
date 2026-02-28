@@ -34,24 +34,6 @@ CREATE TABLE IF NOT EXISTS public.order_items (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Auto-generate order number
-CREATE OR REPLACE FUNCTION generate_order_number()
-RETURNS TRIGGER AS $$
-BEGIN
-  NEW.order_number := 'ORD-' || TO_CHAR(NOW(), 'YYYYMMDD') || '-' || LPAD(NEXTVAL('order_seq')::TEXT, 5, '0');
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE SEQUENCE IF NOT EXISTS order_seq START 1;
-
-DROP TRIGGER IF EXISTS set_order_number ON public.orders;
-CREATE TRIGGER set_order_number
-  BEFORE INSERT ON public.orders
-  FOR EACH ROW
-  WHEN (NEW.order_number IS NULL)
-  EXECUTE FUNCTION generate_order_number();
-
 CREATE INDEX IF NOT EXISTS orders_supplier_idx ON public.orders (supplier_id);
 CREATE INDEX IF NOT EXISTS orders_branch_idx ON public.orders (branch_id);
 CREATE INDEX IF NOT EXISTS orders_status_idx ON public.orders (status);
@@ -129,3 +111,21 @@ CREATE POLICY "Admins and organizations can manage order items" ON public.order_
       AND p.role IN ('admin', 'organization')
     )
   );
+
+-- Auto-generate order number
+CREATE OR REPLACE FUNCTION generate_order_number()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.order_number := 'ORD-' || TO_CHAR(NOW(), 'YYYYMMDD') || '-' || LPAD(NEXTVAL('order_seq')::TEXT, 5, '0');
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE SEQUENCE IF NOT EXISTS order_seq START 1;
+
+DROP TRIGGER IF EXISTS set_order_number ON public.orders;
+CREATE TRIGGER set_order_number
+  BEFORE INSERT ON public.orders
+  FOR EACH ROW
+  WHEN (NEW.order_number IS NULL)
+  EXECUTE FUNCTION generate_order_number();

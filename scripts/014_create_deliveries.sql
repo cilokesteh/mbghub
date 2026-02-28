@@ -21,6 +21,7 @@ CREATE INDEX IF NOT EXISTS deliveries_order_idx ON public.deliveries (order_id);
 -- Enable RLS
 ALTER TABLE public.deliveries ENABLE ROW LEVEL SECURITY;
 
+-- Deliveries policies
 CREATE POLICY "Admins, organizations and suppliers can view deliveries" ON public.deliveries
   FOR SELECT USING (
     EXISTS (

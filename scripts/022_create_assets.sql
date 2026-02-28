@@ -1,4 +1,4 @@
--- 1. Create assets table
+-- Create assets table
 CREATE TABLE IF NOT EXISTS public.assets (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   branch_id UUID NOT NULL REFERENCES public.branches(id) ON DELETE CASCADE,
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS public.assets (
 CREATE INDEX IF NOT EXISTS assets_branch_idx ON public.assets (branch_id);
 CREATE INDEX IF NOT EXISTS assets_asset_number_idx ON public.assets (asset_number);
 
--- 2. Create asset_transactions table
+-- Create asset_transactions table
 CREATE TABLE IF NOT EXISTS public.asset_transactions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   asset_id UUID NOT NULL REFERENCES public.assets(id) ON DELETE CASCADE,
