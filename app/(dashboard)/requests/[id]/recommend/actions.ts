@@ -151,7 +151,7 @@ export async function getRecommendations(requestId: string) {
                         : 24
 
                 const { data: performance } = await supabase
-                    .from("supplier_performance")
+                    .from("supplier_performances")
                     .select("on_time_deliveries, late_deliveries, spoilage_incidents, total_orders")
                     .eq("supplier_id", supplier.id)
                     .order("date", { ascending: false })
@@ -211,7 +211,7 @@ export async function getRecommendations(requestId: string) {
                 .in("product_id", productIds)
 
             const { data: performance } = await supabase
-                .from("supplier_performance")
+                .from("supplier_performances")
                 .select("on_time_deliveries, late_deliveries, spoilage_incidents, total_orders")
                 .eq("supplier_id", rec.supplier_id)
                 .order("date", { ascending: false })

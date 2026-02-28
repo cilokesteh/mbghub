@@ -67,7 +67,7 @@ export async function getAnalyticsData(period: string = "30"): Promise<Analytics
 
     // Fetch supplier performance
     const { data: performance } = await supabase
-        .from("supplier_performance")
+        .from("supplier_performances")
         .select(`
         supplier_id,
         on_time_deliveries,

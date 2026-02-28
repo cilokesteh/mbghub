@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS public.reviews (
 );
 
 -- Supplier performance tracking (aggregated metrics)
-CREATE TABLE IF NOT EXISTS public.supplier_performance (
+CREATE TABLE IF NOT EXISTS public.supplier_performances (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   supplier_id UUID REFERENCES public.suppliers(id) ON DELETE CASCADE,
   date DATE NOT NULL,
@@ -30,11 +30,11 @@ CREATE TABLE IF NOT EXISTS public.supplier_performance (
 
 CREATE INDEX IF NOT EXISTS reviews_supplier_idx ON public.reviews (supplier_id);
 CREATE INDEX IF NOT EXISTS reviews_order_idx ON public.reviews (order_id);
-CREATE INDEX IF NOT EXISTS performance_supplier_date_idx ON public.supplier_performance (supplier_id, date DESC);
+CREATE INDEX IF NOT EXISTS performance_supplier_date_idx ON public.supplier_performances (supplier_id, date DESC);
 
 -- Enable RLS
 ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.supplier_performance ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.supplier_performances ENABLE ROW LEVEL SECURITY;
 
 -- Reviews policies
 CREATE POLICY "Anyone can view reviews" ON public.reviews
@@ -50,10 +50,10 @@ CREATE POLICY "Admins and branches can create reviews" ON public.reviews
   );
 
 -- Performance policies
-CREATE POLICY "Anyone can view performance" ON public.supplier_performance
+CREATE POLICY "Anyone can view performance" ON public.supplier_performances
   FOR SELECT USING (true);
 
-CREATE POLICY "Admins can manage performance" ON public.supplier_performance
+CREATE POLICY "Admins can manage performance" ON public.supplier_performances
   FOR ALL USING (
     EXISTS (
       SELECT 1 FROM public.profiles 
@@ -88,7 +88,7 @@ BEGIN
   WHERE s.id = NEW.supplier_id;
   
   -- Update or insert daily performance record
-  INSERT INTO public.supplier_performance (supplier_id, date, on_time_deliveries, late_deliveries, spoilage_incidents, total_orders, avg_rating)
+  INSERT INTO public.supplier_performances (supplier_id, date, on_time_deliveries, late_deliveries, spoilage_incidents, total_orders, avg_rating)
   VALUES (
     NEW.supplier_id,
     CURRENT_DATE,
@@ -99,11 +99,11 @@ BEGIN
     NEW.rating
   )
   ON CONFLICT (supplier_id, date) DO UPDATE SET
-    on_time_deliveries = supplier_performance.on_time_deliveries + CASE WHEN NEW.on_time THEN 1 ELSE 0 END,
-    late_deliveries = supplier_performance.late_deliveries + CASE WHEN NOT NEW.on_time THEN 1 ELSE 0 END,
-    spoilage_incidents = supplier_performance.spoilage_incidents + CASE WHEN NEW.spoilage_report THEN 1 ELSE 0 END,
-    total_orders = supplier_performance.total_orders + 1,
-    avg_rating = (supplier_performance.avg_rating * supplier_performance.total_orders + NEW.rating) / (supplier_performance.total_orders + 1);
+    on_time_deliveries = supplier_performances.on_time_deliveries + CASE WHEN NEW.on_time THEN 1 ELSE 0 END,
+    late_deliveries = supplier_performances.late_deliveries + CASE WHEN NOT NEW.on_time THEN 1 ELSE 0 END,
+    spoilage_incidents = supplier_performances.spoilage_incidents + CASE WHEN NEW.spoilage_report THEN 1 ELSE 0 END,
+    total_orders = supplier_performances.total_orders + 1,
+    avg_rating = (supplier_performances.avg_rating * supplier_performances.total_orders + NEW.rating) / (supplier_performances.total_orders + 1);
     
   RETURN NEW;
 END;

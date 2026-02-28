@@ -79,20 +79,20 @@ export async function POST(request: Request) {
           const avgPrice =
             relevantProducts.length > 0
               ? relevantProducts.reduce((sum: number, sp: { price: number }) => sum + (sp.price || 0), 0) /
-                relevantProducts.length
+              relevantProducts.length
               : 0
 
           const avgLeadTime =
             relevantProducts.length > 0
               ? relevantProducts.reduce(
-                  (sum: number, sp: { lead_time_hours: number }) => sum + (sp.lead_time_hours || 0),
-                  0,
-                ) / relevantProducts.length
+                (sum: number, sp: { lead_time_hours: number }) => sum + (sp.lead_time_hours || 0),
+                0,
+              ) / relevantProducts.length
               : 24
 
           // Get recent performance data
           const { data: performance } = await supabase
-            .from("supplier_performance")
+            .from("supplier_performances")
             .select("on_time_deliveries, late_deliveries, spoilage_incidents, total_orders")
             .eq("supplier_id", supplier.id)
             .order("date", { ascending: false })
@@ -174,7 +174,7 @@ export async function POST(request: Request) {
 
           // Get recent performance
           const { data: performance } = await supabase
-            .from("supplier_performance")
+            .from("supplier_performances")
             .select("on_time_deliveries, late_deliveries, spoilage_incidents, total_orders")
             .eq("supplier_id", rec.supplier_id)
             .order("date", { ascending: false })
