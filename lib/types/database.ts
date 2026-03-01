@@ -669,3 +669,37 @@ export interface AssetTransaction {
   asset?: Asset
   reporter?: Profile
 }
+
+export interface Student {
+  id: string
+  school_id: string
+  nisn: string | null
+  name: string
+  class: string | null
+  gender: string | null
+  food_allergies: string | null
+  information: string | null
+  created_at: string
+  updated_at: string
+  school?: School
+  health_checks?: StudentHealthCheck[]
+}
+
+export interface StudentHealthCheck {
+  id: string
+  student_id: string
+  check_date: string
+  height_cm: number | null
+  weight_kg: number | null
+  snellen_chart_m: string | null
+  blood_pressure: string | null
+  smoking: boolean | null
+  blood_sugar: number | null
+  tuberculosis: boolean | null
+  hepatitis: boolean | null
+  created_by: string | null
+  created_at: string
+  updated_at: string
+  student?: Student
+  creator?: Profile
+}

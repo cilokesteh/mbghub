@@ -45,6 +45,7 @@ const navigation = [
   { name: "Yayasan", href: "/organizations", icon: Landmark },
   { name: "SPPG", href: "/branches", icon: Building2 },
   { name: "Sekolah", href: "/schools", icon: School },
+  { name: "Siswa", href: "/students", icon: Users },
   { name: "Pemasok", href: "/suppliers", icon: Truck },
   { name: "Produk", href: "/products", icon: Box },
   { name: "Resep", href: "/recipes", icon: BookOpen },
@@ -97,7 +98,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
     filteredNavigation.push(...navigation.filter((item) => ["/orders", "/staff"].includes(item.href)))
   } else if (isSchool) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/confirmations", "/staff", "/attendances"].includes(item.href),
+      ["/dashboard", "/confirmations", "/staff", "/attendances", "/students"].includes(item.href),
     )
   } else if (isBranch) {
     filteredNavigation = navigation.filter((item) =>
@@ -105,7 +106,7 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
     )
   } else if (isCentralSupervisor || isRegionalSupervisor) {
     filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/organizations", "/branches", "/schools", "/suppliers", "/menus", "/assets", "/deliveries", "/stock-opname", "/analytics", "/payroll"].includes(item.href),
+      ["/dashboard", "/organizations", "/branches", "/schools", "/suppliers", "/menus", "/assets", "/deliveries", "/stock-opname", "/analytics", "/payroll", "/students"].includes(item.href),
     )
   }
 
