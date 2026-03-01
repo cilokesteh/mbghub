@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     try {
-        const { error } = await supabase.rpc("expire_purchase_requests");
+        const { error } = await supabase.rpc("expire_purchase_orders");
 
         if (error) {
             console.error("Error expiring requests:", error);

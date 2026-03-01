@@ -1,5 +1,5 @@
   -- Purchase requests from branches
-CREATE TABLE IF NOT EXISTS public.purchase_requests (
+CREATE TABLE IF NOT EXISTS public.purchase_orders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   request_number TEXT UNIQUE, -- Auto-generated PR number
   branch_id UUID REFERENCES public.branches(id) ON DELETE CASCADE,
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS public.purchase_requests (
 -- Purchase items (line items for each request)
 CREATE TABLE IF NOT EXISTS public.purchase_items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  purchase_request_id UUID REFERENCES public.purchase_requests(id) ON DELETE CASCADE,
+  purchase_request_id UUID REFERENCES public.purchase_orders(id) ON DELETE CASCADE,
   product_id UUID REFERENCES public.products(id),
   qty NUMERIC NOT NULL,
   unit TEXT,
@@ -30,16 +30,16 @@ CREATE TABLE IF NOT EXISTS public.purchase_items (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS purchase_requests_branch_idx ON public.purchase_requests (branch_id);
-CREATE INDEX IF NOT EXISTS purchase_requests_status_idx ON public.purchase_requests (status);
+CREATE INDEX IF NOT EXISTS purchase_orders_branch_idx ON public.purchase_orders (branch_id);
+CREATE INDEX IF NOT EXISTS purchase_orders_status_idx ON public.purchase_orders (status);
 CREATE INDEX IF NOT EXISTS purchase_items_request_idx ON public.purchase_items (purchase_request_id);
 
 -- Enable RLS
-ALTER TABLE public.purchase_requests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.purchase_orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.purchase_items ENABLE ROW LEVEL SECURITY;
 
 -- Purchase request policies
-CREATE POLICY "Admins, organizations and branches can view purchase requests" ON public.purchase_requests
+CREATE POLICY "Admins, organizations and branches can view purchase orders" ON public.purchase_orders
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM public.profiles 
@@ -48,7 +48,7 @@ CREATE POLICY "Admins, organizations and branches can view purchase requests" ON
     )
   );
 
-CREATE POLICY "Admins and branches can create purchase requests" ON public.purchase_requests
+CREATE POLICY "Admins and branches can create purchase orders" ON public.purchase_orders
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM public.profiles 
@@ -57,7 +57,7 @@ CREATE POLICY "Admins and branches can create purchase requests" ON public.purch
     )
   );
 
-CREATE POLICY "Admins, organizations and branches can update purchase requests" ON public.purchase_requests
+CREATE POLICY "Admins, organizations and branches can update purchase orders" ON public.purchase_orders
   FOR UPDATE USING (
     EXISTS (
       SELECT 1 FROM public.profiles 
@@ -66,7 +66,7 @@ CREATE POLICY "Admins, organizations and branches can update purchase requests" 
     )
   );
 
-CREATE POLICY "Admins can delete purchase requests" ON public.purchase_requests
+CREATE POLICY "Admins can delete purchase orders" ON public.purchase_orders
   FOR DELETE USING (
     EXISTS (
       SELECT 1 FROM public.profiles 
@@ -105,21 +105,21 @@ $$ LANGUAGE plpgsql;
 
 CREATE SEQUENCE IF NOT EXISTS purchase_request_seq START 1;
 
-DROP TRIGGER IF EXISTS set_request_number ON public.purchase_requests;
+DROP TRIGGER IF EXISTS set_request_number ON public.purchase_orders;
 CREATE TRIGGER set_request_number
-  BEFORE INSERT ON public.purchase_requests
+  BEFORE INSERT ON public.purchase_orders
   FOR EACH ROW
   WHEN (NEW.request_number IS NULL)
   EXECUTE FUNCTION generate_request_number();
 
--- Function to expire purchase requests
-CREATE OR REPLACE FUNCTION expire_purchase_requests()
+-- Function to expire purchase orders
+CREATE OR REPLACE FUNCTION expire_purchase_orders()
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
 AS $$
 BEGIN
-  UPDATE purchase_requests
+  UPDATE purchase_orders
   SET 
     status = 'cancelled',
     notes = COALESCE(notes, '') || E'\n[System]: Automatically cancelled due to expiration.',

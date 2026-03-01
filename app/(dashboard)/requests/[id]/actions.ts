@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 
-export type PurchaseRequestDetail = {
+export type PurchaseOrderDetail = {
     id: string
     request_number: string
     status: string
@@ -42,7 +42,7 @@ export async function getRequestDetails(requestId: string, page: number = 1, lim
 
     const [requestRes, itemsRes, ordersRes] = await Promise.all([
         supabase
-            .from("purchase_requests")
+            .from("purchase_orders")
             .select(`
         id, request_number, status, requested_at, needed_by, notes, total_estimated_amount,
         branches!inner (id, name, address),
@@ -124,7 +124,7 @@ export async function getRequestDetails(requestId: string, page: number = 1, lim
     }
 
     return {
-        request: rData as PurchaseRequestDetail | null,
+        request: rData as PurchaseOrderDetail | null,
         items: formattedItems as PurchaseItemDetail[],
         itemsCount: itemsRes.count || 0,
         matchedItemsCount: matchedCount || 0,
@@ -151,7 +151,7 @@ export async function updateRequestStatus(requestId: string, newStatus: string) 
     }
 
     const { error } = await supabase
-        .from("purchase_requests")
+        .from("purchase_orders")
         .update({ status: newStatus })
         .eq("id", requestId)
 
@@ -176,7 +176,7 @@ export async function submitOrder(requestId: string) {
     }
 
     // 2. Fetch Request & Items
-    const { data: request } = await supabase.from("purchase_requests").select("status, branch_id").eq("id", requestId).single()
+    const { data: request } = await supabase.from("purchase_orders").select("status, branch_id").eq("id", requestId).single()
     if (!request) return { error: "Request not found" }
 
     if (!["open", "matched"].includes(request.status)) {
@@ -280,7 +280,7 @@ export async function submitOrder(requestId: string) {
     const newStatus = allMatched ? "ordered" : "partially_ordered"
 
     await supabase
-        .from("purchase_requests")
+        .from("purchase_orders")
         .update({ status: newStatus })
         .eq("id", requestId)
 
@@ -343,7 +343,7 @@ export async function updateRequestTotalEstimatedAmount(requestId: string) {
 
     // 3. Update request
     const { error: updateError } = await supabase
-        .from("purchase_requests")
+        .from("purchase_orders")
         .update({ total_estimated_amount: total })
         .eq("id", requestId)
 

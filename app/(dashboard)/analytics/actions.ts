@@ -62,7 +62,7 @@ export async function getAnalyticsData(period: string = "30"): Promise<Analytics
     // Fetch orders
     const { data: orders } = await supabase
         .from("orders")
-        .select("id, status, total_amount, created_at, delivered_at, purchase_requests(needed_by)")
+        .select("id, status, total_amount, created_at, delivered_at, purchase_orders(needed_by)")
         .gte("created_at", dateStr)
 
     // Fetch supplier performance
@@ -82,7 +82,7 @@ export async function getAnalyticsData(period: string = "30"): Promise<Analytics
     const { data: branches } = await supabase.from("branches").select("id, name")
 
     const { data: requests } = await supabase
-        .from("purchase_requests")
+        .from("purchase_orders")
         .select("id, branch_id, total_amount")
         .gte("requested_at", dateStr)
 
@@ -95,7 +95,7 @@ export async function getAnalyticsData(period: string = "30"): Promise<Analytics
     const deliveredOrders = ordersData.filter((o) => o.status === "delivered" && o.delivered_at)
     let onTime = 0
     deliveredOrders.forEach((o) => {
-        const prData = o.purchase_requests as unknown
+        const prData = o.purchase_orders as unknown
         const pr = (Array.isArray(prData) ? prData[0] : prData) as { needed_by: string | null } | null
         if (pr?.needed_by && new Date(o.delivered_at!) <= new Date(pr.needed_by)) {
             onTime++

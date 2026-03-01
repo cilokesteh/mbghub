@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { ArrowLeft, Plus, Trash2, Check, ChevronsUpDown, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { getInitialData, createPurchaseRequest, type RequestItem } from "./actions"
+import { getInitialData, createPurchaseOrder, type RequestItem } from "./actions"
 
 type Branch = { id: string; name: string }
 type Product = { id: string; name: string; sku: string; unit: string }
@@ -140,7 +140,7 @@ export default function NewRequestPage() {
       unit: item.unit
     }))
 
-    const result = await createPurchaseRequest(branchId, neededBy, notes, minimalItems, "open")
+    const result = await createPurchaseOrder(branchId, neededBy, notes, minimalItems, "open")
 
     if (result.success && result.requestId) {
       router.push(`/requests/${result.requestId}`)
@@ -165,7 +165,7 @@ export default function NewRequestPage() {
       unit: item.unit
     }))
 
-    const result = await createPurchaseRequest(branchId, neededBy, notes, minimalItems, "draft")
+    const result = await createPurchaseOrder(branchId, neededBy, notes, minimalItems, "draft")
 
     if (result.success && result.requestId) {
       router.push(`/requests/${result.requestId}`)

@@ -100,19 +100,19 @@ export async function getOrders(statusFilter: string = "all", page: number = 1, 
     const orders = (data || []).map((order: any) => ({
         ...order,
         suppliers: Array.isArray(order.suppliers) ? order.suppliers[0] : order.suppliers,
-        purchase_requests: Array.isArray(order.purchase_requests)
+        purchase_orders: Array.isArray(order.purchase_orders)
             ? {
-                ...order.purchase_requests[0],
-                branches: Array.isArray(order.purchase_requests[0]?.branches)
-                    ? order.purchase_requests[0].branches[0]
-                    : order.purchase_requests[0]?.branches
+                ...order.purchase_orders[0],
+                branches: Array.isArray(order.purchase_orders[0]?.branches)
+                    ? order.purchase_orders[0].branches[0]
+                    : order.purchase_orders[0]?.branches
             }
-            : order.purchase_requests
+            : order.purchase_orders
                 ? {
-                    ...order.purchase_requests,
-                    branches: Array.isArray(order.purchase_requests.branches)
-                        ? order.purchase_requests.branches[0]
-                        : order.purchase_requests.branches
+                    ...order.purchase_orders,
+                    branches: Array.isArray(order.purchase_orders.branches)
+                        ? order.purchase_orders.branches[0]
+                        : order.purchase_orders.branches
                 }
                 : null
     }))

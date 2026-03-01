@@ -22,7 +22,7 @@ import { Plus, Search, FileText, Clock, CircleAlert, CheckCircle, CircleX, Clipb
 import { Pagination } from "@/components/ui/pagination"
 import { getRequests, cancelRequest, getRequestStats } from "./actions"
 
-type PurchaseRequest = {
+type PurchaseOrder = {
   id: string
   request_number: string
   status: string
@@ -55,7 +55,7 @@ export default function RequestsPage({
   const page = Math.max(1, Number(resolvedParams?.page) || 1)
   const limit = 10
 
-  const [requests, setRequests] = useState<PurchaseRequest[]>([])
+  const [requests, setRequests] = useState<PurchaseOrder[]>([])
   const [totalCount, setTotalCount] = useState(0)
   const [stats, setStats] = useState({ total: 0, draft: 0, inProgress: 0, completed: 0, rejected: 0 })
   const [loading, setLoading] = useState(true)
@@ -84,7 +84,7 @@ export default function RequestsPage({
         setRequests([])
         setTotalCount(0)
       } else {
-        setRequests((result.requests as unknown as PurchaseRequest[]) || [])
+        setRequests((result.requests as unknown as PurchaseOrder[]) || [])
         setTotalCount(result.count || 0)
         setUserRole(result.userRole || null)
         setUserBranchId(result.userBranchId || null)
@@ -124,7 +124,7 @@ export default function RequestsPage({
     setIsCancelling(false)
   }
 
-  const canCancel = (request: PurchaseRequest) => {
+  const canCancel = (request: PurchaseOrder) => {
     // 1. Status Check
     const cancellableStatuses = ["open", "matched"]
     if (!cancellableStatuses.includes(request.status)) return false
@@ -136,7 +136,7 @@ export default function RequestsPage({
     return false
   }
 
-  const canEdit = (request: PurchaseRequest) => {
+  const canEdit = (request: PurchaseOrder) => {
     // Only draft requests can be edited
     if (request.status !== "draft") return false;
 

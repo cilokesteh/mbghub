@@ -75,7 +75,7 @@ export default function OrderDetailPage({
   async function updateOrderStatus(newStatus: string) {
     if (!order) return
     try {
-      await updateOrderStatusAction(orderId, newStatus, order.purchase_requests?.id)
+      await updateOrderStatusAction(orderId, newStatus, order.purchase_orders?.id)
       setOrder((prev) => (prev ? { ...prev, status: newStatus } : null))
 
       // Optimistically update timestamps based on status
@@ -90,7 +90,7 @@ export default function OrderDetailPage({
   }
 
   async function submitQualityCheck() {
-    if (!order?.suppliers?.id || !order?.purchase_requests?.id || !order.purchase_requests?.branches?.id) return
+    if (!order?.suppliers?.id || !order?.purchase_orders?.id || !order.purchase_orders?.branches?.id) return
 
     try {
       setSubmitting(true)
@@ -106,8 +106,8 @@ export default function OrderDetailPage({
       await processOrderReceipt(
         orderId,
         order.suppliers.id,
-        order.purchase_requests.branches.id,
-        order.purchase_requests.id,
+        order.purchase_orders.branches.id,
+        order.purchase_orders.id,
         itemsToReceive,
         {
           passed: qcPassed,
@@ -362,12 +362,12 @@ export default function OrderDetailPage({
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
-            <p className="font-medium text-lg">{order.purchase_requests?.branches?.name}</p>
-            <p className="text-sm text-muted-foreground">{order.purchase_requests?.branches?.address}</p>
-            {order.purchase_requests?.needed_by && (
+            <p className="font-medium text-lg">{order.purchase_orders?.branches?.name}</p>
+            <p className="text-sm text-muted-foreground">{order.purchase_orders?.branches?.address}</p>
+            {order.purchase_orders?.needed_by && (
               <p className="text-sm">
                 <span className="text-muted-foreground">Dibutuhkan pada:</span>{" "}
-                {new Date(order.purchase_requests.needed_by).toLocaleString()}
+                {new Date(order.purchase_orders.needed_by).toLocaleString()}
               </p>
             )}
           </CardContent>
@@ -517,8 +517,8 @@ export default function OrderDetailPage({
       )}
 
       {/* Warning for late delivery */}
-      {order.purchase_requests?.needed_by &&
-        new Date(order.purchase_requests.needed_by) < new Date() &&
+      {order.purchase_orders?.needed_by &&
+        new Date(order.purchase_orders.needed_by) < new Date() &&
         order.status !== "delivered" && (
           <Card className="border-amber-500 bg-amber-50 dark:bg-amber-950/20">
             <CardContent className="flex items-center gap-3 py-4">

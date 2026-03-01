@@ -6,7 +6,7 @@ import Link from "next/link"
 import {
   getRecommendations,
   createOrderFromRecommendation,
-  PurchaseRequest,
+  PurchaseOrder,
   PurchaseItem,
   Recommendation,
 } from "./actions"
@@ -30,7 +30,7 @@ export default function RecommendationsPage() {
   const params = useParams()
   const requestId = params.id as string
 
-  const [request, setRequest] = useState<PurchaseRequest | null>(null)
+  const [request, setRequest] = useState<PurchaseOrder | null>(null)
   const [items, setItems] = useState<PurchaseItem[]>([])
   const [recommendations, setRecommendations] = useState<Recommendation[]>([])
   const [loading, setLoading] = useState(true)

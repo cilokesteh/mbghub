@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, use } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { getRequestDetails, updateRequestStatus, submitOrder, PurchaseRequestDetail, PurchaseItemDetail, OrderDetail } from "./actions"
+import { getRequestDetails, updateRequestStatus, submitOrder, PurchaseOrderDetail, PurchaseItemDetail, OrderDetail } from "./actions"
 import { RemoveSupplierDialog } from "./remove-supplier-dialog"
 import { Pagination } from "@/components/ui/pagination"
 import { Button } from "@/components/ui/button"
@@ -46,7 +46,7 @@ export default function RequestDetailPage({
   const page = Math.max(1, Number(resolvedParams?.page) || 1)
   const limit = 10
 
-  const [request, setRequest] = useState<PurchaseRequestDetail | null>(null)
+  const [request, setRequest] = useState<PurchaseOrderDetail | null>(null)
   const [items, setItems] = useState<PurchaseItemDetail[]>([])
   const [itemsCount, setItemsCount] = useState(0)
   const [matchedItemsCount, setMatchedItemsCount] = useState(0)

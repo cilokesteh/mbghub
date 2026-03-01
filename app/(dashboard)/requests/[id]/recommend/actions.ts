@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
-export type PurchaseRequest = {
+export type PurchaseOrder = {
     id: string
     branch_id: string
     needed_by: string | null
@@ -49,7 +49,7 @@ export async function getRecommendations(requestId: string) {
 
     // Fetch request details
     const { data: requestData, error: requestError } = await supabase
-        .from("purchase_requests")
+        .from("purchase_orders")
         .select("id, branch_id, needed_by, branches (name)")
         .eq("id", requestId)
         .single()
@@ -71,7 +71,7 @@ export async function getRecommendations(requestId: string) {
     const limit = 10
 
     if (!branchId || productIds.length === 0) {
-        return { request: requestData as PurchaseRequest, items, recommendations: [] }
+        return { request: requestData as PurchaseOrder, items, recommendations: [] }
     }
 
     // Calculate hours until needed
@@ -236,7 +236,7 @@ export async function getRecommendations(requestId: string) {
         })
     )
 
-    return { request: requestData as PurchaseRequest, items, recommendations: enrichedRecommendations }
+    return { request: requestData as PurchaseOrder, items, recommendations: enrichedRecommendations }
 }
 
 export async function createOrderFromRecommendation(requestId: string, supplier: Recommendation) {
@@ -261,8 +261,8 @@ export async function createOrderFromRecommendation(requestId: string, supplier:
         throw new Error("Failed to create order")
     }
 
-    // Update purchase request status
-    await supabase.from("purchase_requests").update({ status: "ordered" }).eq("id", requestId)
+    // Update purchase order status
+    await supabase.from("purchase_orders").update({ status: "ordered" }).eq("id", requestId)
 
     // Create notification for supplier
     const { data: supplierUsers } = await supabase

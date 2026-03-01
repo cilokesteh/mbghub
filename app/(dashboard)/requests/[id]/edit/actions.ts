@@ -19,7 +19,7 @@ export async function getRequest(requestId: string) {
 
     // 2. Fetch Request
     const { data: request, error } = await supabase
-        .from("purchase_requests")
+        .from("purchase_orders")
         .select(`
             id,
             request_number,
@@ -84,7 +84,7 @@ export async function updateRequest(requestId: string, branchId: string, neededB
 
     // 2. Validate current status
     const { data: currentRequest } = await supabase
-        .from("purchase_requests")
+        .from("purchase_orders")
         .select("status, branch_id")
         .eq("id", requestId)
         .single()
@@ -94,7 +94,7 @@ export async function updateRequest(requestId: string, branchId: string, neededB
 
     // 3. Update Request Header
     const { error: updateError } = await supabase
-        .from("purchase_requests")
+        .from("purchase_orders")
         .update({
             branch_id: branchId,
             needed_by: neededBy || null,

@@ -47,7 +47,7 @@ export type OrderStatus =
   | "cancelled"
   | "rejected"
 
-export type PurchaseRequestStatus =
+export type PurchaseOrderStatus =
   | "draft"
   | "open"
   | "matched"
@@ -324,12 +324,12 @@ export interface SupplierProduct {
   supplier?: Supplier
 }
 
-export interface PurchaseRequest {
+export interface PurchaseOrder {
   id: string
   request_number: string | null
   branch_id: string
   created_by: string
-  status: PurchaseRequestStatus
+  status: PurchaseOrderStatus
   priority: Priority
   requested_at: string
   needed_by: string | null

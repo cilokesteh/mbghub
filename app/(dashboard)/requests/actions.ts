@@ -32,7 +32,7 @@ export async function getRequests(statusFilter: string = "all", page: number = 1
 
     // 2. Fetch Requests
     let query = supabase
-        .from("purchase_requests")
+        .from("purchase_orders")
         .select(`
       id,
       request_number,
@@ -57,7 +57,7 @@ export async function getRequests(statusFilter: string = "all", page: number = 1
         query = query.eq("branch_id", userBranchId)
     } else if (userRole === "organization" && userOrganizationId) {
         // Organization users: see all requests from their branches (excluding drafts if needed, but usually org sees drafts too or not?
-        // Requirement says "logged-in organization/yayasan can only see purchase requests... assigned by their branch". 
+        // Requirement says "logged-in organization/yayasan can only see purchase orders... assigned by their branch". 
         // Assuming they should act like admin for their sub-branches. 
         // Let's filter by organization_id on the branches relation.
         query = query.eq("branches.organization_id", userOrganizationId)
@@ -106,7 +106,7 @@ export async function cancelRequest(requestId: string) {
 
     // 2. Get Request
     const { data: request, error: fetchError } = await supabase
-        .from("purchase_requests")
+        .from("purchase_orders")
         .select("status, branch_id")
         .eq("id", requestId)
         .single()
@@ -139,7 +139,7 @@ export async function cancelRequest(requestId: string) {
 
     // 5. Update Status
     const { error: updateError } = await supabase
-        .from("purchase_requests")
+        .from("purchase_orders")
         .update({ status: "cancelled" })
         .eq("id", requestId)
 
@@ -168,7 +168,7 @@ export async function getRequestStats() {
         if (orgUser) userOrganizationId = orgUser.organization_id
     }
 
-    let query = supabase.from("purchase_requests").select("status, branch_id, branches!inner(organization_id)")
+    let query = supabase.from("purchase_orders").select("status, branch_id, branches!inner(organization_id)")
 
     if (userRole === "branch" && userBranchId) {
         query = query.eq("branch_id", userBranchId)

@@ -13,7 +13,7 @@ export type OrderDetail = {
     delivered_at: string | null
     tracking_info: Record<string, unknown>
     suppliers: { id: string; name: string; contact_phone: string; address: string } | null
-    purchase_requests: {
+    purchase_orders: {
         id: string
         needed_by: string | null
         branches: { name: string; address: string } | null
@@ -50,7 +50,7 @@ export async function getOrderDetail(id: string, page: number = 1, limit: number
             .select(`
         id, status, total_amount, created_at, accepted_at, dispatched_at, delivered_at, tracking_info,
         suppliers (id, name, contact_phone, address),
-        purchase_requests (id, needed_by, branches (name, address))
+        purchase_orders (id, needed_by, branches (name, address))
       `)
             .eq("id", id)
             .single(),
@@ -82,19 +82,19 @@ export async function getOrderDetail(id: string, page: number = 1, limit: number
     const order = {
         ...orderData,
         suppliers: Array.isArray(orderData.suppliers) ? orderData.suppliers[0] : orderData.suppliers,
-        purchase_requests: Array.isArray(orderData.purchase_requests)
+        purchase_orders: Array.isArray(orderData.purchase_orders)
             ? {
-                ...orderData.purchase_requests[0],
-                branches: Array.isArray(orderData.purchase_requests[0]?.branches)
-                    ? orderData.purchase_requests[0].branches[0]
-                    : orderData.purchase_requests[0]?.branches,
+                ...orderData.purchase_orders[0],
+                branches: Array.isArray(orderData.purchase_orders[0]?.branches)
+                    ? orderData.purchase_orders[0].branches[0]
+                    : orderData.purchase_orders[0]?.branches,
             }
-            : orderData.purchase_requests
+            : orderData.purchase_orders
                 ? {
-                    ...orderData.purchase_requests,
-                    branches: Array.isArray(orderData.purchase_requests.branches)
-                        ? orderData.purchase_requests.branches[0]
-                        : orderData.purchase_requests.branches,
+                    ...orderData.purchase_orders,
+                    branches: Array.isArray(orderData.purchase_orders.branches)
+                        ? orderData.purchase_orders.branches[0]
+                        : orderData.purchase_orders.branches,
                 }
                 : null,
         order_items: (itemsRes.data || []).map((item: any) => ({
@@ -123,7 +123,7 @@ export async function updateOrderStatus(id: string, newStatus: string, purchaseR
 
     if (purchaseRequestId) {
         await supabase
-            .from("purchase_requests")
+            .from("purchase_orders")
             .update({ status: newStatus === "delivered" ? "delivered" : "dispatched" })
             .eq("id", purchaseRequestId)
     }

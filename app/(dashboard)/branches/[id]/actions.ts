@@ -50,7 +50,7 @@ export async function getBranchDetails(id: string): Promise<GetBranchDetailsResu
     const [{ data: schools }, { count: orderCount }, { count: requestCount }] = await Promise.all([
         supabase.from("schools").select("*").eq("branch_id", id).order("name"),
         supabase.from("orders").select("*", { count: "exact", head: true }).eq("branch_id", id),
-        supabase.from("purchase_requests").select("*", { count: "exact", head: true }).eq("branch_id", id),
+        supabase.from("purchase_orders").select("*", { count: "exact", head: true }).eq("branch_id", id),
     ])
 
     return {

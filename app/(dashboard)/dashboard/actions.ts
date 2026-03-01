@@ -97,7 +97,7 @@ export async function getDashboardData(): Promise<DashboardDataResult> {
             .from("orders")
             .select("*", { count: "exact", head: true })
             .in("status", ["pending", "accepted", "dispatched"]),
-        supabase.from("purchase_requests").select("*", { count: "exact", head: true }).eq("status", "open"),
+        supabase.from("purchase_orders").select("*", { count: "exact", head: true }).eq("status", "open"),
         supabase
             .from("orders")
             .select(`

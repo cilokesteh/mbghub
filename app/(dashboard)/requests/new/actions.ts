@@ -53,7 +53,7 @@ export type RequestItem = {
     unit: string
 }
 
-export async function createPurchaseRequest(branchIdInput: string, neededBy: string | null, notes: string | null, items: RequestItem[], status: "open" | "draft" = "open") {
+export async function createPurchaseOrder(branchIdInput: string, neededBy: string | null, notes: string | null, items: RequestItem[], status: "open" | "draft" = "open") {
     const supabase = await createClient()
 
     // 1. Auth Check
@@ -92,7 +92,7 @@ export async function createPurchaseRequest(branchIdInput: string, neededBy: str
     try {
         // 4. Create Purchase Request
         const { data: request, error: requestError } = await supabase
-            .from("purchase_requests")
+            .from("purchase_orders")
             .insert({
                 branch_id: finalBranchId,
                 created_by: user.id,
