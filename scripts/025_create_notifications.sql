@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS public.notifications (
   title TEXT NOT NULL,
   message TEXT,
   type TEXT CHECK (type IN ('order', 'delivery', 'review', 'system', 'alert')) DEFAULT 'system',
-  related_entity_type TEXT, -- 'order', 'purchase_request', 'delivery', etc.
+  related_entity_type TEXT, -- 'order', 'purchase_order', 'delivery', etc.
   related_entity_id UUID,
   is_read BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMPTZ DEFAULT NOW()

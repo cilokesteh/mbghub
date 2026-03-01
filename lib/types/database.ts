@@ -326,12 +326,12 @@ export interface SupplierProduct {
 
 export interface PurchaseOrder {
   id: string
-  request_number: string | null
+  purchase_order_number: string | null
   branch_id: string
   created_by: string
   status: PurchaseOrderStatus
   priority: Priority
-  requested_at: string
+  purchased_at: string
   needed_by: string | null
   notes: string | null
   total_estimated_amount: number
@@ -344,7 +344,7 @@ export interface PurchaseOrder {
 
 export interface PurchaseItem {
   id: string
-  purchase_request_id: string
+  purchase_order_id: string
   product_id: string
   qty: number
   unit: string | null
@@ -358,7 +358,7 @@ export interface PurchaseItem {
 export interface Order {
   id: string
   order_number: string | null
-  purchase_request_id: string | null
+  purchase_order_id: string | null
   supplier_id: string
   branch_id: string
   status: OrderStatus

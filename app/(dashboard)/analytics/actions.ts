@@ -84,7 +84,7 @@ export async function getAnalyticsData(period: string = "30"): Promise<Analytics
     const { data: requests } = await supabase
         .from("purchase_orders")
         .select("id, branch_id, total_amount")
-        .gte("requested_at", dateStr)
+        .gte("purchased_at", dateStr)
 
     // Calculate KPIs
     const ordersData = orders || []

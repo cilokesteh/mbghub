@@ -5,9 +5,9 @@ import { revalidatePath } from "next/cache"
 
 export type PurchaseOrderDetail = {
     id: string
-    request_number: string
+    purchase_order_number: string
     status: string
-    requested_at: string
+    purchased_at: string
     needed_by: string | null
     notes: string | null
     total_estimated_amount: number | null
@@ -44,7 +44,7 @@ export async function getRequestDetails(requestId: string, page: number = 1, lim
         supabase
             .from("purchase_orders")
             .select(`
-        id, request_number, status, requested_at, needed_by, notes, total_estimated_amount,
+        id, purchase_order_number, status, purchased_at, needed_by, notes, total_estimated_amount,
         branches!inner (id, name, address),
         users:created_by (full_name, email)
       `)
@@ -64,7 +64,7 @@ export async function getRequestDetails(requestId: string, page: number = 1, lim
             )
         )
       `, { count: "exact" })
-            .eq("purchase_request_id", requestId)
+            .eq("purchase_order_id", requestId)
             .order("id", { ascending: false })
             .range((page - 1) * limit, page * limit - 1),
         supabase
@@ -73,7 +73,7 @@ export async function getRequestDetails(requestId: string, page: number = 1, lim
         id, order_number, status, total_amount, created_at, accepted_at, dispatched_at, delivered_at,
         suppliers (name)
       `)
-            .eq("purchase_request_id", requestId)
+            .eq("purchase_order_id", requestId)
             .order("created_at", { ascending: false }),
     ])
 
@@ -109,7 +109,7 @@ export async function getRequestDetails(requestId: string, page: number = 1, lim
     const { count: matchedCount } = await supabase
         .from("purchase_items")
         .select("*", { count: "exact", head: true })
-        .eq("purchase_request_id", requestId)
+        .eq("purchase_order_id", requestId)
         .not("supplier_product_id", "is", null)
 
     // ... existing code ...
@@ -199,7 +199,7 @@ export async function submitOrder(requestId: string) {
                 price
             )
         `)
-        .eq("purchase_request_id", requestId)
+        .eq("purchase_order_id", requestId)
 
     if (!items || items.length === 0) return { error: "No items in request" }
 
@@ -237,7 +237,7 @@ export async function submitOrder(requestId: string) {
         const { data: order, error: orderError } = await supabase
             .from("orders")
             .insert({
-                purchase_request_id: requestId,
+                purchase_order_id: requestId,
                 supplier_id: supplierId,
                 branch_id: request.branch_id,
                 status: "pending",
@@ -301,7 +301,7 @@ export async function removeSupplier(purchaseItemId: string) {
     }
 
     // 2. Get Request ID for revalidation
-    const { data: item } = await supabase.from("purchase_items").select("purchase_request_id").eq("id", purchaseItemId).single()
+    const { data: item } = await supabase.from("purchase_items").select("purchase_order_id").eq("id", purchaseItemId).single()
     if (!item) return { error: "Item not found" }
 
     // 3. Update Item
@@ -318,9 +318,9 @@ export async function removeSupplier(purchaseItemId: string) {
     }
 
     // 4. Update Request Total Estimated Amount
-    await updateRequestTotalEstimatedAmount(item.purchase_request_id)
+    await updateRequestTotalEstimatedAmount(item.purchase_order_id)
 
-    revalidatePath(`/requests/${item.purchase_request_id}`)
+    revalidatePath(`/requests/${item.purchase_order_id}`)
     return { success: true }
 }
 
@@ -331,7 +331,7 @@ export async function updateRequestTotalEstimatedAmount(requestId: string) {
     const { data: items, error: itemsError } = await supabase
         .from("purchase_items")
         .select("estimated_price")
-        .eq("purchase_request_id", requestId)
+        .eq("purchase_order_id", requestId)
 
     if (itemsError) {
         console.error("Error fetching items for total calculation:", itemsError)

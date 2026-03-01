@@ -107,7 +107,7 @@ export async function createPurchaseOrder(branchIdInput: string, neededBy: strin
 
         // 5. Add Items
         const itemsToInsert = items.map((item) => ({
-            purchase_request_id: request.id,
+            purchase_order_id: request.id,
             product_id: item.product_id,
             qty: item.qty,
             unit: item.unit,

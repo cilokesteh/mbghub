@@ -35,9 +35,9 @@ export async function getRequests(statusFilter: string = "all", page: number = 1
         .from("purchase_orders")
         .select(`
       id,
-      request_number,
+      purchase_order_number,
       status,
-      requested_at,
+      purchased_at,
       needed_by,
       notes,
       total_estimated_amount,
@@ -46,7 +46,7 @@ export async function getRequests(statusFilter: string = "all", page: number = 1
       profiles:created_by (full_name),
       purchase_items (id)
     `, { count: "exact" })
-        .order("requested_at", { ascending: false })
+        .order("purchased_at", { ascending: false })
 
     if (statusFilter !== "all") {
         query = query.eq("status", statusFilter)

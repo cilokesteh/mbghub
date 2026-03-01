@@ -57,13 +57,13 @@ export async function assignSupplier(purchaseItemId: string, supplierProductId: 
     // Let's fetch the request ID to be precise with revalidation
     const { data: item } = await supabase
         .from("purchase_items")
-        .select("purchase_request_id")
+        .select("purchase_order_id")
         .eq("id", purchaseItemId)
         .single()
 
     if (item) {
-        await updateRequestTotalEstimatedAmount(item.purchase_request_id)
-        revalidatePath(`/requests/${item.purchase_request_id}`)
+        await updateRequestTotalEstimatedAmount(item.purchase_order_id)
+        revalidatePath(`/requests/${item.purchase_order_id}`)
     }
 
     return { success: true }

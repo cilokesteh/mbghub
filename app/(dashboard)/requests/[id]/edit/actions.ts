@@ -22,7 +22,7 @@ export async function getRequest(requestId: string) {
         .from("purchase_orders")
         .select(`
             id,
-            request_number,
+            purchase_order_number,
             branch_id,
             status,
             needed_by,
@@ -114,14 +114,14 @@ export async function updateRequest(requestId: string, branchId: string, neededB
     const { error: deleteError } = await supabase
         .from("purchase_items")
         .delete()
-        .eq("purchase_request_id", requestId)
+        .eq("purchase_order_id", requestId)
 
     if (deleteError) return { error: "Failed to clear old items" }
 
     // Insert new
     if (items.length > 0) {
         const itemsToInsert = items.map((item) => ({
-            purchase_request_id: requestId,
+            purchase_order_id: requestId,
             product_id: item.product_id,
             qty: item.qty,
             unit: item.unit,

@@ -24,9 +24,9 @@ import { getRequests, cancelRequest, getRequestStats } from "./actions"
 
 type PurchaseOrder = {
   id: string
-  request_number: string
+  purchase_order_number: string
   status: string
-  requested_at: string
+  purchased_at: string
   needed_by: string | null
   notes: string | null
   total_estimated_amount: number | null
@@ -283,7 +283,7 @@ export default function RequestsPage({
               <TableBody>
                 {filteredRequests.map((request) => (
                   <TableRow key={request.id}>
-                    <TableCell className="font-mono text-xs">{request.request_number || request.id.slice(0, 8)}</TableCell>
+                    <TableCell className="font-mono text-xs">{request.purchase_order_number || request.id.slice(0, 8)}</TableCell>
                     {userRole !== "branch" && <TableCell className="font-medium">{request.branches?.name || "—"}</TableCell>}
                     <TableCell>{request.profiles?.full_name || "—"}</TableCell>
                     <TableCell>{request.purchase_items?.length || 0} item</TableCell>

@@ -139,8 +139,8 @@ export default function RequestDetailPage({
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">Permintaan #{request.request_number}</h1>
-            <p className="text-muted-foreground">Dibuat pada {new Date(request.requested_at).toLocaleDateString("id-ID")}</p>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">Permintaan #{request.purchase_order_number}</h1>
+            <p className="text-muted-foreground">Dibuat pada {new Date(request.purchased_at).toLocaleDateString("id-ID")}</p>
           </div>
         </div>
         <div className="flex gap-2">

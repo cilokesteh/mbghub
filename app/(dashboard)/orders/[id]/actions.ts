@@ -111,7 +111,7 @@ export async function getOrderDetail(id: string, page: number = 1, limit: number
     }
 }
 
-export async function updateOrderStatus(id: string, newStatus: string, purchaseRequestId?: string) {
+export async function updateOrderStatus(id: string, newStatus: string, purchaseOrderId?: string) {
     const supabase = await createClient()
     const updates: Record<string, unknown> = { status: newStatus }
 
@@ -121,11 +121,11 @@ export async function updateOrderStatus(id: string, newStatus: string, purchaseR
 
     await supabase.from("orders").update(updates).eq("id", id)
 
-    if (purchaseRequestId) {
+    if (purchaseOrderId) {
         await supabase
             .from("purchase_orders")
             .update({ status: newStatus === "delivered" ? "delivered" : "dispatched" })
-            .eq("id", purchaseRequestId)
+            .eq("id", purchaseOrderId)
     }
 
     revalidatePath(`/orders/${id}`)
@@ -135,7 +135,7 @@ export async function updateOrderStatus(id: string, newStatus: string, purchaseR
 export async function submitDeliveryQC(
     orderId: string,
     supplierId: string,
-    purchaseRequestId: string,
+    purchaseOrderId: string,
     qcData: {
         passed: boolean
         notes: string
@@ -174,7 +174,7 @@ export async function processOrderReceipt(
     orderId: string,
     supplierId: string,
     branchId: string,
-    purchaseRequestId: string | undefined,
+    purchaseOrderId: string | undefined,
     receivedItems: {
         orderItemId: string
         productId: string
@@ -282,7 +282,7 @@ export async function processOrderReceipt(
 
             // Create new order
             const { data: newOrder, error: orderError } = await supabase.from("orders").insert({
-                purchase_request_id: purchaseRequestId || null,
+                purchase_order_id: purchaseOrderId || null,
                 supplier_id: supplierId,
                 branch_id: branchId,
                 status: "pending",

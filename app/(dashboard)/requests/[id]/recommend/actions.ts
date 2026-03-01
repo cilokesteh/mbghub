@@ -62,7 +62,7 @@ export async function getRecommendations(requestId: string) {
     const { data: itemsData } = await supabase
         .from("purchase_items")
         .select("product_id, products (name)")
-        .eq("purchase_request_id", requestId)
+        .eq("purchase_order_id", requestId)
 
     const items = (itemsData as PurchaseItem[]) || []
     const productIds = items.map((i) => i.product_id)
@@ -249,7 +249,7 @@ export async function createOrderFromRecommendation(requestId: string, supplier:
     const { data: order, error: orderError } = await supabase
         .from("orders")
         .insert({
-            purchase_request_id: requestId,
+            purchase_order_id: requestId,
             supplier_id: supplier.supplier_id,
             status: "pending",
             total_amount: totalAmount,

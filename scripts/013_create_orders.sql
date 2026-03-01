@@ -2,7 +2,7 @@
 CREATE TABLE IF NOT EXISTS public.orders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_number TEXT UNIQUE,
-  purchase_request_id UUID REFERENCES public.purchase_orders(id),
+  purchase_order_id UUID REFERENCES public.purchase_orders(id),
   supplier_id UUID REFERENCES public.suppliers(id),
   branch_id UUID REFERENCES public.branches(id),
   status TEXT CHECK (status IN (
