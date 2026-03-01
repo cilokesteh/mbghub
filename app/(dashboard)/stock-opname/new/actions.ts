@@ -75,7 +75,7 @@ export async function createStockOpnameSession(
             if (item.variance_qty !== 0) {
                 // The physical qty becomes the new system qty.
                 await supabase
-                    .from("inventory")
+                    .from("inventories")
                     .update({
                         qty: item.physical_qty,
                         last_updated: new Date().toISOString()

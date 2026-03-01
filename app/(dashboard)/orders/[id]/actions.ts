@@ -216,7 +216,7 @@ export async function processOrderReceipt(
         if (item.receivedQty > 0) {
             // Check if inventory exists
             const { data: existingInventory } = await supabase
-                .from("inventory")
+                .from("inventories")
                 .select("id, qty")
                 .eq("branch_id", branchId)
                 .eq("product_id", item.productId)
@@ -224,7 +224,7 @@ export async function processOrderReceipt(
 
             if (existingInventory) {
                 await supabase
-                    .from("inventory")
+                    .from("inventories")
                     .update({
                         qty: existingInventory.qty + item.receivedQty,
                         last_updated: new Date().toISOString()
@@ -232,7 +232,7 @@ export async function processOrderReceipt(
                     .eq("id", existingInventory.id)
             } else {
                 await supabase
-                    .from("inventory")
+                    .from("inventories")
                     .insert({
                         branch_id: branchId,
                         product_id: item.productId,

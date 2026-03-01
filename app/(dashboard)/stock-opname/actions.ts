@@ -33,7 +33,7 @@ export type StockOpnameSession = {
 export async function getInventoryStats(branchId?: string) {
     const supabase = await createClient()
 
-    let query = supabase.from("inventory").select("qty", { count: "exact" })
+    let query = supabase.from("inventories").select("qty", { count: "exact" })
     if (branchId) query = query.eq("branch_id", branchId)
 
     const { data: inventoryData, error, count } = await query
@@ -63,7 +63,7 @@ export async function getInventory(branchId?: string, page = 1, limit = 10, sear
     const to = from + limit - 1
 
     let query = supabase
-        .from("inventory")
+        .from("inventories")
         .select(`
             id, branch_id, product_id, qty, last_updated,
             products (id, name, sku, category, unit)

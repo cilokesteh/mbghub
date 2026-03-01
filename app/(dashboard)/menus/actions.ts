@@ -210,7 +210,7 @@ export async function deductInventoryForMenu(menuId: string) {
     for (const [productId, qtyToDeduct] of Object.entries(inventoryDeductions)) {
         // get current inventory
         const { data: currentInv } = await supabase
-            .from("inventory")
+            .from("inventories")
             .select("qty, id")
             .eq("branch_id", menu.branch_id)
             .eq("product_id", productId)
@@ -218,7 +218,7 @@ export async function deductInventoryForMenu(menuId: string) {
 
         if (currentInv) {
             await supabase
-                .from("inventory")
+                .from("inventories")
                 .update({ qty: Number(currentInv.qty) - qtyToDeduct })
                 .eq("id", currentInv.id)
         } else {

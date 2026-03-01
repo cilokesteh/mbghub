@@ -1,5 +1,5 @@
--- Inventory table
-CREATE TABLE IF NOT EXISTS public.inventory (
+-- Inventories table
+CREATE TABLE IF NOT EXISTS public.inventories (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   branch_id UUID REFERENCES public.branches(id) ON DELETE CASCADE,
   product_id UUID REFERENCES public.products(id) ON DELETE CASCADE,
@@ -8,14 +8,14 @@ CREATE TABLE IF NOT EXISTS public.inventory (
   UNIQUE(branch_id, product_id)
 );
 
-CREATE INDEX IF NOT EXISTS inventory_branch_idx ON public.inventory (branch_id);
-CREATE INDEX IF NOT EXISTS inventory_product_idx ON public.inventory (product_id);
+CREATE INDEX IF NOT EXISTS inventories_branch_idx ON public.inventories (branch_id);
+CREATE INDEX IF NOT EXISTS inventories_product_idx ON public.inventories (product_id);
 
 -- Enable RLS
-ALTER TABLE public.inventory ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.inventories ENABLE ROW LEVEL SECURITY;
 
--- Inventory policies
-CREATE POLICY "Admins, organizations, and branches can view inventory" ON public.inventory
+-- Inventories policies
+CREATE POLICY "Admins, organizations, and branches can view inventories" ON public.inventories
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM public.profiles 
@@ -24,7 +24,7 @@ CREATE POLICY "Admins, organizations, and branches can view inventory" ON public
     )
   );
 
-CREATE POLICY "Admins and branches can manage inventory" ON public.inventory
+CREATE POLICY "Admins and branches can manage inventories" ON public.inventories
   FOR ALL USING (
     EXISTS (
       SELECT 1 FROM public.profiles 
