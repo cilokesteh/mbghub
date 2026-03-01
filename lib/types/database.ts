@@ -73,9 +73,30 @@ export type MenuStatus =
   | "received"
   | "completed"
 
-export type Priority = "low" | "normal" | "high" | "urgent"
-export type StockOpnameStatus = "draft" | "completed" | "cancelled"
-export type AttendanceStatus = "present" | "late" | "absent" | "leave" | "sick"
+export type Priority =
+  | "low"
+  | "normal"
+  | "high"
+  | "urgent"
+
+export type StockOpnameStatus =
+  | "draft"
+  | "completed"
+  | "cancelled"
+
+export type AttendanceStatus =
+  | "present"
+  | "late"
+  | "absent"
+  | "leave"
+  | "sick"
+
+export type AssetTransactionType =
+  | "lost"
+  | "disposed"
+  | "maintenance"
+  | "retired"
+  | "returned_to_active"
 
 export interface EmployeeProfile {
   profile_id: string
@@ -629,8 +650,6 @@ export interface SpoiledMenuItem {
   confirmation?: DeliveryConfirmation
   menu_item?: MenuItem
 }
-
-export type AssetTransactionType = "lost" | "disposed" | "maintenance" | "retired" | "returned_to_active"
 
 export interface Asset {
   id: string
