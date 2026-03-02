@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { StudentForm } from "../_components/student-form"
-import { createStudent } from "../actions"
+import { createStudent } from "./actions"
 
 export default function NewStudentPage() {
     return (
