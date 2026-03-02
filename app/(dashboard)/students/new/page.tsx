@@ -8,13 +8,13 @@ export default function NewStudentPage() {
     return (
         <div className="flex flex-col gap-6 max-w-2xl mx-auto">
             <div>
-                <h1 className="text-3xl font-bold tracking-tight text-foreground">Add New Student</h1>
-                <p className="text-muted-foreground">Register a new student to your school.</p>
+                <h1 className="text-3xl font-bold tracking-tight text-foreground">Tambah Siswa Baru</h1>
+                <p className="text-muted-foreground">Daftarkan siswa baru ke sekolah Anda.</p>
             </div>
             <Card>
                 <CardHeader>
-                    <CardTitle>Student Details</CardTitle>
-                    <CardDescription>Fill in the required information to add a student.</CardDescription>
+                    <CardTitle>Detail Siswa</CardTitle>
+                    <CardDescription>Isi informasi yang diperlukan untuk menambahkan siswa.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <StudentForm onSubmit={createStudent} />

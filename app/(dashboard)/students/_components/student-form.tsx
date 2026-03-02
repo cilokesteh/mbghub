@@ -41,7 +41,7 @@ export function StudentForm({ initialData, onSubmit }: StudentFormProps) {
             if (res.error) {
                 toast.error(res.error)
             } else {
-                toast.success(initialData ? "Student updated successfully" : "Student created successfully")
+                toast.success(initialData ? "Siswa berhasil diperbarui" : "Siswa berhasil ditambahkan")
                 if (!initialData) {
                     router.push("/students")
                 } else {
@@ -49,7 +49,7 @@ export function StudentForm({ initialData, onSubmit }: StudentFormProps) {
                 }
             }
         } catch (error: any) {
-            toast.error(error.message || "An error occurred")
+            toast.error(error.message || "Terjadi kesalahan")
         } finally {
             setIsLoading(false)
         }
@@ -63,44 +63,44 @@ export function StudentForm({ initialData, onSubmit }: StudentFormProps) {
                     <Input id="nisn" value={formData.nisn || ""} onChange={e => handleChange("nisn", e.target.value)} placeholder="0012345678" />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="name">Full Name <span className="text-red-500">*</span></Label>
-                    <Input id="name" required value={formData.name || ""} onChange={e => handleChange("name", e.target.value)} placeholder="John Doe" />
+                    <Label htmlFor="name">Nama Lengkap <span className="text-red-500">*</span></Label>
+                    <Input id="name" required value={formData.name || ""} onChange={e => handleChange("name", e.target.value)} placeholder="Mis. Budi Santoso" />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="class">Class</Label>
-                    <Input id="class" value={formData.class || ""} onChange={e => handleChange("class", e.target.value)} placeholder="X Science 1" />
+                    <Label htmlFor="class">Kelas</Label>
+                    <Input id="class" value={formData.class || ""} onChange={e => handleChange("class", e.target.value)} placeholder="X IPA 1" />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="gender">Gender</Label>
+                    <Label htmlFor="gender">Jenis Kelamin</Label>
                     <Select value={formData.gender || ""} onValueChange={(val) => handleChange("gender", val)}>
                         <SelectTrigger>
-                            <SelectValue placeholder="Select Gender" />
+                            <SelectValue placeholder="Pilih Jenis Kelamin" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="Male">Male</SelectItem>
-                            <SelectItem value="Female">Female</SelectItem>
+                            <SelectItem value="Male">Laki-laki</SelectItem>
+                            <SelectItem value="Female">Perempuan</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
             </div>
 
             <div className="space-y-2">
-                <Label htmlFor="food_allergies">Food Allergies</Label>
-                <Input id="food_allergies" value={formData.food_allergies || ""} onChange={e => handleChange("food_allergies", e.target.value)} placeholder="E.g. Peanuts, Seafood" />
+                <Label htmlFor="food_allergies">Alergi Makanan</Label>
+                <Input id="food_allergies" value={formData.food_allergies || ""} onChange={e => handleChange("food_allergies", e.target.value)} placeholder="Mis. Kacang, Makanan Laut" />
             </div>
 
             <div className="space-y-2">
-                <Label htmlFor="information">Additional Information</Label>
-                <Textarea id="information" value={formData.information || ""} onChange={e => handleChange("information", e.target.value)} placeholder="Any other relevant details about the student." />
+                <Label htmlFor="information">Informasi Tambahan</Label>
+                <Textarea id="information" value={formData.information || ""} onChange={e => handleChange("information", e.target.value)} placeholder="Detail relevan lainnya tentang siswa." />
             </div>
 
             <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => router.back()} disabled={isLoading}>
-                    Cancel
+                    Batal
                 </Button>
                 <Button type="submit" disabled={isLoading}>
                     {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {initialData ? "Save Changes" : "Create Student"}
+                    {initialData ? "Simpan Perubahan" : "Tambah Siswa"}
                 </Button>
             </div>
         </form>

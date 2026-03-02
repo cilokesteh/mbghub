@@ -34,23 +34,23 @@ export default function StudentDetailPage({
     }, [resolvedParams.id])
 
     const handleDeleteStudent = async () => {
-        if (!confirm("Are you sure you want to delete this student and all their health records?")) return
+        if (!confirm("Apakah Anda yakin ingin menghapus siswa ini dan seluruh catatan kesehatannya?")) return
         const res = await deleteStudent(resolvedParams.id)
         if (res?.error) {
             toast.error(res.error)
         } else {
-            toast.success("Student deleted successfully")
+            toast.success("Siswa berhasil dihapus")
             router.push("/students")
         }
     }
 
     const handleDeleteHealthCheck = async (checkId: string) => {
-        if (!confirm("Are you sure you want to delete this health check record?")) return
+        if (!confirm("Apakah Anda yakin ingin menghapus catatan pemeriksaan kesehatan ini?")) return
         const res = await deleteStudentHealthCheck(checkId, resolvedParams.id)
         if (res?.error) {
             toast.error(res.error)
         } else {
-            toast.success("Health check deleted successfully")
+            toast.success("Pemeriksaan kesehatan berhasil dihapus")
             if (student) {
                 setStudent({
                     ...student,
@@ -68,7 +68,7 @@ export default function StudentDetailPage({
         )
     }
 
-    if (!student) return <div>Student not found</div>
+    if (!student) return <div>Siswa tidak ditemukan</div>
 
     const healthChecks = (student as any).student_health_checks || []
 
@@ -81,18 +81,18 @@ export default function StudentDetailPage({
                             <ArrowLeft className="h-4 w-4" />
                         </Link>
                     </Button>
-                    <span>Back to Students</span>
+                    <span>Kembali ke Daftar Siswa</span>
                 </div>
                 <div className="flex gap-2">
                     <Button variant="outline" asChild>
                         <Link href={`/students/${student.id}/edit`}>
                             <Edit className="h-4 w-4 mr-2" />
-                            Edit Student
+                            Edit Siswa
                         </Link>
                     </Button>
                     <Button variant="destructive" onClick={handleDeleteStudent}>
                         <Trash2 className="h-4 w-4 mr-2" />
-                        Delete Student
+                        Hapus Siswa
                     </Button>
                 </div>
             </div>
@@ -100,8 +100,8 @@ export default function StudentDetailPage({
             <div className="grid gap-6 md:grid-cols-2">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Student Information</CardTitle>
-                        <CardDescription>Personal details and academic info.</CardDescription>
+                        <CardTitle>Informasi Siswa</CardTitle>
+                        <CardDescription>Detail pribadi dan info akademik.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
@@ -111,27 +111,27 @@ export default function StudentDetailPage({
                             </div>
                             <div>
                                 <p className="text-sm font-medium text-muted-foreground">Status</p>
-                                <Badge variant="default">Active</Badge>
+                                <Badge variant="default">Aktif</Badge>
                             </div>
                             <div>
-                                <p className="text-sm font-medium text-muted-foreground">Full Name</p>
+                                <p className="text-sm font-medium text-muted-foreground">Nama Lengkap</p>
                                 <p className="font-medium">{student.name}</p>
                             </div>
                             <div>
-                                <p className="text-sm font-medium text-muted-foreground">Class</p>
+                                <p className="text-sm font-medium text-muted-foreground">Kelas</p>
                                 <p className="font-medium">{student.class || "-"}</p>
                             </div>
                             <div>
-                                <p className="text-sm font-medium text-muted-foreground">Gender</p>
+                                <p className="text-sm font-medium text-muted-foreground">Jenis Kelamin</p>
                                 <p className="font-medium">{student.gender || "-"}</p>
                             </div>
                             <div>
-                                <p className="text-sm font-medium text-muted-foreground">Food Allergies</p>
-                                <p className="font-medium text-red-600">{student.food_allergies || "None"}</p>
+                                <p className="text-sm font-medium text-muted-foreground">Alergi Makanan</p>
+                                <p className="font-medium text-red-600">{student.food_allergies || "Tidak ada"}</p>
                             </div>
                         </div>
                         <div>
-                            <p className="text-sm font-medium text-muted-foreground">Additional Info</p>
+                            <p className="text-sm font-medium text-muted-foreground">Info Tambahan</p>
                             <p className="text-sm whitespace-pre-wrap mt-1">{student.information || "-"}</p>
                         </div>
                     </CardContent>
@@ -139,8 +139,8 @@ export default function StudentDetailPage({
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Health Overview</CardTitle>
-                        <CardDescription>History summary and latest checkup.</CardDescription>
+                        <CardTitle>Ringkasan Kesehatan</CardTitle>
+                        <CardDescription>Ringkasan riwayat dan pemeriksaan terakhir.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         {healthChecks.length > 0 ? (
@@ -148,17 +148,17 @@ export default function StudentDetailPage({
                                 <div className="flex items-center gap-3">
                                     <Calendar className="h-8 w-8 text-primary" />
                                     <div>
-                                        <p className="text-sm font-medium">Latest Check</p>
+                                        <p className="text-sm font-medium">Pemeriksaan Terakhir</p>
                                         <p className="text-2xl font-bold">{new Date(healthChecks[0].check_date).toLocaleDateString('id-ID')}</p>
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-3 gap-4 pt-4 border-t">
                                     <div>
-                                        <p className="text-xs text-muted-foreground">Height / Weight</p>
+                                        <p className="text-xs text-muted-foreground">Tinggi / Berat</p>
                                         <p className="font-medium">{healthChecks[0].height_cm || "-"} cm / {healthChecks[0].weight_kg || "-"} kg</p>
                                     </div>
                                     <div>
-                                        <p className="text-xs text-muted-foreground">Blood Pressure</p>
+                                        <p className="text-xs text-muted-foreground">Tekanan Darah</p>
                                         <p className="font-medium">{healthChecks[0].blood_pressure || "-"}</p>
                                     </div>
                                     <div>
@@ -170,7 +170,7 @@ export default function StudentDetailPage({
                         ) : (
                             <div className="flex flex-col items-center justify-center py-6 text-muted-foreground">
                                 <HeartPulse className="h-10 w-10 mb-2 opacity-20" />
-                                <p>No health checks recorded yet.</p>
+                                <p>Belum ada pemeriksaan kesehatan yang dicatat.</p>
                             </div>
                         )}
                     </CardContent>
@@ -180,34 +180,34 @@ export default function StudentDetailPage({
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <div>
-                        <CardTitle>Health Check Records</CardTitle>
-                        <CardDescription>Monthly health monitoring history.</CardDescription>
+                        <CardTitle>Catatan Pemeriksaan Kesehatan</CardTitle>
+                        <CardDescription>Riwayat pemantauan kesehatan bulanan.</CardDescription>
                     </div>
                     <Button asChild gap-2>
                         <Link href={`/students/${student.id}/health-checks/new`}>
                             <Plus className="h-4 w-4" />
-                            Record Health Check
+                            Catat Pemeriksaan Kesehatan
                         </Link>
                     </Button>
                 </CardHeader>
                 <CardContent>
                     {healthChecks.length === 0 ? (
                         <div className="text-center py-6 text-muted-foreground border rounded-md">
-                            No records found.
+                            Catatan tidak ditemukan.
                         </div>
                     ) : (
                         <div className="border rounded-md">
                             <Table>
                                 <TableHeader className="bg-muted/50">
                                     <TableRow>
-                                        <TableHead>Date</TableHead>
-                                        <TableHead>Height (cm)</TableHead>
-                                        <TableHead>Weight (kg)</TableHead>
-                                        <TableHead>BP</TableHead>
+                                        <TableHead>Tanggal</TableHead>
+                                        <TableHead>Tinggi (cm)</TableHead>
+                                        <TableHead>Berat (kg)</TableHead>
+                                        <TableHead>TD</TableHead>
                                         <TableHead>Snellen</TableHead>
-                                        <TableHead>Sugar</TableHead>
-                                        <TableHead>Flags</TableHead>
-                                        <TableHead>Recorded By</TableHead>
+                                        <TableHead>Gula</TableHead>
+                                        <TableHead>Kondisi</TableHead>
+                                        <TableHead>Dicatat Oleh</TableHead>
                                         <TableHead></TableHead>
                                     </TableRow>
                                 </TableHeader>

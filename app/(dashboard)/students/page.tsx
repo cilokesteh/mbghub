@@ -36,7 +36,7 @@ export default function StudentsDashboard({
                 setStudents(studentsResult.items as any)
                 setTotalCount(studentsResult.count)
             } catch (error) {
-                console.error("Failed to fetch students data:", error)
+                console.error("Gagal mengambil data siswa:", error)
             } finally {
                 setLoading(false)
             }
@@ -55,13 +55,13 @@ export default function StudentsDashboard({
         <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-foreground">Student Management</h1>
-                    <p className="text-muted-foreground">Manage student data and health checks.</p>
+                    <h1 className="text-3xl font-bold tracking-tight text-foreground">Manajemen Siswa</h1>
+                    <p className="text-muted-foreground">Kelola data siswa dan pemeriksaan kesehatan.</p>
                 </div>
                 <Button asChild className="shrink-0 gap-2">
                     <Link href="/students/new">
                         <Plus className="h-4 w-4" />
-                        Add Student
+                        Tambah Siswa
                     </Link>
                 </Button>
             </div>
@@ -69,12 +69,12 @@ export default function StudentsDashboard({
             <div className="grid gap-4 md:grid-cols-3">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-medium">Total Registered Students</CardTitle>
+                        <CardTitle className="text-sm font-medium">Total Siswa Terdaftar</CardTitle>
                         <Users className="h-4 w-4 text-primary" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{totalCount}</div>
-                        <p className="text-xs text-muted-foreground mt-1">Found in current search</p>
+                        <p className="text-xs text-muted-foreground mt-1">Ditemukan pada pencarian saat ini</p>
                     </CardContent>
                 </Card>
             </div>
@@ -83,13 +83,13 @@ export default function StudentsDashboard({
                 <CardHeader>
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <CardTitle>Students List</CardTitle>
-                            <CardDescription>All students registered to your school</CardDescription>
+                            <CardTitle>Daftar Siswa</CardTitle>
+                            <CardDescription>Semua siswa yang terdaftar di sekolah Anda</CardDescription>
                         </div>
                         <form onSubmit={handleSearch} className="relative w-full sm:w-[300px]">
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                             <Input
-                                placeholder="Search Name or NISN..."
+                                placeholder="Cari Nama atau NISN..."
                                 className="pl-8"
                                 value={searchInput}
                                 onChange={(e) => setSearchInput(e.target.value)}
@@ -105,7 +105,7 @@ export default function StudentsDashboard({
                     ) : students.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
                             <ShieldAlert className="h-12 w-12 mb-4" />
-                            <p>No students found</p>
+                            <p>Siswa tidak ditemukan</p>
                         </div>
                     ) : (
                         <div className="border rounded-md">
@@ -113,11 +113,11 @@ export default function StudentsDashboard({
                                 <TableHeader className="bg-muted/50">
                                     <TableRow>
                                         <TableHead>NISN</TableHead>
-                                        <TableHead>Name</TableHead>
-                                        <TableHead>Class</TableHead>
-                                        <TableHead>Gender</TableHead>
-                                        <TableHead>School</TableHead>
-                                        <TableHead className="text-right">Actions</TableHead>
+                                        <TableHead>Nama</TableHead>
+                                        <TableHead>Kelas</TableHead>
+                                        <TableHead>Jenis Kelamin</TableHead>
+                                        <TableHead>Sekolah</TableHead>
+                                        <TableHead className="text-right">Aksi</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>

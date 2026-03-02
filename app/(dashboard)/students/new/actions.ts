@@ -8,7 +8,7 @@ export async function createStudent(formData: Partial<Student>) {
     const supabase = await createClient()
 
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { error: "Unauthorized" }
+    if (!user) return { error: "Tidak diizinkan" }
 
     let finalSchoolId = formData.school_id
     if (!finalSchoolId) {
@@ -19,7 +19,7 @@ export async function createStudent(formData: Partial<Student>) {
         }
     }
 
-    if (!finalSchoolId) return { error: "School ID is required for a student." }
+    if (!finalSchoolId) return { error: "ID Sekolah diperlukan untuk siswa." }
 
     try {
         const { error } = await supabase.from("students").insert({
@@ -32,7 +32,7 @@ export async function createStudent(formData: Partial<Student>) {
         revalidatePath("/students")
         return { success: true }
     } catch (err: any) {
-        console.error("Create Student Error:", err)
-        return { error: err.message || "Failed to create student. NISN might already exist." }
+        console.error("Kesalahan Membuat Siswa:", err)
+        return { error: err.message || "Gagal membuat siswa. NISN mungkin sudah ada." }
     }
 }

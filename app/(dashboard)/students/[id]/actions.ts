@@ -19,7 +19,7 @@ export async function getStudentById(id: string) {
         .single()
 
     if (error || !student) {
-        console.error("Error fetching student details:", error)
+        console.error("Kesalahan mengambil detail siswa:", error)
         return null
     }
 
@@ -36,7 +36,7 @@ export async function deleteStudent(id: string) {
     const supabase = await createClient()
 
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { error: "Unauthorized" }
+    if (!user) return { error: "Tidak diizinkan" }
 
     try {
         const { error } = await supabase.from("students").delete().eq("id", id)
@@ -46,7 +46,7 @@ export async function deleteStudent(id: string) {
         revalidatePath("/students")
         return { success: true }
     } catch (err: any) {
-        console.error("Delete Student Error:", err)
-        return { error: err.message || "Failed to delete student" }
+        console.error("Kesalahan Menghapus Siswa:", err)
+        return { error: err.message || "Gagal menghapus siswa" }
     }
 }

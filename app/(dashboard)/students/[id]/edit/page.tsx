@@ -36,19 +36,19 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
     }
 
     if (!student) {
-        return <div>Student not found</div>
+        return <div>Siswa tidak ditemukan</div>
     }
 
     return (
         <div className="flex flex-col gap-6 max-w-2xl mx-auto">
             <div>
-                <h1 className="text-3xl font-bold tracking-tight text-foreground">Edit Student</h1>
-                <p className="text-muted-foreground">Update student information.</p>
+                <h1 className="text-3xl font-bold tracking-tight text-foreground">Edit Siswa</h1>
+                <p className="text-muted-foreground">Perbarui informasi siswa.</p>
             </div>
             <Card>
                 <CardHeader>
-                    <CardTitle>Student Details</CardTitle>
-                    <CardDescription>Update the fields below to modify student data.</CardDescription>
+                    <CardTitle>Detail Siswa</CardTitle>
+                    <CardDescription>Perbarui kolom di bawah ini untuk mengubah data siswa.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <StudentForm initialData={student} onSubmit={handleSubmit} />

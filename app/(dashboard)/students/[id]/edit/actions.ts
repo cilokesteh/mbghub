@@ -8,7 +8,7 @@ export async function updateStudent(id: string, formData: Partial<Student>) {
     const supabase = await createClient()
 
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { error: "Unauthorized" }
+    if (!user) return { error: "Tidak diizinkan" }
 
     try {
         const { error } = await supabase.from("students").update(formData).eq("id", id)
@@ -19,7 +19,7 @@ export async function updateStudent(id: string, formData: Partial<Student>) {
         revalidatePath("/students")
         return { success: true }
     } catch (err: any) {
-        console.error("Update Student Error:", err)
-        return { error: err.message || "Failed to update student." }
+        console.error("Kesalahan Memperbarui Siswa:", err)
+        return { error: err.message || "Gagal memperbarui siswa." }
     }
 }

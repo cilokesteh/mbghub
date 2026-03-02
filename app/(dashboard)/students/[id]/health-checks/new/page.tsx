@@ -11,13 +11,13 @@ export default function NewHealthCheckPage({ params }: { params: Promise<{ id: s
     return (
         <div className="flex flex-col gap-6 max-w-2xl mx-auto">
             <div>
-                <h1 className="text-3xl font-bold tracking-tight text-foreground">Record Health Check</h1>
-                <p className="text-muted-foreground">Add a new monthly health check record for the student.</p>
+                <h1 className="text-3xl font-bold tracking-tight text-foreground">Catat Pemeriksaan Kesehatan</h1>
+                <p className="text-muted-foreground">Tambahkan catatan pemeriksaan kesehatan bulanan baru untuk siswa.</p>
             </div>
             <Card>
                 <CardHeader>
-                    <CardTitle>Health Check Details</CardTitle>
-                    <CardDescription>Fill in the medical indicators and measurements.</CardDescription>
+                    <CardTitle>Detail Pemeriksaan Kesehatan</CardTitle>
+                    <CardDescription>Isi indikator dan pengukuran medis.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <HealthCheckForm studentId={resolvedParams.id} onSubmit={createStudentHealthCheck} />

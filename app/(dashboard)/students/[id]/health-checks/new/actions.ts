@@ -8,7 +8,7 @@ export async function createStudentHealthCheck(studentId: string, formData: Part
     const supabase = await createClient()
 
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { error: "Unauthorized" }
+    if (!user) return { error: "Tidak diizinkan" }
 
     try {
         const { error } = await supabase.from("student_health_checks").insert({
@@ -22,8 +22,8 @@ export async function createStudentHealthCheck(studentId: string, formData: Part
         revalidatePath(`/students/${studentId}`)
         return { success: true }
     } catch (err: any) {
-        console.error("Create Health Check Error:", err)
-        return { error: err.message || "Failed to create health check." }
+        console.error("Kesalahan Membuat Pemeriksaan Kesehatan:", err)
+        return { error: err.message || "Gagal membuat pemeriksaan kesehatan." }
     }
 }
 
@@ -31,7 +31,7 @@ export async function deleteStudentHealthCheck(id: string, studentId: string) {
     const supabase = await createClient()
 
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { error: "Unauthorized" }
+    if (!user) return { error: "Tidak diizinkan" }
 
     try {
         const { error } = await supabase.from("student_health_checks").delete().eq("id", id)
@@ -40,7 +40,7 @@ export async function deleteStudentHealthCheck(id: string, studentId: string) {
         revalidatePath(`/students/${studentId}`)
         return { success: true }
     } catch (err: any) {
-        console.error("Delete Health Check Error:", err)
-        return { error: err.message || "Failed to delete health check" }
+        console.error("Kesalahan Menghapus Pemeriksaan Kesehatan:", err)
+        return { error: err.message || "Gagal menghapus pemeriksaan kesehatan" }
     }
 }
