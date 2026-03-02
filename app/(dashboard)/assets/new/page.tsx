@@ -23,7 +23,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { createAsset } from "../actions"
+import { createAsset } from "./actions"
 
 const assetSchema = z.object({
     name: z.string().min(2, "Nama minimal 2 karakter"),
