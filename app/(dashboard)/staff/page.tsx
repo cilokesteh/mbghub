@@ -45,7 +45,7 @@ interface StaffMember {
         full_name: string | null
         email: string
         phone: string | null
-    }
+    }[]
 }
 
 export default function StaffPage() {
@@ -85,7 +85,7 @@ export default function StaffPage() {
         } else {
             setStaff(result.staff as StaffMember[])
             setCurrentUserRole(result.currentUserRole)
-            setCurrentUserId(result.currentUserId)
+            setCurrentUserId(result.currentUserId ?? null)
             setStats(statsResult)
         }
         setLoading(false)
@@ -95,10 +95,10 @@ export default function StaffPage() {
         fetchStaff()
     }, [])
 
-    const filteredStaff = staff.filter((member) =>
-        member?.user?.full_name?.toLowerCase().includes(search.toLowerCase()) ||
-        member?.user?.email?.toLowerCase().includes(search.toLowerCase()) ||
-        member?.user?.phone?.toLowerCase().includes(search.toLowerCase())
+    const filteredStaff = staff?.filter((member) =>
+        member?.user?.[0]?.full_name?.toLowerCase().includes(search.toLowerCase()) ||
+        member?.user?.[0]?.email?.toLowerCase().includes(search.toLowerCase()) ||
+        member?.user?.[0]?.phone?.toLowerCase().includes(search.toLowerCase())
     )
 
     const handleAddStaff = async (e: React.FormEvent) => {
@@ -263,18 +263,18 @@ export default function StaffPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {filteredStaff.length === 0 ? (
+                                {filteredStaff?.length === 0 ? (
                                     <TableRow>
                                         <TableCell colSpan={isOwner ? 7 : 6} className="text-center py-8 text-muted-foreground">
                                             {search ? "Pencarian tidak menemukan karyawan satupun." : "Belum ada karyawan yang terdaftar."}
                                         </TableCell>
                                     </TableRow>
                                 ) : (
-                                    filteredStaff.map((member) => (
+                                    filteredStaff?.map((member) => (
                                         <TableRow key={member.id}>
-                                            <TableCell className="font-medium text-base">{member.user.full_name || "-"}</TableCell>
-                                            <TableCell>{member.user.email}</TableCell>
-                                            <TableCell>{member.user.phone || "-"}</TableCell>
+                                            <TableCell className="font-medium text-base">{member.user?.[0]?.full_name || "-"}</TableCell>
+                                            <TableCell>{member.user?.[0]?.email}</TableCell>
+                                            <TableCell>{member.user?.[0]?.phone || "-"}</TableCell>
                                             <TableCell>
                                                 <Badge variant={member.role === "owner" ? "default" : "secondary"}>
                                                     {member.role === "owner" ? "Pemilik" : member.role === "manager" ? "Manajer" : member.role === "staff" ? "Staf" : "Supir"}
@@ -288,7 +288,7 @@ export default function StaffPage() {
                                             </TableCell>
                                             {isOwner && (
                                                 <TableCell className="flex gap-1">
-                                                    {member.user.id !== currentUserId && (
+                                                    {member.user?.[0]?.id !== currentUserId && (
                                                         <>
                                                             <Button
                                                                 variant="ghost"
@@ -379,7 +379,7 @@ export default function StaffPage() {
                     <DialogHeader>
                         <DialogTitle>Ubah Data Karyawan</DialogTitle>
                         <DialogDescription>
-                            Ubah hak akses dan status untuk {editingStaff?.user.full_name || editingStaff?.user.email}
+                            Ubah hak akses dan status untuk {editingStaff?.user?.[0]?.full_name || editingStaff?.user?.[0]?.email}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
@@ -427,7 +427,7 @@ export default function StaffPage() {
                     <DialogHeader>
                         <DialogTitle>Hapus Karyawan?</DialogTitle>
                         <DialogDescription>
-                            Apakah anda yakin ingin menghapus <strong>{deletingStaff?.user.full_name || deletingStaff?.user.email}</strong> dari daftar karyawan?
+                            Apakah anda yakin ingin menghapus <strong>{deletingStaff?.user?.[0]?.full_name || deletingStaff?.user?.[0]?.email}</strong> dari daftar karyawan?
                             Tindakan ini tidak dapat dibatalkan.
                         </DialogDescription>
                     </DialogHeader>

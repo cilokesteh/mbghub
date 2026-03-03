@@ -9,6 +9,14 @@ const addStaffSchema = z.object({
     role: z.enum(["manager", "staff", "owner", "driver"]),
 })
 
+type RoleRow = {
+    role: string
+} & Record<string, string>
+
+type UserIdRow = {
+    user_id: string
+}
+
 export async function getStaff() {
     const supabase = await createClient()
     const {
@@ -22,7 +30,7 @@ export async function getStaff() {
 
     if (!profile) return { error: "Profile not found" }
 
-    let staffList = []
+    let staffList = null
     let entityId = null
     let userRoleInEntity = null
 
@@ -97,7 +105,7 @@ export async function getStaff() {
         return { error: "Gagal mengambil data staff" }
     }
 
-    return { staff: staffList, currentUserRole: userRoleInEntity, currentUserId: user.id }
+    return { staff: staffList, currentUserRole: userRoleInEntity, currentUserId: user.id ?? null }
 }
 
 export async function addStaff(prevState: any, formData: FormData) {
@@ -210,7 +218,7 @@ export async function removeStaff(staffId: string) { // staffId is the ID from t
 
     // Helper to check owner rights
     const checkOwner = async (currTable: string, currField: string) => {
-        const { data } = await supabase.from(currTable).select(`${currField}, role`).eq("user_id", user.id).single()
+        const { data } = await supabase.from(currTable).select(`${currField}, role`).eq("user_id", user.id).single<RoleRow>()
         if (data?.role !== "owner") throw new Error("Unauthorized")
         return data[currField]
     }
@@ -273,7 +281,7 @@ export async function updateStaff(staffId: string, newRole: string, isActive: bo
 
     // Helper to check owner rights
     const checkOwner = async (currTable: string, currField: string) => {
-        const { data } = await supabase.from(currTable).select(`${currField}, role`).eq("user_id", user.id).single()
+        const { data } = await supabase.from(currTable).select(`${currField}, role`).eq("user_id", user.id).single<RoleRow>()
         if (data?.role !== "owner") throw new Error("Unauthorized")
         return data[currField]
     }
@@ -300,7 +308,7 @@ export async function updateStaff(staffId: string, newRole: string, isActive: bo
     }
 
     // 2. Verify target and update
-    const { data: targetEntry } = await supabase.from(table).select(`user_id, ${entityIdField}`).eq("id", staffId).single()
+    const { data: targetEntry } = await supabase.from(table).select(`user_id, ${entityIdField}`).eq("id", staffId).single<UserIdRow>()
     if (!targetEntry) return { error: "Data staff tidak ditemukan" }
 
     if (targetEntry.user_id === user.id) {
