@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
-import { ArrowLeft, Loader2, MapPin, Trash2 } from "lucide-react"
+import { ArrowLeft, Loader2, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
@@ -57,6 +57,8 @@ export default function EditSchoolPage({
         district_id: "",
         city_id: "",
         province_id: "",
+        subdistrict: "",
+        district: "",
         city: "",
         province: "",
         country: "Indonesia",
@@ -107,6 +109,8 @@ export default function EditSchoolPage({
                         address: data.school.address || "",
                         subdistrict_id: data.school.subdistrict_id || "",
                         district_id: data.school.district_id || "",
+                        subdistrict: data.school.subdistrict || "",
+                        district: data.school.district || "",
                         city_id: data.school.city_id || "",
                         province_id: data.school.province_id || "",
                         city: data.school.city || "",

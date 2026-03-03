@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { School, Plus, Search, Loader2, Building2, Users, ClipboardList } from "lucide-react"
 import Link from "next/link"
 import { Pagination } from "@/components/ui/pagination"
-import { getSchools, getSchoolStats, type GetSchoolsResult, type SchoolWithBranch } from "./actions"
+import { getSchools, getSchoolStats, type GetSchoolsResult } from "./actions"
 
 export default function SchoolsPage({
     searchParams,

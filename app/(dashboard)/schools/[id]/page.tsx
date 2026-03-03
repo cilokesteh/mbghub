@@ -1,11 +1,11 @@
 "use client"
 
 import { useState, useEffect, use } from "react"
-import { notFound, useRouter, redirect } from "next/navigation"
+import { notFound, useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, School, MapPin, Phone, Mail, Users, Edit, Building2, Loader2 } from "lucide-react"
+import { School, MapPin, Phone, Mail, Users, Edit, Building2, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { BackButton } from "@/components/ui/back-button"
 import { getSchoolDetails, type GetSchoolDetailsResult } from "./actions"
