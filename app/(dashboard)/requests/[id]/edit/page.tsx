@@ -62,18 +62,18 @@ export default function EditRequestPage() {
                     return;
                 }
 
-                const req = result.request;
+                const req = result.request ?? null;
                 setBranches(result.branches || []);
                 setProducts(result.products || []);
                 setUserRole(result.userRole || "");
 
                 // Pre-fill form
-                setBranchId(req.branch_id);
-                setNeededBy(req.needed_by ? req.needed_by.slice(0, 16) : ""); // Format for datetime-local
-                setNotes(req.notes || "");
+                setBranchId(req?.branch_id);
+                setNeededBy(req?.needed_by ? req.needed_by.slice(0, 16) : ""); // Format for datetime-local
+                setNotes(req?.notes || "");
 
                 // Map items
-                if (req.purchase_items) {
+                if (req?.purchase_items) {
                     const mappedItems = req.purchase_items.map((pi: any) => ({
                         product_id: pi.product_id,
                         qty: pi.qty,

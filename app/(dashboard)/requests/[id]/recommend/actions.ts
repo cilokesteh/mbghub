@@ -2,18 +2,17 @@
 
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
-import { redirect } from "next/navigation"
 
 export type PurchaseOrder = {
     id: string
     branch_id: string
     needed_by: string | null
-    branches: { name: string } | null
+    branches: { name: string }[] | null
 }
 
 export type PurchaseItem = {
     product_id: string
-    products: { name: string } | null
+    products: { name: string }[] | null
 }
 
 export type Recommendation = {
@@ -64,7 +63,7 @@ export async function getRecommendations(requestId: string) {
         .select("product_id, products (name)")
         .eq("purchase_order_id", requestId)
 
-    const items = (itemsData as PurchaseItem[]) || []
+    const items: PurchaseItem[] = itemsData ?? []
     const productIds = items.map((i) => i.product_id)
     const branchId = requestData.branch_id
     const neededBy = requestData.needed_by

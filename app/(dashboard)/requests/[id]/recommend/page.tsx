@@ -122,7 +122,7 @@ export default function RecommendationsPage() {
               Supplier Recommendations
             </h1>
             <p className="text-muted-foreground">
-              For {request?.branches?.name} - {items.length} items requested
+              For {request?.branches?.[0]?.name} - {items.length} items requested
             </p>
           </div>
         </div>
@@ -137,7 +137,7 @@ export default function RecommendationsPage() {
           <div className="flex flex-wrap gap-2">
             {items.map((item) => (
               <Badge key={item.product_id} variant="secondary">
-                {item.products?.name}
+                {item.products?.[0]?.name}
               </Badge>
             ))}
           </div>
