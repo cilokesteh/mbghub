@@ -16,7 +16,7 @@ export type OrderDetail = {
     purchase_orders: {
         id: string
         needed_by: string | null
-        branches: { name: string; address: string } | null
+        branches: { id: string; name: string; address: string } | null
     } | null
     order_items: {
         id: string
@@ -24,7 +24,7 @@ export type OrderDetail = {
         unit: string | null
         unit_price: number
         total_price: number
-        products: { name: string; sku: string | null } | null
+        products: { id: string; name: string; sku: string | null } | null
     }[]
 }
 
@@ -56,7 +56,7 @@ export async function getOrderDetail(id: string, page: number = 1, limit: number
             .single(),
         supabase
             .from("order_items")
-            .select(`id, qty, unit, unit_price, total_price, products (name, sku)`, { count: "exact" })
+            .select(`id, qty, unit, unit_price, total_price, products (id, name, sku)`, { count: "exact" })
             .eq("order_id", id)
             .order("id", { ascending: true })
             .range(from, to),

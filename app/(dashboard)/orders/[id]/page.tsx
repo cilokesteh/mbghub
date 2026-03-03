@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dialog"
 import { ArrowLeft, Building2, Truck, Package, Clock, CheckCircle, AlertTriangle, Star, Loader2 } from "lucide-react"
 import { Pagination } from "@/components/ui/pagination"
+import { Input } from "@/components/ui/input"
 
 export default function OrderDetailPage({
   params,
@@ -60,7 +61,7 @@ export default function OrderDetailPage({
       try {
         const { order, itemsCount, delivery, userRole } = await getOrderDetail(orderId, page, limit)
         setOrder(order)
-        setItemsCount(itemsCount)
+        setItemsCount(itemsCount ?? 0)
         setDelivery(delivery)
         setUserRole(userRole)
       } catch (error) {
