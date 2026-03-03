@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Loader2, ChevronLeft, Trash2, Plus, Calendar } from "lucide-react"
 import { toast } from "sonner"
 import { createClient } from "@/lib/supabase/client"
-import { createMenu } from "../actions"
+import { createMenu } from "./actions"
 
 const menuItemSchema = z.object({
     type: z.enum(["recipe", "product"]),

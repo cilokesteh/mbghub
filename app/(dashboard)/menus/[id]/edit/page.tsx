@@ -13,7 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Loader2, ChevronLeft, Trash2, Plus, Calendar } from "lucide-react"
 import { toast } from "sonner"
 import { createClient } from "@/lib/supabase/client"
-import { updateMenu, getMenu } from "../../actions"
+import { updateMenu } from "./actions"
+import { getMenu } from "./../../actions"
 
 const menuItemSchema = z.object({
     id: z.string().optional(),
