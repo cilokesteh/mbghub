@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { toast } from "sonner"
 import { createClient } from "@/lib/supabase/client"
-import { createRecipe } from "../actions"
+import { createRecipe } from "./actions"
 
 const recipeFormSchema = z.object({
     name: z.string().min(2, { message: "Nama resep minimal 2 karakter." }),
