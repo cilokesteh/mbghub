@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { Menu, MenuItem, MenuStatus } from "@/lib/types/database"
 import { revalidatePath } from "next/cache"
-import { calculateRecipeRequirements } from "../recipes/actions"
+import { calculateRecipeRequirements } from "../recipes/[id]/actions"
 
 export type MenuWithItems = Menu & {
     items: (MenuItem & {
@@ -12,7 +12,7 @@ export type MenuWithItems = Menu & {
     })[]
 }
 
-export function validateMenuDateAhead(menuDateStr: string) {
+export async function validateMenuDateAhead(menuDateStr: string) {
     const menuDate = new Date(menuDateStr)
     const today = new Date()
     today.setHours(0, 0, 0, 0)

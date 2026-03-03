@@ -15,7 +15,7 @@ export async function updateMenu(input: UpdateMenuInput) {
 
     // If date changes, validate it
     if (input.menuDate) {
-        validateMenuDateAhead(input.menuDate)
+        await validateMenuDateAhead(input.menuDate)
     }
 
     const { data: userData } = await supabase.auth.getUser()

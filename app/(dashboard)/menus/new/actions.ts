@@ -27,7 +27,7 @@ async function calculateTotalPax(branchId: string): Promise<number> {
 }
 
 export async function createMenu(input: CreateMenuInput) {
-    validateMenuDateAhead(input.menuDate)
+    await validateMenuDateAhead(input.menuDate)
 
     const supabase = await createClient()
     const { data: userData } = await supabase.auth.getUser()
