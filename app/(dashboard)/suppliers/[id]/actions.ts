@@ -1,7 +1,7 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
-import { Supplier, Product, Order, Review, Branch } from "@/lib/types/database"
+import { Supplier, Product, Order, Review } from "@/lib/types/database"
 
 export type SupplierProductWithProduct = {
     id: string

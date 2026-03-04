@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
-import { ArrowLeft, Loader2, MapPin, Trash2 } from "lucide-react"
+import { ArrowLeft, Loader2, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
@@ -59,7 +59,6 @@ export default function EditSupplierPage({
         city_id: "",
         province_id: "",
         country: "Indonesia",
-        country: "Indonesia",
         latitude: "-6.2088",
         longitude: "106.8456",
         delivery_radius_km: "50",
@@ -94,7 +93,6 @@ export default function EditSupplierPage({
                         subdistrict_id: data.supplier.subdistrict_id || "",
                         district_id: data.supplier.district_id || "",
                         city_id: data.supplier.city_id || "",
-                        province_id: data.supplier.province_id || "",
                         province_id: data.supplier.province_id || "",
                         country: data.supplier.country || "Indonesia",
                         latitude: data.supplier.latitude || "-6.2088",

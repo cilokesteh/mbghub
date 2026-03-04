@@ -16,7 +16,6 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { Loader2, Plus, Check, ChevronsUpDown } from "lucide-react"
-import { useRouter } from "next/navigation"
 import {
     Popover,
     PopoverContent,
