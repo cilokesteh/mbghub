@@ -1,10 +1,10 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
+import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Loader2, Truck, MapPin, Navigation, Clock, User, CheckCircle2 } from "lucide-react"
+import { Loader2, Truck, MapPin, Navigation, User, CheckCircle2 } from "lucide-react"
 import { getDeliveries, assignDelivery, updateDriverLocation } from "./actions"
 import { BranchDeliveryStatus } from "@/lib/types/database"
 import { createClient } from "@/lib/supabase/client"

@@ -1,7 +1,7 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
-import { BranchDelivery, BranchDeliveryStatus } from "@/lib/types/database"
+import { BranchDeliveryStatus } from "@/lib/types/database"
 import { revalidatePath } from "next/cache"
 
 export async function getDeliveries(branchId: string) {
