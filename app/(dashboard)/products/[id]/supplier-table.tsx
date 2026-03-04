@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { ArrowRight, ShoppingCart, Loader2, ClipboardList } from "lucide-react"
+import { ShoppingCart, Loader2, ClipboardList } from "lucide-react"
 
 import {
     Table,
