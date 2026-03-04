@@ -93,17 +93,12 @@ export default function SignUpPage() {
                     <Label htmlFor="role" className="text-foreground">
                       Peran
                     </Label>
-                    <Select name="role" defaultValue="branch">
+                    <Select name="role" defaultValue="supplier">
                       <SelectTrigger className="bg-background border-input">
                         <SelectValue placeholder="Pilih peran Anda" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="organization">Yayasan</SelectItem>
-                        <SelectItem value="branch">Staf SPPG</SelectItem>
                         <SelectItem value="supplier">Pemasok</SelectItem>
-                        <SelectItem value="school">Sekolah</SelectItem>
-                        <SelectItem value="central_supervisor">BGN</SelectItem>
-                        <SelectItem value="regional_supervisor">Pemprov JABAR</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
