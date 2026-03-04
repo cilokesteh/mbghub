@@ -180,6 +180,8 @@ export async function createUser(formData: any) {
 export async function getLinkableEntities(role: string) {
     const supabase = await createClient()
 
+    type OwnerRow = Record<string, string>
+
     // Authorization check
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: "Unauthorized", data: null }
@@ -205,6 +207,7 @@ export async function getLinkableEntities(role: string) {
         .from(mapping.linkTable)
         .select(mapping.entityIdField)
         .eq("role", "owner")
+        .returns<OwnerRow[]>()
 
     const ownerEntityIds = owners ? owners.map(o => o[mapping.entityIdField]) : []
 
