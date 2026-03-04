@@ -1,7 +1,6 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
-import { revalidatePath } from "next/cache"
 
 export async function getStudents(schoolId?: string, page = 1, limit = 10, search = "") {
     const supabase = await createClient()
