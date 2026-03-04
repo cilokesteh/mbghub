@@ -36,8 +36,7 @@ export async function getOrganizationInitialData(id: string) {
         .single()
 
     if (orgError || !org) {
-        return { error: orgError.message }
-        //return { error: "Organization not found" }
+        return { error: orgError?.message }
     }
 
     // Load Provinces
