@@ -2,7 +2,8 @@
 
 import { useEffect, useState, use } from "react"
 import Link from "next/link"
-import { getInventoryStats, getInventory, getStockOpnameHistory, InventoryItem, StockOpnameSession } from "./actions"
+import { getInventoryStats, getInventory, InventoryItem } from "./actions"
+import { getStockOpnameHistory, StockOpnameSession } from "./history/actions"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
