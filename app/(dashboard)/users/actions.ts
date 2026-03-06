@@ -127,7 +127,11 @@ export async function createUser(formData: any) {
     if (!user) return { error: "Unauthorized" }
 
     const { data: adminProfile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-    if (adminProfile?.role !== "admin") return { error: "Permission denied" }
+
+    // Allow if user is admin, OR if user is branch AND they are creating a branch role
+    const isAuthorized = adminProfile?.role === "admin" || (adminProfile?.role === "branch" && formData.role === "branch")
+
+    if (!isAuthorized) return { error: "Permission denied" }
 
     const email = formData.email
     const password = formData.password

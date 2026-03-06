@@ -25,6 +25,12 @@ CREATE POLICY "Anyone can update profile" ON public.profiles
 CREATE POLICY "Users can insert own profile" ON public.profiles
   FOR INSERT WITH CHECK (auth.uid() = id);
 
+CREATE POLICY "Branch users can insert branch profiles" ON public.profiles
+  FOR INSERT WITH CHECK (
+    (SELECT role FROM public.profiles WHERE id = auth.uid()) = 'branch'
+    AND role = 'branch'
+  );
+
 -- Trigger to auto-create profile on signup
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER
