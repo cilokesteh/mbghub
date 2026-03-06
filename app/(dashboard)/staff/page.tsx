@@ -46,7 +46,7 @@ interface StaffMember {
         full_name: string | null
         email: string
         phone: string | null
-    }[]
+    } | any
 }
 
 export default function StaffPage() {
@@ -102,11 +102,19 @@ export default function StaffPage() {
         fetchStaff()
     }, [])
 
-    const filteredStaff = staff?.filter((member) =>
-        member?.user?.[0]?.full_name?.toLowerCase().includes(search.toLowerCase()) ||
-        member?.user?.[0]?.email?.toLowerCase().includes(search.toLowerCase()) ||
-        member?.user?.[0]?.phone?.toLowerCase().includes(search.toLowerCase())
-    )
+    const filteredStaff = staff?.filter((member) => {
+        const u = Array.isArray(member.user) ? member.user[0] : member.user
+        if (!u) return false
+
+        const searchLower = search.toLowerCase()
+        if (!searchLower) return true
+
+        return (
+            u.full_name?.toLowerCase().includes(searchLower) ||
+            u.email?.toLowerCase().includes(searchLower) ||
+            u.phone?.toLowerCase().includes(searchLower)
+        )
+    })
 
     const handleAddStaff = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -370,54 +378,57 @@ export default function StaffPage() {
                                         </TableCell>
                                     </TableRow>
                                 ) : (
-                                    filteredStaff?.map((member) => (
-                                        <TableRow key={member.id}>
-                                            <TableCell className="font-medium text-base">{member.user?.[0]?.full_name || "-"}</TableCell>
-                                            <TableCell>{member.user?.[0]?.email}</TableCell>
-                                            <TableCell>{member.user?.[0]?.phone || "-"}</TableCell>
-                                            <TableCell>
-                                                <Badge variant={member.role === "owner" ? "default" : "secondary"}>
-                                                    {formatRole(member.role)}
-                                                </Badge>
-                                            </TableCell>
-                                            <TableCell>{new Date(member.created_at).toLocaleDateString("id-ID")}</TableCell>
-                                            <TableCell>
-                                                <Badge variant={member.is_active ? "default" : "secondary"} className={member.is_active ? "bg-green-600 hover:bg-green-600" : ""}>
-                                                    {member.is_active ? "Aktif" : "Tidak Aktif"}
-                                                </Badge>
-                                            </TableCell>
-                                            {isOwner && (
-                                                <TableCell className="flex gap-1">
-                                                    {member.user?.[0]?.id !== currentUserId && (
-                                                        <>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                className="cursor-pointer"
-                                                                title="Edit"
-                                                                onClick={() => {
-                                                                    setEditingStaff(member)
-                                                                    setNewRole(member.role)
-                                                                    setNewStatus(member.is_active)
-                                                                }}
-                                                            >
-                                                                <Pencil className="h-4 w-4" />
-                                                            </Button>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                className="text-destructive hover:text-destructive cursor-pointer"
-                                                                title="Hapus"
-                                                                onClick={() => setDeletingStaff(member)}
-                                                            >
-                                                                <Trash2 className="h-4 w-4" />
-                                                            </Button>
-                                                        </>
-                                                    )}
+                                    filteredStaff?.map((member) => {
+                                        const u = Array.isArray(member.user) ? member.user[0] : member.user
+                                        return (
+                                            <TableRow key={member.id}>
+                                                <TableCell className="font-medium text-base">{u?.full_name || "-"}</TableCell>
+                                                <TableCell>{u?.email}</TableCell>
+                                                <TableCell>{u?.phone || "-"}</TableCell>
+                                                <TableCell>
+                                                    <Badge variant={member.role === "owner" ? "secondary" : "default"}>
+                                                        {formatRole(member.role)}
+                                                    </Badge>
                                                 </TableCell>
-                                            )}
-                                        </TableRow>
-                                    ))
+                                                <TableCell>{new Date(member.created_at).toLocaleDateString("id-ID")}</TableCell>
+                                                <TableCell>
+                                                    <Badge variant={member.is_active ? "default" : "secondary"} className={member.is_active ? "bg-green-600 hover:bg-green-600" : ""}>
+                                                        {member.is_active ? "Aktif" : "Tidak Aktif"}
+                                                    </Badge>
+                                                </TableCell>
+                                                {isOwner && (
+                                                    <TableCell className="flex gap-1">
+                                                        {u?.id !== currentUserId && (
+                                                            <>
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    className="cursor-pointer"
+                                                                    title="Edit"
+                                                                    onClick={() => {
+                                                                        setEditingStaff(member)
+                                                                        setNewRole(member.role)
+                                                                        setNewStatus(member.is_active)
+                                                                    }}
+                                                                >
+                                                                    <Pencil className="h-4 w-4" />
+                                                                </Button>
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    className="text-destructive hover:text-destructive cursor-pointer"
+                                                                    title="Hapus"
+                                                                    onClick={() => setDeletingStaff(member)}
+                                                                >
+                                                                    <Trash2 className="h-4 w-4" />
+                                                                </Button>
+                                                            </>
+                                                        )}
+                                                    </TableCell>
+                                                )}
+                                            </TableRow>
+                                        )
+                                    })
                                 )}
                             </TableBody>
                         </Table>
