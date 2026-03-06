@@ -33,6 +33,7 @@ import { Trash2, Pencil, Loader2, UserPlus, Users, Search, Briefcase, Car } from
 import { useToast } from "@/components/ui/use-toast"
 import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
+import { CreateUserDialog } from "../users/components/create-user-dialog"
 
 // Types
 interface StaffMember {
@@ -70,6 +71,10 @@ export default function StaffPage() {
     const [deletingStaff, setDeletingStaff] = useState<StaffMember | null>(null)
     const [newRole, setNewRole] = useState("")
     const [newStatus, setNewStatus] = useState(true)
+
+    // User creation state
+    const [isCreateUserDialogOpen, setIsCreateUserDialogOpen] = useState(false)
+    const [pendingStaffEmail, setPendingStaffEmail] = useState("")
 
     const fetchStaff = async () => {
         setLoading(true)
@@ -115,11 +120,18 @@ export default function StaffPage() {
         const result = await addStaff(null, formData)
 
         if (result.error) {
-            toast({
-                title: "Gagal menambahkan karyawan",
-                description: result.error,
-                variant: "destructive",
-            })
+            if (result.error === "USER_NOT_FOUND") {
+                // Intercept the "not found" error, close current dialog and open the create user dialog
+                setIsAddDialogOpen(false)
+                setPendingStaffEmail(addEmail)
+                setIsCreateUserDialogOpen(true)
+            } else {
+                toast({
+                    title: "Gagal menambahkan karyawan",
+                    description: result.message || result.error,
+                    variant: "destructive",
+                })
+            }
         } else {
             toast({
                 title: "Berhasil",
@@ -132,6 +144,35 @@ export default function StaffPage() {
         }
         setIsSubmitLoading(false)
     }
+
+    const handleCreateUserSuccess = async (createdUser: any) => {
+        // Automatically attempt to add as staff since they were just created successfully
+        setIsSubmitLoading(true)
+
+        const formData = new FormData()
+        formData.append("email", createdUser.email)
+        formData.append("role", addRole)
+
+        const result = await addStaff(null, formData)
+
+        if (result.error) {
+            toast({
+                title: "Gagal menambahkan karyawan setelah registrasi",
+                description: result.message || result.error,
+                variant: "destructive",
+            })
+        } else {
+            toast({
+                title: "Berhasil",
+                description: "Pengguna baru berhasil dibuat dan ditambahkan sebagai karyawan.",
+            })
+            setAddEmail("")
+            setAddRole(entityType === "branch" ? "field_assistant" : "staff")
+            fetchStaff()
+        }
+        setIsSubmitLoading(false)
+    }
+
 
     const handleUpdateStaff = async () => {
         if (!editingStaff) return
@@ -495,6 +536,15 @@ export default function StaffPage() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            {/* Create New User Dialog interceptor */}
+            <CreateUserDialog
+                open={isCreateUserDialogOpen}
+                onOpenChange={setIsCreateUserDialogOpen}
+                onSuccess={handleCreateUserSuccess}
+                defaultEmail={pendingStaffEmail}
+                defaultRole={entityType || "organization"}
+            />
         </div>
     )
 }

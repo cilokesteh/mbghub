@@ -170,7 +170,7 @@ export async function addStaff(prevState: any, formData: FormData) {
     const { data: targetUser } = await supabase.from("profiles").select("id, is_linked").eq("email", email).single()
 
     if (!targetUser) {
-        return { error: "Pengguna dengan email tersebut tidak ditemukan dalam sistem." }
+        return { error: "USER_NOT_FOUND", message: "Pengguna dengan email tersebut tidak ditemukan dalam sistem." }
     }
 
     if (targetUser.is_linked) {

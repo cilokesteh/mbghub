@@ -28,9 +28,10 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Search, Trash2, Users, Shield, Building2, Truck, School, NotebookPen, Landmark, Loader2, Edit, UserPlus, Link as LinkIcon, UserCheck, AlertCircle, FileText } from "lucide-react"
-import { getUsers, getUserStats, updateUser, deleteUser, createUser, getLinkableEntities, linkUserToEntity } from "./actions"
+import { getUsers, getUserStats, updateUser, deleteUser, getLinkableEntities, linkUserToEntity } from "./actions"
 import { Switch } from "@/components/ui/switch"
 import { Pagination } from "@/components/ui/pagination"
+import { CreateUserDialog } from "./components/create-user-dialog"
 
 interface User {
   id: string
@@ -93,15 +94,6 @@ export default function UsersPage({
     phone: "",
     role: "",
     is_active: true,
-  })
-
-  // Add User Form State
-  const [addFormData, setAddFormData] = useState({
-    email: "",
-    password: "",
-    full_name: "",
-    phone: "",
-    role: "organization", // Default role
   })
 
   useEffect(() => {
@@ -208,29 +200,11 @@ export default function UsersPage({
     setLoading(false)
   }
 
-  const handleCreateUser = async () => {
-    setLoading(true)
-
-    const res = await createUser(addFormData)
-
-    if (res?.success) {
-      // Refresh list
-      const { users } = await getUsers()
-      if (users) setUsers(users)
-
-      setIsAddDialogOpen(false)
-      setAddFormData({
-        email: "",
-        password: "",
-        full_name: "",
-        phone: "",
-        role: "organization",
-      })
-    } else {
-      alert(res?.error || "Gagal membuat pengguna")
-    }
-
-    setLoading(false)
+  const handleCreateUserSuccess = async () => {
+    // Refresh list
+    const { users } = await getUsers()
+    if (users) setUsers(users)
+    setIsAddDialogOpen(false)
   }
 
   const handleOpenLinkDialog = async (user: User) => {
@@ -523,85 +497,12 @@ export default function UsersPage({
         </DialogContent>
       </Dialog>
 
-      {/* Add User Dialog */}
-      <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Tambah Pengguna Baru</DialogTitle>
-            <DialogDescription>Masukkan detail pengguna baru</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="add-email">Email</Label>
-              <Input
-                id="add-email"
-                type="email"
-                value={addFormData.email}
-                onChange={(e) => setAddFormData({ ...addFormData, email: e.target.value })}
-                placeholder="nama@email.com"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="add-password">Password</Label>
-              <Input
-                id="add-password"
-                type="password"
-                value={addFormData.password}
-                onChange={(e) => setAddFormData({ ...addFormData, password: e.target.value })}
-                placeholder="********"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="add-name">Nama Lengkap</Label>
-              <Input
-                id="add-name"
-                value={addFormData.full_name}
-                onChange={(e) => setAddFormData({ ...addFormData, full_name: e.target.value })}
-                placeholder="Nama Lengkap"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="add-phone">Telepon</Label>
-              <Input
-                id="add-phone"
-                value={addFormData.phone}
-                onChange={(e) => setAddFormData({ ...addFormData, phone: e.target.value })}
-                placeholder="08123456789"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="add-role">Peran</Label>
-              <Select value={addFormData.role} onValueChange={(value) => setAddFormData({ ...addFormData, role: value })}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Pilih peran" />
-                </SelectTrigger>
-                <SelectContent>
-                  {roles.map((role) => (
-                    <SelectItem key={role.value} value={role.value}>
-                      {role.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>
-              Batal
-            </Button>
-            <Button onClick={handleCreateUser} disabled={loading}>
-              {loading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Menambahkan...
-                </>
-              ) : (
-                "Tambah Pengguna"
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Add User Shared Dialog */}
+      <CreateUserDialog
+        open={isAddDialogOpen}
+        onOpenChange={setIsAddDialogOpen}
+        onSuccess={handleCreateUserSuccess}
+      />
 
 
 
