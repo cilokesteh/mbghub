@@ -243,7 +243,7 @@ export default function StaffPage() {
             case "distribution": return "Distribusi"
             case "washing_coordinator": return "Koord. Pencucian"
             case "washing": return "Pencucian"
-            case "cleaning_service": return "Cleaning Service"
+            case "cleaning_service": return "Kebersihan"
             case "security": return "Keamanan"
             default: return role
         }
@@ -265,7 +265,7 @@ export default function StaffPage() {
                     <SelectItem value="distribution">Distribusi</SelectItem>
                     <SelectItem value="washing_coordinator">Koordinator Pencucian</SelectItem>
                     <SelectItem value="washing">Pencucian</SelectItem>
-                    <SelectItem value="cleaning_service">Cleaning Service</SelectItem>
+                    <SelectItem value="cleaning_service">Kebersihan</SelectItem>
                     <SelectItem value="security">Keamanan</SelectItem>
                 </>
             )
