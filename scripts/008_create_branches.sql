@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS public.branch_users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   branch_id UUID REFERENCES public.branches(id) ON DELETE CASCADE,
   user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
-  role TEXT DEFAULT 'manager' CHECK (role IN ('owner', 'manager', 'staff')),
+  role TEXT DEFAULT 'field_assistant' CHECK (role IN ('owner', 'field_assistant', 'preparation_coordinator', 'preparation', 'processing_coordinator', 'processing', 'packing_coordinator', 'packing', 'distribution_coordinator', 'distribution', 'washing_coordinator', 'washing', 'cleaning_service', 'security')),
   is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE(branch_id, user_id)

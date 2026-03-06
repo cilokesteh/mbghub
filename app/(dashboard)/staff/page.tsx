@@ -37,7 +37,7 @@ import { Switch } from "@/components/ui/switch"
 // Types
 interface StaffMember {
     id: string // ID in the relationship table (not profile ID)
-    role: "owner" | "manager" | "staff" | "driver"
+    role: string
     is_active: boolean
     created_at: string
     user: {
@@ -53,6 +53,7 @@ export default function StaffPage() {
     const [stats, setStats] = useState({ total: 0, active: 0, managers: 0, drivers: 0 })
     const [currentUserRole, setCurrentUserRole] = useState<string | null>(null)
     const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+    const [entityType, setEntityType] = useState<string | null>(null)
     const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState("")
 
@@ -86,6 +87,7 @@ export default function StaffPage() {
             setStaff(result.staff as StaffMember[])
             setCurrentUserRole(result.currentUserRole)
             setCurrentUserId(result.currentUserId ?? null)
+            setEntityType((result as any).entityType ?? null)
             setStats(statsResult)
         }
         setLoading(false)
@@ -175,6 +177,60 @@ export default function StaffPage() {
 
     const isOwner = currentUserRole === "owner"
 
+    const formatRole = (role: string) => {
+        switch (role) {
+            case "owner": return "Pemilik"
+            case "manager": return "Manajer"
+            case "staff": return "Staf"
+            case "driver": return "Supir"
+            case "field_assistant": return "Asisten Lapangan"
+            case "preparation_coordinator": return "Koord. Persiapan"
+            case "preparation": return "Persiapan"
+            case "processing_coordinator": return "Koord. Pemrosesan"
+            case "processing": return "Pemrosesan"
+            case "packing_coordinator": return "Koord. Pengemasan"
+            case "packing": return "Pengemasan"
+            case "distribution_coordinator": return "Koord. Distribusi"
+            case "distribution": return "Distribusi"
+            case "washing_coordinator": return "Koord. Pencucian"
+            case "washing": return "Pencucian"
+            case "cleaning_service": return "Cleaning Service"
+            case "security": return "Keamanan"
+            default: return role
+        }
+    }
+
+    const renderRoleOptions = () => {
+        if (entityType === "branch") {
+            return (
+                <>
+                    <SelectItem value="owner">Pemilik</SelectItem>
+                    <SelectItem value="field_assistant">Asisten Lapangan</SelectItem>
+                    <SelectItem value="preparation_coordinator">Koordinator Persiapan</SelectItem>
+                    <SelectItem value="preparation">Persiapan</SelectItem>
+                    <SelectItem value="processing_coordinator">Koordinator Pemrosesan</SelectItem>
+                    <SelectItem value="processing">Pemrosesan</SelectItem>
+                    <SelectItem value="packing_coordinator">Koordinator Pengemasan</SelectItem>
+                    <SelectItem value="packing">Pengemasan</SelectItem>
+                    <SelectItem value="distribution_coordinator">Koordinator Distribusi</SelectItem>
+                    <SelectItem value="distribution">Distribusi</SelectItem>
+                    <SelectItem value="washing_coordinator">Koordinator Pencucian</SelectItem>
+                    <SelectItem value="washing">Pencucian</SelectItem>
+                    <SelectItem value="cleaning_service">Cleaning Service</SelectItem>
+                    <SelectItem value="security">Keamanan</SelectItem>
+                </>
+            )
+        }
+        return (
+            <>
+                <SelectItem value="driver">Supir</SelectItem>
+                <SelectItem value="staff">Staf</SelectItem>
+                <SelectItem value="manager">Manajer</SelectItem>
+                <SelectItem value="owner">Pemilik</SelectItem>
+            </>
+        )
+    }
+
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -183,7 +239,10 @@ export default function StaffPage() {
                     <p className="text-muted-foreground">Kelola karyawan dan hak akses mereka.</p>
                 </div>
                 {isOwner && (
-                    <Button onClick={() => setIsAddDialogOpen(true)}>
+                    <Button onClick={() => {
+                        setIsAddDialogOpen(true)
+                        setAddRole(entityType === "branch" ? "field_assistant" : "staff")
+                    }}>
                         <UserPlus className="mr-2 h-4 w-4" />
                         Tambah Karyawan
                     </Button>
@@ -277,7 +336,7 @@ export default function StaffPage() {
                                             <TableCell>{member.user?.[0]?.phone || "-"}</TableCell>
                                             <TableCell>
                                                 <Badge variant={member.role === "owner" ? "default" : "secondary"}>
-                                                    {member.role === "owner" ? "Pemilik" : member.role === "manager" ? "Manajer" : member.role === "staff" ? "Staf" : "Supir"}
+                                                    {formatRole(member.role)}
                                                 </Badge>
                                             </TableCell>
                                             <TableCell>{new Date(member.created_at).toLocaleDateString("id-ID")}</TableCell>
@@ -353,10 +412,7 @@ export default function StaffPage() {
                                     <SelectValue placeholder="Pilih role" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="driver">Supir</SelectItem>
-                                    <SelectItem value="staff">Staf</SelectItem>
-                                    <SelectItem value="manager">Manajer</SelectItem>
-                                    <SelectItem value="owner">Pemilik</SelectItem>
+                                    {renderRoleOptions()}
                                 </SelectContent>
                             </Select>
                         </div>
@@ -390,10 +446,7 @@ export default function StaffPage() {
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="driver">Supir</SelectItem>
-                                    <SelectItem value="staff">Staf</SelectItem>
-                                    <SelectItem value="manager">Manajer</SelectItem>
-                                    <SelectItem value="owner">Pemilik</SelectItem>
+                                    {renderRoleOptions()}
                                 </SelectContent>
                             </Select>
                         </div>

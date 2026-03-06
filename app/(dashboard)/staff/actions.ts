@@ -6,7 +6,13 @@ import { z } from "zod"
 
 const addStaffSchema = z.object({
     email: z.string().email("Email tidak valid"),
-    role: z.enum(["manager", "staff", "owner", "driver"]),
+    role: z.enum([
+        "manager", "staff", "owner", "driver",
+        "field_assistant", "preparation_coordinator", "preparation",
+        "processing_coordinator", "processing", "packing_coordinator", "packing",
+        "distribution_coordinator", "distribution", "washing_coordinator", "washing",
+        "cleaning_service", "security"
+    ]),
 })
 
 type RoleRow = {
@@ -105,7 +111,7 @@ export async function getStaff() {
         return { error: "Gagal mengambil data staff" }
     }
 
-    return { staff: staffList, currentUserRole: userRoleInEntity, currentUserId: user.id ?? null }
+    return { staff: staffList, currentUserRole: userRoleInEntity, currentUserId: user.id ?? null, entityType: profile.role }
 }
 
 export async function addStaff(prevState: any, formData: FormData) {
