@@ -23,7 +23,7 @@ type UserIdRow = {
     user_id: string
 }
 
-export async function getStaff() {
+export async function getStaff(page: number = 1, limit: number = 10) {
     const supabase = await createClient()
     const {
         data: { user },
@@ -39,6 +39,10 @@ export async function getStaff() {
     let staffList = null
     let entityId = null
     let userRoleInEntity = null
+    let totalCount = 0
+
+    const from = (page - 1) * limit
+    const to = from + limit - 1
 
     try {
         if (profile.role === "branch") {
@@ -51,11 +55,14 @@ export async function getStaff() {
             if (branchUser) {
                 entityId = branchUser.branch_id
                 userRoleInEntity = branchUser.role
-                const { data } = await supabase
+                const { data, count } = await supabase
                     .from("branch_users")
-                    .select("id, role, is_active, created_at, user:profiles(id, full_name, email, phone, role)")
+                    .select("id, role, is_active, created_at, user:profiles(id, full_name, email, phone, role)", { count: "exact" })
                     .eq("branch_id", entityId)
+                    .range(from, to)
+                    .order("created_at", { ascending: false })
                 staffList = data || []
+                totalCount = count || 0
             }
         } else if (profile.role === "organization") {
             const { data: orgUser } = await supabase
@@ -67,11 +74,14 @@ export async function getStaff() {
             if (orgUser) {
                 entityId = orgUser.organization_id
                 userRoleInEntity = orgUser.role
-                const { data } = await supabase
+                const { data, count } = await supabase
                     .from("organization_users")
-                    .select("id, role, is_active, created_at, user:profiles(id, full_name, email, phone, role)")
+                    .select("id, role, is_active, created_at, user:profiles(id, full_name, email, phone, role)", { count: "exact" })
                     .eq("organization_id", entityId)
+                    .range(from, to)
+                    .order("created_at", { ascending: false })
                 staffList = data || []
+                totalCount = count || 0
             }
         } else if (profile.role === "school") {
             const { data: schoolUser } = await supabase
@@ -83,11 +93,14 @@ export async function getStaff() {
             if (schoolUser) {
                 entityId = schoolUser.school_id
                 userRoleInEntity = schoolUser.role
-                const { data } = await supabase
+                const { data, count } = await supabase
                     .from("school_users")
-                    .select("id, role, is_active, created_at, user:profiles(id, full_name, email, phone, role)")
+                    .select("id, role, is_active, created_at, user:profiles(id, full_name, email, phone, role)", { count: "exact" })
                     .eq("school_id", entityId)
+                    .range(from, to)
+                    .order("created_at", { ascending: false })
                 staffList = data || []
+                totalCount = count || 0
             }
         } else if (profile.role === "supplier") {
             const { data: supplierUser } = await supabase
@@ -99,11 +112,14 @@ export async function getStaff() {
             if (supplierUser) {
                 entityId = supplierUser.supplier_id
                 userRoleInEntity = supplierUser.role
-                const { data } = await supabase
+                const { data, count } = await supabase
                     .from("supplier_users")
-                    .select("id, role, is_active, created_at, user:profiles(id, full_name, email, phone, role)")
+                    .select("id, role, is_active, created_at, user:profiles(id, full_name, email, phone, role)", { count: "exact" })
                     .eq("supplier_id", entityId)
+                    .range(from, to)
+                    .order("created_at", { ascending: false })
                 staffList = data || []
+                totalCount = count || 0
             }
         }
     } catch (error) {
@@ -111,7 +127,7 @@ export async function getStaff() {
         return { error: "Gagal mengambil data staff" }
     }
 
-    return { staff: staffList, currentUserRole: userRoleInEntity, currentUserId: user.id ?? null, entityType: profile.role }
+    return { staff: staffList, count: totalCount, currentUserRole: userRoleInEntity, currentUserId: user.id ?? null, entityType: profile.role }
 }
 
 export async function addStaff(prevState: any, formData: FormData) {

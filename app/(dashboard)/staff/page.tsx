@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, use } from "react"
+import { useRouter } from "next/navigation"
 import { getStaff, getStaffStats, addStaff, removeStaff, updateStaff } from "./actions"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -34,6 +35,7 @@ import { useToast } from "@/components/ui/use-toast"
 import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
 import { CreateUserDialog } from "../users/components/create-user-dialog"
+import { Pagination } from "@/components/ui/pagination"
 
 // Types
 interface StaffMember {
@@ -49,8 +51,18 @@ interface StaffMember {
     } | any
 }
 
-export default function StaffPage() {
+export default function StaffPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ page?: string }>
+}) {
+    const router = useRouter()
+    const resolvedParams = use(searchParams)
+    const page = Math.max(1, Number(resolvedParams?.page) || 1)
+    const limit = 10
+
     const [staff, setStaff] = useState<StaffMember[]>([])
+    const [totalCount, setTotalCount] = useState(0)
     const [stats, setStats] = useState({ total: 0, active: 0, managers: 0, drivers: 0 })
     const [currentUserRole, setCurrentUserRole] = useState<string | null>(null)
     const [currentUserId, setCurrentUserId] = useState<string | null>(null)
@@ -79,7 +91,7 @@ export default function StaffPage() {
     const fetchStaff = async () => {
         setLoading(true)
         const [result, statsResult] = await Promise.all([
-            getStaff(),
+            getStaff(page, limit),
             getStaffStats()
         ])
         if (result.error) {
@@ -93,6 +105,7 @@ export default function StaffPage() {
             setCurrentUserRole(result.currentUserRole)
             setCurrentUserId(result.currentUserId ?? null)
             setEntityType((result as any).entityType ?? null)
+            setTotalCount((result as any).count || 0)
             setStats(statsResult)
         }
         setLoading(false)
@@ -100,7 +113,7 @@ export default function StaffPage() {
 
     useEffect(() => {
         fetchStaff()
-    }, [])
+    }, [page])
 
     const filteredStaff = staff?.filter((member) => {
         const u = Array.isArray(member.user) ? member.user[0] : member.user
@@ -115,6 +128,8 @@ export default function StaffPage() {
             u.phone?.toLowerCase().includes(searchLower)
         )
     })
+
+    const totalPages = totalCount ? Math.ceil(totalCount / limit) : 1
 
     const handleAddStaff = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -432,6 +447,11 @@ export default function StaffPage() {
                                 )}
                             </TableBody>
                         </Table>
+                    )}
+                    {totalPages > 1 && (
+                        <div className="mt-4">
+                            <Pagination currentPage={page} totalPages={totalPages} baseUrl="/staff" />
+                        </div>
                     )}
                 </CardContent>
             </Card>
