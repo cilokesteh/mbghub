@@ -544,6 +544,7 @@ export default function StaffPage() {
                 onSuccess={handleCreateUserSuccess}
                 defaultEmail={pendingStaffEmail}
                 defaultRole={entityType || "organization"}
+                hideRoleSelection={entityType === "branch"}
             />
         </div>
     )

@@ -32,6 +32,7 @@ interface CreateUserDialogProps {
     onSuccess?: (user: any) => void
     defaultEmail?: string
     defaultRole?: string
+    hideRoleSelection?: boolean
 }
 
 export function CreateUserDialog({
@@ -39,7 +40,8 @@ export function CreateUserDialog({
     onOpenChange,
     onSuccess,
     defaultEmail = "",
-    defaultRole = "organization"
+    defaultRole = "organization",
+    hideRoleSelection = false
 }: CreateUserDialogProps) {
     const [loading, setLoading] = useState(false)
 
@@ -132,21 +134,23 @@ export function CreateUserDialog({
                             placeholder="08123456789"
                         />
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="add-role">Peran</Label>
-                        <Select value={addFormData.role} onValueChange={(value) => setAddFormData({ ...addFormData, role: value })}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Pilih peran" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {roles.map((role) => (
-                                    <SelectItem key={role.value} value={role.value}>
-                                        {role.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
+                    {!hideRoleSelection && (
+                        <div className="space-y-2">
+                            <Label htmlFor="add-role">Peran</Label>
+                            <Select value={addFormData.role} onValueChange={(value) => setAddFormData({ ...addFormData, role: value })}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Pilih peran" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {roles.map((role) => (
+                                        <SelectItem key={role.value} value={role.value}>
+                                            {role.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    )}
                 </div>
                 <DialogFooter>
                     <Button variant="outline" onClick={() => onOpenChange(false)}>
