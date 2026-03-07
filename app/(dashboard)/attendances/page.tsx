@@ -182,21 +182,20 @@ export default function AttendancesPage() {
                     <CardContent className="space-y-4">
                         {/* Camera Viewfinder */}
                         <div className="relative rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 aspect-[4/3] flex items-center justify-center border-2 border-dashed border-slate-300 dark:border-slate-700">
-                            {!stream ? (
-                                <div className="text-center p-6 space-y-2">
+                            {!stream && (
+                                <div className="text-center p-6 space-y-2 absolute z-10">
                                     <Camera className="w-12 h-12 mx-auto text-slate-400" />
                                     <p className="text-sm text-slate-500">Akses kamera diperlukan bagi verifikasi absensi</p>
                                     <Button variant="secondary" onClick={startCamera}>Aktifkan Kamera</Button>
                                 </div>
-                            ) : (
-                                <video
-                                    ref={videoRef}
-                                    autoPlay
-                                    playsInline
-                                    muted
-                                    className="w-full h-full object-cover mirror-mode scale-x-[-1]"
-                                />
                             )}
+                            <video
+                                ref={videoRef}
+                                autoPlay
+                                playsInline
+                                muted
+                                className={`w-full h-full object-cover mirror-mode scale-x-[-1] ${!stream ? 'hidden' : ''}`}
+                            />
                             <canvas ref={canvasRef} className="hidden" />
                         </div>
 
