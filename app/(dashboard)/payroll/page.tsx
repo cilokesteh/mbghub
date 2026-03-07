@@ -212,7 +212,7 @@ export default function PayrollPage({
                                 type="text"
                                 value={editData.accountNo}
                                 onChange={(e) => setEditData({ ...editData, accountNo: e.target.value })}
-                                placeholder="Contoh: 1234567890"
+                                placeholder="Contoh: BNI 1234567890"
                             />
                         </div>
                     </div>
