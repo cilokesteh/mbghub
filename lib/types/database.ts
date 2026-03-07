@@ -113,6 +113,7 @@ export type AssetTransactionType =
   | "returned_to_active"
 
 export interface EmployeeProfile {
+  id: string
   profile_id: string
   daily_salary: number
   account_no: string | null
