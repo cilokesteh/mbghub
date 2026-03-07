@@ -1,11 +1,15 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { getPayrollForBranch, PayrollRecord } from "@/app/(dashboard)/payroll/actions"
+import { upsertEmployeeProfile, getPayrollForBranch, PayrollRecord } from "@/app/(dashboard)/payroll/actions"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Loader2, Calendar, User } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
+import { Loader2, Calendar, User, Pencil } from "lucide-react"
 
 // Simple helper to format role text
 const ROLE_MAPPINGS: Record<string, string> = {
@@ -35,20 +39,49 @@ const formatRole = (role: string) => {
 export default function PayrollPage() {
     const [payrollData, setPayrollData] = useState<PayrollRecord[]>([])
     const [loading, setLoading] = useState(true)
+    const [editingRecord, setEditingRecord] = useState<PayrollRecord | null>(null)
+    const [editLoading, setEditLoading] = useState(false)
+    const [editData, setEditData] = useState({ dailySalary: 0, accountNo: '' })
+
+    const fetchPayroll = async () => {
+        setLoading(true)
+        const res = await getPayrollForBranch()
+        if (res.success && res.data) {
+            setPayrollData(res.data)
+        }
+        setLoading(false)
+    }
 
     useEffect(() => {
-        const fetchPayroll = async () => {
-            const res = await getPayrollForBranch()
-            if (res.success && res.data) {
-                setPayrollData(res.data)
-            }
-            setLoading(false)
-        }
-
         fetchPayroll();
     }, [])
 
-    if (loading) {
+    const handleEditClick = (record: PayrollRecord) => {
+        setEditingRecord(record)
+        setEditData({
+            dailySalary: record.daily_salary,
+            accountNo: record.account_no || ''
+        })
+    }
+
+    const handleSaveProfile = async () => {
+        if (!editingRecord) return
+        setEditLoading(true)
+        const res = await upsertEmployeeProfile(
+            editingRecord.profile_id,
+            editData.dailySalary,
+            editData.accountNo || null
+        )
+        if (res.success) {
+            await fetchPayroll()
+            setEditingRecord(null)
+        } else {
+            alert(res.error || "Gagal menyimpan data")
+        }
+        setEditLoading(false)
+    }
+
+    if (loading && payrollData.length === 0) {
         return <div className="p-8 flex justify-center"><Loader2 className="animate-spin text-slate-400 w-10 h-10" /></div>
     }
 
@@ -78,12 +111,13 @@ export default function PayrollPage() {
                                 <TableHead className="text-center">Total Jam</TableHead>
                                 <TableHead className="text-center">Status</TableHead>
                                 <TableHead className="text-right text-emerald-600 font-bold">Total Gaji</TableHead>
+                                <TableHead className="text-center w-[80px]">Aksi</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {payrollData.length === 0 ? (
+                            {payrollData.length === 0 && !loading ? (
                                 <TableRow>
-                                    <TableCell colSpan={8} className="text-center text-slate-500 py-8">
+                                    <TableCell colSpan={9} className="text-center text-slate-500 py-8">
                                         Tidak ada data gaji yang tersedia untuk periode ini.
                                     </TableCell>
                                 </TableRow>
@@ -120,12 +154,61 @@ export default function PayrollPage() {
                                     <TableCell className="text-right font-bold text-lg text-emerald-600">
                                         Rp {record.total_wages.toLocaleString()}
                                     </TableCell>
+                                    <TableCell className="text-center">
+                                        <Button variant="ghost" size="icon" onClick={() => handleEditClick(record)}>
+                                            <Pencil className="h-4 w-4 text-slate-500 hover:text-slate-900" />
+                                        </Button>
+                                    </TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
                     </Table>
                 </CardContent>
             </Card>
+
+            {/* Edit Profile Dialog */}
+            <Dialog open={!!editingRecord} onOpenChange={(open) => !open && setEditingRecord(null)}>
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>Edit Profil Penggajian</DialogTitle>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                        <div className="space-y-2">
+                            <Label className="text-sm font-medium">Nama Karyawan</Label>
+                            <Input value={editingRecord?.full_name || ''} disabled className="bg-slate-50" />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="daily-salary" className="text-sm font-medium">Gaji Harian (Rp)</Label>
+                            <Input
+                                id="daily-salary"
+                                type="number"
+                                value={editData.dailySalary}
+                                onChange={(e) => setEditData({ ...editData, dailySalary: Number(e.target.value) })}
+                                placeholder="Contoh: 150000"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="account-no" className="text-sm font-medium">Nomer Rekening</Label>
+                            <Input
+                                id="account-no"
+                                type="text"
+                                value={editData.accountNo}
+                                onChange={(e) => setEditData({ ...editData, accountNo: e.target.value })}
+                                placeholder="Contoh: 1234567890"
+                            />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setEditingRecord(null)} disabled={editLoading}>
+                            Batal
+                        </Button>
+                        <Button onClick={handleSaveProfile} disabled={editLoading}>
+                            {editLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Simpan Perubahan
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     )
 }

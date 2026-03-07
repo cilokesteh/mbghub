@@ -118,3 +118,28 @@ export async function getPayrollForBranch(startDate?: string, endDate?: string) 
         return { error: error.message || "Failed to fetch payroll data", success: false }
     }
 }
+
+export async function upsertEmployeeProfile(profileId: string, dailySalary: number, accountNo: string | null) {
+    const supabase = await createClient()
+
+    try {
+        const { error } = await supabase
+            .from('employee_profiles')
+            .upsert(
+                {
+                    profile_id: profileId,
+                    daily_salary: dailySalary,
+                    account_no: accountNo,
+                    updated_at: new Date().toISOString()
+                },
+                { onConflict: 'profile_id' }
+            )
+
+        if (error) throw error
+
+        return { success: true }
+    } catch (error: any) {
+        console.error("Error upserting employee profile:", error)
+        return { error: error.message || "Failed to update employee profile", success: false }
+    }
+}
