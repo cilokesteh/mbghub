@@ -17,6 +17,7 @@ import {
   LogOut,
   ChevronLeft,
   Menu,
+  X,
   Users,
   Box,
   School,
@@ -120,14 +121,16 @@ export function Sidebar({ user, supplierId, branchRole }: SidebarProps) {
   return (
     <>
       {/* Mobile menu button */}
-      <Button
-        variant="ghost"
-        size="icon"
-        className="fixed left-4 top-4 z-50 lg:hidden"
-        onClick={() => setMobileOpen(!mobileOpen)}
-      >
-        <Menu className="h-5 w-5" />
-      </Button>
+      {!mobileOpen && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="fixed left-4 top-4 z-50 lg:hidden"
+          onClick={() => setMobileOpen(true)}
+        >
+          <Menu className="h-5 w-5" />
+        </Button>
+      )}
 
       {/* Sidebar */}
       <aside
@@ -141,20 +144,30 @@ export function Sidebar({ user, supplierId, branchRole }: SidebarProps) {
       >
         {/* Logo */}
         <div className="flex h-16 items-center justify-between px-4 border-b border-sidebar-border">
-          <Link href="/dashboard" className="flex flex-col gap-1 items-start py-2">
+          <Link href="#" className="flex flex-col gap-1 items-start py-2" onClick={() => setMobileOpen(false)}>
             <div className="flex items-center gap-2">
               <Image src="/logo.png" alt="Agro Jabar" width={10} height={10} className="h-7 w-7 text-primary" />
               <span className={cn("text-lg font-bold text-sidebar-foreground", collapsed && "lg:hidden")}>MBGHub</span>
             </div>
           </Link>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hidden lg:flex text-sidebar-foreground hover:bg-sidebar-border"
-            onClick={() => setCollapsed(!collapsed)}
-          >
-            <ChevronLeft className={cn("h-4 w-4 transition-transform", collapsed && "rotate-180")} />
-          </Button>
+          <div className="flex items-center">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hidden lg:flex text-sidebar-foreground hover:bg-sidebar-border"
+              onClick={() => setCollapsed(!collapsed)}
+            >
+              <ChevronLeft className={cn("h-4 w-4 transition-transform", collapsed && "rotate-180")} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden text-sidebar-foreground hover:bg-sidebar-border"
+              onClick={() => setMobileOpen(false)}
+            >
+              <X className="h-5 w-5" />
+            </Button>
+          </div>
         </div>
 
         {/* Navigation */}
