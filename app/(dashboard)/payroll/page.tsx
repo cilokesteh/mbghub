@@ -5,7 +5,32 @@ import { getPayrollForBranch, PayrollRecord } from "@/app/(dashboard)/payroll/ac
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Loader2, Calendar } from "lucide-react"
+import { Loader2, Calendar, User } from "lucide-react"
+
+// Simple helper to format role text
+const ROLE_MAPPINGS: Record<string, string> = {
+    owner: "Pemilik",
+    manager: "Manajer",
+    staff: "Staf",
+    driver: "Supir",
+    field_assistant: "Asisten Lapangan",
+    preparation_coordinator: "Koordinator Persiapan",
+    preparation: "Persiapan",
+    processing_coordinator: "Koordinator Pemrosesan",
+    processing: "Pemrosesan",
+    packing_coordinator: "Koordinator Pengemasan",
+    packing: "Pengemasan",
+    distribution_coordinator: "Koordinator Distribusi",
+    distribution: "Distribusi",
+    washing_coordinator: "Koordinator Pencucian",
+    washing: "Pencucian",
+    cleaning_service: "Kebersihan",
+    security: "Satpam"
+}
+
+const formatRole = (role: string) => {
+    return ROLE_MAPPINGS[role] || role.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+}
 
 export default function PayrollPage() {
     const [payrollData, setPayrollData] = useState<PayrollRecord[]>([])
@@ -46,6 +71,7 @@ export default function PayrollPage() {
                         <TableHeader>
                             <TableRow className="bg-slate-50 dark:bg-slate-900 border-none">
                                 <TableHead>Nama Karyawan</TableHead>
+                                <TableHead>Jabatan</TableHead>
                                 <TableHead className="text-right">Gaji Harian</TableHead>
                                 <TableHead className="text-center">Hari Kerja</TableHead>
                                 <TableHead className="text-center">Total Jam</TableHead>
@@ -56,7 +82,7 @@ export default function PayrollPage() {
                         <TableBody>
                             {payrollData.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={6} className="text-center text-slate-500 py-8">
+                                    <TableCell colSpan={7} className="text-center text-slate-500 py-8">
                                         Tidak ada data gaji yang tersedia untuk periode ini.
                                     </TableCell>
                                 </TableRow>
@@ -64,6 +90,7 @@ export default function PayrollPage() {
                             {payrollData.map((record) => (
                                 <TableRow key={record.profile_id} className="hover:bg-slate-50/50">
                                     <TableCell className="font-medium text-slate-700">{record.full_name}</TableCell>
+                                    <TableCell className="font-medium text-slate-700">{formatRole(record.role)}</TableCell>
                                     <TableCell className="text-right text-slate-500 font-mono">
                                         Rp {record.daily_salary.toLocaleString()}
                                     </TableCell>

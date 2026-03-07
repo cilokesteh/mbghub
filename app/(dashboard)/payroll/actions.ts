@@ -12,6 +12,7 @@ export type PayrollRecord = {
     average_daily_hours: number
     underwork_flag: boolean
     overwork_flag: boolean
+    role: string
 }
 
 export async function getPayrollForBranch(startDate?: string, endDate?: string) {
@@ -44,11 +45,11 @@ export async function getPayrollForBranch(startDate?: string, endDate?: string) 
         const { data: profilesData, error: profilesError } = await supabase
             .from('profiles')
             .select(`
-        id,
-        full_name,
-        branch_users!inner(branch_id),
-        employee_profiles(daily_salary)
-      `)
+                id,
+                full_name,
+                branch_users!inner(branch_id, role),
+                employee_profiles(daily_salary)
+            `)
             .eq('branch_users.branch_id', branchId)
 
         if (profilesError) throw profilesError
@@ -90,6 +91,10 @@ export async function getPayrollForBranch(startDate?: string, endDate?: string) 
             const underworkFlag = daysWorked > 0 && averageDailyHours < 8
             const overworkFlag = averageDailyHours > 8
 
+            // Assume each user has exactly 1 branch_users matching this branch
+            const branchUserRoles = Array.isArray(profile.branch_users) ? profile.branch_users : [profile.branch_users];
+            const role = branchUserRoles[0]?.role || 'Staff'
+
             return {
                 profile_id: profile.id,
                 full_name: profile.full_name || 'Unknown',
@@ -99,7 +104,8 @@ export async function getPayrollForBranch(startDate?: string, endDate?: string) 
                 days_worked: daysWorked,
                 average_daily_hours: Number(averageDailyHours.toFixed(2)),
                 underwork_flag: underworkFlag,
-                overwork_flag: overworkFlag
+                overwork_flag: overworkFlag,
+                role: String(role)
             }
         })
 
