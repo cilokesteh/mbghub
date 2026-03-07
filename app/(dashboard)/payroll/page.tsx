@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, use } from "react"
 import { upsertEmployeeProfile, getPayrollForBranch, PayrollRecord } from "@/app/(dashboard)/payroll/actions"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table"
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
+import { Pagination } from "@/components/ui/pagination"
 import { Loader2, Calendar, User, Pencil } from "lucide-react"
 
 // Simple helper to format role text
@@ -36,8 +37,17 @@ const formatRole = (role: string) => {
     return ROLE_MAPPINGS[role] || role.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
 }
 
-export default function PayrollPage() {
+export default function PayrollPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ page?: string }>
+}) {
+    const resolvedParams = use(searchParams)
+    const page = Math.max(1, Number(resolvedParams?.page) || 1)
+    const limit = 10
+
     const [payrollData, setPayrollData] = useState<PayrollRecord[]>([])
+    const [totalCount, setTotalCount] = useState(0)
     const [loading, setLoading] = useState(true)
     const [editingRecord, setEditingRecord] = useState<PayrollRecord | null>(null)
     const [editLoading, setEditLoading] = useState(false)
@@ -45,16 +55,19 @@ export default function PayrollPage() {
 
     const fetchPayroll = async () => {
         setLoading(true)
-        const res = await getPayrollForBranch()
+        const res = await getPayrollForBranch(page, limit)
         if (res.success && res.data) {
             setPayrollData(res.data)
+            setTotalCount(res.count || 0)
         }
         setLoading(false)
     }
 
     useEffect(() => {
         fetchPayroll();
-    }, [])
+    }, [page])
+
+    const totalPages = totalCount ? Math.ceil(totalCount / limit) : 1
 
     const handleEditClick = (record: PayrollRecord) => {
         setEditingRecord(record)
@@ -163,6 +176,11 @@ export default function PayrollPage() {
                             ))}
                         </TableBody>
                     </Table>
+                    {totalPages > 1 && (
+                        <div className="mt-4">
+                            <Pagination currentPage={page} totalPages={totalPages} baseUrl="/payroll" />
+                        </div>
+                    )}
                 </CardContent>
             </Card>
 

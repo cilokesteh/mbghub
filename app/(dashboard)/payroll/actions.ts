@@ -16,7 +16,7 @@ export type PayrollRecord = {
     role: string
 }
 
-export async function getPayrollForBranch(startDate?: string, endDate?: string) {
+export async function getPayrollForBranch(page: number = 1, limit: number = 10, startDate?: string, endDate?: string) {
     const supabase = await createClient()
 
     try {
@@ -42,16 +42,21 @@ export async function getPayrollForBranch(startDate?: string, endDate?: string) 
         const start = startDate || new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0]
         const end = endDate || new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0]
 
+        // Calculate pagination range
+        const from = (page - 1) * limit
+        const to = from + limit - 1
+
         // Fetch branch employees and their salaries
-        const { data: profilesData, error: profilesError } = await supabase
+        const { data: profilesData, error: profilesError, count } = await supabase
             .from('profiles')
             .select(`
                 id,
                 full_name,
                 branch_users!inner(branch_id, role),
                 employee_profiles(daily_salary, account_no)
-            `)
+            `, { count: 'exact' })
             .eq('branch_users.branch_id', branchId)
+            .range(from, to)
 
         if (profilesError) throw profilesError
 
@@ -111,7 +116,7 @@ export async function getPayrollForBranch(startDate?: string, endDate?: string) 
             }
         })
 
-        return { success: true, data: payrollData }
+        return { success: true, data: payrollData, count }
 
     } catch (error: any) {
         console.error("Error fetching payroll:", error)
