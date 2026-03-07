@@ -11,24 +11,17 @@ export default function PayrollPage() {
     const [payrollData, setPayrollData] = useState<PayrollRecord[]>([])
     const [loading, setLoading] = useState(true)
 
-    // Example branch ID - usually determined by auth context
-    // In a real app this would use the user's branch ID from context or auth session.
-    const [branchId, setBranchId] = useState<string | null>(null) // Will populate in useEffect
-
     useEffect(() => {
-        // In actual implementation, we'd fetch the current user's branch ID.
-        // For demo purposes, we call the API and let backend derive it if no ID passed (or we mock it).
         const fetchPayroll = async () => {
-            const res = await getPayrollForBranch(branchId!) // Will fail if RLS isn't matched nicely, adapt as necessary.
+            const res = await getPayrollForBranch()
             if (res.success && res.data) {
                 setPayrollData(res.data)
             }
             setLoading(false)
         }
 
-        // Replace with auth hook call to grab explicit branchID before fetch.
         fetchPayroll();
-    }, [branchId])
+    }, [])
 
     if (loading) {
         return <div className="p-8 flex justify-center"><Loader2 className="animate-spin text-slate-400 w-10 h-10" /></div>

@@ -14,14 +14,26 @@ export type PayrollRecord = {
     overwork_flag: boolean
 }
 
-export async function getPayrollForBranch(branchId: string, startDate?: string, endDate?: string) {
+export async function getPayrollForBranch(startDate?: string, endDate?: string) {
     const supabase = await createClient()
 
     try {
         const { data: { user }, error: authError } = await supabase.auth.getUser()
         if (authError || !user) {
-            return { error: "Non autorisé", success: false }
+            return { error: "Unauthorized", success: false }
         }
+
+        const { data: branchUser, error: branchUserError } = await supabase
+            .from('branch_users')
+            .select('branch_id')
+            .eq('user_id', user.id)
+            .single()
+
+        if (branchUserError || !branchUser?.branch_id) {
+            return { error: "User is not associated with a branch", success: false }
+        }
+
+        const branchId = branchUser.branch_id
 
         // Default to current month if dates not provided
         const now = new Date()
