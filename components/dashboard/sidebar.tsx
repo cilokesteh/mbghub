@@ -38,6 +38,7 @@ import type { Profile } from "@/lib/types/database"
 interface SidebarProps {
   user: Profile | null
   supplierId?: string | null
+  branchRole?: string | null
 }
 
 const navigation = [
@@ -67,7 +68,7 @@ const adminNavigation = [
   { name: "Pengguna", href: "/users", icon: Users },
 ]
 
-export function Sidebar({ user, supplierId }: SidebarProps) {
+export function Sidebar({ user, supplierId, branchRole }: SidebarProps) {
   const pathname = usePathname()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -101,9 +102,15 @@ export function Sidebar({ user, supplierId }: SidebarProps) {
       ["/dashboard", "/confirmations", "/staff", "/attendances", "/students"].includes(item.href),
     )
   } else if (isBranch) {
-    filteredNavigation = navigation.filter((item) =>
-      ["/dashboard", "/schools", "/products", "/recipes", "/menus", "/vehicles", "/assets", "/requests", "/orders", "/deliveries", "/stock-opname", "/staff", "/attendances", "/payroll"].includes(item.href),
-    )
+    if (branchRole && branchRole !== "owner") {
+      filteredNavigation = navigation.filter((item) =>
+        ["/attendances"].includes(item.href)
+      )
+    } else {
+      filteredNavigation = navigation.filter((item) =>
+        ["/dashboard", "/schools", "/products", "/recipes", "/menus", "/vehicles", "/assets", "/requests", "/orders", "/deliveries", "/stock-opname", "/staff", "/attendances", "/payroll"].includes(item.href),
+      )
+    }
   } else if (isCentralSupervisor || isRegionalSupervisor) {
     filteredNavigation = navigation.filter((item) =>
       ["/dashboard", "/organizations", "/branches", "/schools", "/suppliers", "/menus", "/assets", "/deliveries", "/stock-opname", "/analytics", "/payroll", "/students"].includes(item.href),

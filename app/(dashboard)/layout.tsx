@@ -35,6 +35,8 @@ export default async function DashboardLayout({
 
   // Fetch supplier_id if user is a supplier
   let supplierId: string | null = null
+  let branchRole: string | null = null
+
   if (profile?.role === "supplier") {
     const { data: supplierUser } = await supabase
       .from("supplier_users")
@@ -45,11 +47,21 @@ export default async function DashboardLayout({
     if (supplierUser) {
       supplierId = supplierUser.supplier_id
     }
+  } else if (profile?.role === "branch") {
+    const { data: branchUser } = await supabase
+      .from("branch_users")
+      .select("role")
+      .eq("user_id", user.id)
+      .single()
+
+    if (branchUser) {
+      branchRole = branchUser.role
+    }
   }
 
   return (
     <div className="min-h-screen bg-background">
-      <Sidebar user={profile as Profile | null} supplierId={supplierId} />
+      <Sidebar user={profile as Profile | null} supplierId={supplierId} branchRole={branchRole} />
       <div className="lg:pl-64">
         <Header user={profile as Profile | null} notifications={notifications || []} />
         <main className="p-6">{children}</main>

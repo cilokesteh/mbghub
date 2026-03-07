@@ -48,11 +48,14 @@ export async function getDashboardData(): Promise<DashboardDataResult> {
     } else if (profile?.role === "branch") {
         const { data: branchUser } = await supabase
             .from("branch_users")
-            .select("branch_id")
+            .select("branch_id, role")
             .eq("user_id", user.id)
             .single()
 
         if (branchUser) {
+            if (branchUser.role !== "owner") {
+                return { redirectPath: "/attendances" }
+            }
             return { redirectPath: `/branches/${branchUser.branch_id}` }
         } else {
             return { redirectPath: "/branches/new" }
