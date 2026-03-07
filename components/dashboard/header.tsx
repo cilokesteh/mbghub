@@ -25,15 +25,9 @@ export function Header({ user, notifications = [] }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background px-6">
-      {/* Search */}
+      {/* Left Panel */}
       <div className="flex-1 max-w-md">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            placeholder="Cari pemasok, pesanan, produk..."
-            className="pl-10 bg-muted border-0"
-          />
         </div>
       </div>
 
