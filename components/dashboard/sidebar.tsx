@@ -132,6 +132,14 @@ export function Sidebar({ user, supplierId, branchRole }: SidebarProps) {
         </Button>
       )}
 
+      {/* Mobile overlay */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
       <aside
         className={cn(
