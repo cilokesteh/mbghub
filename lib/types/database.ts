@@ -115,6 +115,7 @@ export type AssetTransactionType =
 export interface EmployeeProfile {
   profile_id: string
   daily_salary: number
+  account_no: string | null
   created_at: string
   updated_at: string
   profile?: Profile

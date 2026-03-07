@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server"
 export type PayrollRecord = {
     profile_id: string
     full_name: string
+    account_no: string | null
     daily_salary: number
     total_work_hours: number
     total_wages: number
@@ -48,7 +49,7 @@ export async function getPayrollForBranch(startDate?: string, endDate?: string) 
                 id,
                 full_name,
                 branch_users!inner(branch_id, role),
-                employee_profiles(daily_salary)
+                employee_profiles(daily_salary, account_no)
             `)
             .eq('branch_users.branch_id', branchId)
 
@@ -98,6 +99,7 @@ export async function getPayrollForBranch(startDate?: string, endDate?: string) 
             return {
                 profile_id: profile.id,
                 full_name: profile.full_name || 'Unknown',
+                account_no: empProfile?.account_no || null,
                 daily_salary: dailySalary,
                 total_work_hours: Number(totalWorkHours.toFixed(2)),
                 total_wages: Number(totalWages.toFixed(2)),

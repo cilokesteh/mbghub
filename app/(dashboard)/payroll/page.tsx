@@ -72,6 +72,7 @@ export default function PayrollPage() {
                             <TableRow className="bg-slate-50 dark:bg-slate-900 border-none">
                                 <TableHead>Nama Karyawan</TableHead>
                                 <TableHead>Jabatan</TableHead>
+                                <TableHead>Nomer Rekening</TableHead>
                                 <TableHead className="text-right">Gaji Harian</TableHead>
                                 <TableHead className="text-center">Hari Kerja</TableHead>
                                 <TableHead className="text-center">Total Jam</TableHead>
@@ -82,7 +83,7 @@ export default function PayrollPage() {
                         <TableBody>
                             {payrollData.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="text-center text-slate-500 py-8">
+                                    <TableCell colSpan={8} className="text-center text-slate-500 py-8">
                                         Tidak ada data gaji yang tersedia untuk periode ini.
                                     </TableCell>
                                 </TableRow>
@@ -91,6 +92,7 @@ export default function PayrollPage() {
                                 <TableRow key={record.profile_id} className="hover:bg-slate-50/50">
                                     <TableCell className="font-medium text-slate-700">{record.full_name}</TableCell>
                                     <TableCell className="font-medium text-slate-700">{formatRole(record.role)}</TableCell>
+                                    <TableCell className="text-slate-600 font-mono text-sm">{record.account_no || '-'}</TableCell>
                                     <TableCell className="text-right text-slate-500 font-mono">
                                         Rp {record.daily_salary.toLocaleString()}
                                     </TableCell>

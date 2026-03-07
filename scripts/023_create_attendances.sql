@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS public.attendances (
 CREATE TABLE IF NOT EXISTS public.employee_profiles (
   profile_id UUID PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE,
   daily_salary NUMERIC NOT NULL DEFAULT 0,
+  account_no TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
