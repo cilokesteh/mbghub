@@ -45,7 +45,7 @@ export default function MapPicker({ center, zoom = 13, onLocationSelect }: MapPi
     // We use a key to force re-render if needed, but flyTo in MapUpdater handles updates better
 
     return (
-        <div className="relative h-[300px] w-full rounded-md overflow-hidden border">
+        <div className="relative z-0 h-[300px] w-full rounded-md overflow-hidden border">
             <MapContainer
                 center={[center.lat, center.lng]}
                 zoom={zoom}
