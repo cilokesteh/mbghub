@@ -28,7 +28,7 @@ export async function signUp(formData: FormData) {
         email,
         password,
         options: {
-            emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `https://motion-supplylink.vercel.app/dashboard`,
+            emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || "https://mbghub.cilokesteh.workers.dev"}/auth/callback?next=/dashboard`,
             data: {
                 full_name: fullName,
                 role: role,
