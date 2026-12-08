@@ -27,11 +27,12 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
-import { Search, Trash2, Users, Shield, Building2, Truck, School, NotebookPen, Landmark, Loader2, Edit, UserPlus, Link as LinkIcon, UserCheck, AlertCircle, FileText } from "lucide-react"
-import { getUsers, getUserStats, updateUser, deleteUser, getLinkableEntities, linkUserToEntity } from "./actions"
+import { Search, Trash2, Users, Shield, Building2, Truck, School, NotebookPen, Landmark, Loader2, Edit, UserPlus, Link as LinkIcon, UserCheck, AlertCircle, FileText, CreditCard } from "lucide-react"
+import { getUsers, getUserStats, updateUser, deleteUser, getLinkableEntities, linkUserToEntity, setUserPlan } from "./actions"
 import { Switch } from "@/components/ui/switch"
 import { Pagination } from "@/components/ui/pagination"
 import { CreateUserDialog } from "./components/create-user-dialog"
+import { PlanBadge } from "./components/plan-badge"
 
 interface User {
   id: string
@@ -43,6 +44,8 @@ interface User {
   is_active: boolean
   is_linked: boolean
   created_at: string
+  plan?: string | null
+  trial_ends_at?: string | null
 }
 
 const roles = [
@@ -87,6 +90,13 @@ export default function UsersPage({
 
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(false)
+
+  // Plan / trial management
+  const [isPlanDialogOpen, setIsPlanDialogOpen] = useState(false)
+  const [planUser, setPlanUser] = useState<User | null>(null)
+  const [planChoice, setPlanChoice] = useState<string>("trial")
+  const [extendDays, setExtendDays] = useState<number>(14)
+  const [planLoading, setPlanLoading] = useState(false)
 
   // Form state
   const [formData, setFormData] = useState({
@@ -198,6 +208,28 @@ export default function UsersPage({
     }
 
     setLoading(false)
+  }
+
+  const handleOpenPlanDialog = (user: User) => {
+    setPlanUser(user)
+    setPlanChoice(user.plan || "trial")
+    setExtendDays(14)
+    setIsPlanDialogOpen(true)
+  }
+
+  const handleSavePlan = async () => {
+    if (!planUser) return
+    setPlanLoading(true)
+    const res = await setUserPlan(planUser.id, planChoice as "trial" | "active" | "expired" | "suspended", planChoice === "trial" ? extendDays : undefined)
+    if (res?.success) {
+      const { users } = await getUsers(page, limit)
+      if (users) setUsers(users as User[])
+      setIsPlanDialogOpen(false)
+      setPlanUser(null)
+    } else {
+      alert(res?.error || "Gagal mengubah paket pengguna")
+    }
+    setPlanLoading(false)
   }
 
   const handleCreateUserSuccess = async () => {
@@ -359,6 +391,7 @@ export default function UsersPage({
                   <TableHead>Telepon</TableHead>
                   <TableHead>Bergabung</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Paket</TableHead>
                   <TableHead>Terhubung</TableHead>
                   <TableHead>Aksi</TableHead>
                 </TableRow>
@@ -388,6 +421,9 @@ export default function UsersPage({
                       </Badge>
                     </TableCell>
                     <TableCell>
+                      <PlanBadge plan={user.plan} trialEndsAt={user.trial_ends_at} />
+                    </TableCell>
+                    <TableCell>
                       <Badge variant={user.is_linked ? "default" : "outline"} className={user.is_linked ? "bg-blue-600 hover:bg-blue-600" : ""}>
                         {user.is_linked ? "Ya" : "Tidak"}
                       </Badge>
@@ -401,6 +437,11 @@ export default function UsersPage({
                       {currentUserRole === "admin" && !user.is_linked && (
                         <Button variant="ghost" size="sm" title="Ubah" onClick={() => handleEditClick(user)} className="cursor-pointer">
                           <Edit className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {currentUserRole === "admin" && (
+                        <Button variant="ghost" size="sm" title="Kelola Paket" onClick={() => handleOpenPlanDialog(user)} className="text-amber-600 hover:text-amber-700 cursor-pointer">
+                          <CreditCard className="h-4 w-4" />
                         </Button>
                       )}
                       {currentUserRole === "admin" && (
@@ -492,6 +533,55 @@ export default function UsersPage({
               ) : (
                 "Simpan Perubahan"
               )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Plan / trial dialog */}
+      <Dialog open={isPlanDialogOpen} onOpenChange={setIsPlanDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Kelola Paket</DialogTitle>
+            <DialogDescription>
+              Atur langganan untuk <span className="font-semibold">{planUser?.full_name || planUser?.email}</span>
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Paket</Label>
+              <Select value={planChoice} onValueChange={setPlanChoice}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Pilih paket" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="trial">Uji Coba (Trial)</SelectItem>
+                  <SelectItem value="active">Aktif (Berbayar)</SelectItem>
+                  <SelectItem value="expired">Kedaluwarsa</SelectItem>
+                  <SelectItem value="suspended">Ditangguhkan</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {planChoice === "trial" && (
+              <div className="space-y-2">
+                <Label htmlFor="extendDays">Perpanjang (hari ke depan)</Label>
+                <Input
+                  id="extendDays"
+                  type="number"
+                  min={1}
+                  value={extendDays}
+                  onChange={(e) => setExtendDays(Number(e.target.value) || 14)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Trial berakhir: {planUser?.trial_ends_at ? new Date(planUser.trial_ends_at).toLocaleDateString() : "-"}
+                </p>
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsPlanDialogOpen(false)}>Batal</Button>
+            <Button onClick={handleSavePlan} disabled={planLoading}>
+              {planLoading ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" />Menyimpan...</>) : "Simpan"}
             </Button>
           </DialogFooter>
         </DialogContent>

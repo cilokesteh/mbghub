@@ -14,8 +14,8 @@ export default function LandingPage() {
           <div className="flex h-14 items-center justify-between">
             <div className="flex flex-col items-start">
               <div className="flex items-center gap-2">
-                <Image src="/logo.png" alt="Agro Jabar" width={10} height={10} className="h-7 w-7 text-primary" />
-                <span className="text-xl font-bold text-foreground">MBGHub</span>
+                <Image src="/logo-dn.svg" alt="Dapur Nusantara" width={48} height={48} className="h-7 w-7" />
+                <span className="text-xl font-extrabold tracking-tight text-foreground">Dapur<span className="text-accent">Nusantara</span></span>
               </div>
             </div>
             <div className="flex items-center gap-4">
@@ -120,7 +120,7 @@ export default function LandingPage() {
             Siap Mengubah Rantai Pasok Anda?
           </h2>
           <p className="mt-4 text-lg text-primary-foreground/80">
-            Bergabunglah dengan ratusan grup restoran yang sudah menggunakan MBGHub
+            Bergabunglah dengan ratusan SPPG yang sudah menggunakan Dapur Nusantara
           </p>
           <div className="mt-8">
             <Link href="/auth/login">
@@ -138,11 +138,11 @@ export default function LandingPage() {
           <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
             <div className="flex flex-col items-start gap-2">
               <div className="flex items-center gap-2">
-                <Image src="/logo.png" alt="Agro Jabar" width={10} height={10} className="h-7 w-7 text-primary" />
-                <span className="font-semibold text-foreground">MBGHub</span>
+                <Image src="/logo-dn.svg" alt="Dapur Nusantara" width={48} height={48} className="h-7 w-7" />
+                <span className="font-extrabold tracking-tight text-foreground">Dapur<span className="text-accent">Nusantara</span></span>
               </div>
             </div>
-            <p className="text-sm text-muted-foreground">© 2026 MBGHub. Hak cipta dilindungi undang-undang.</p>
+            <p className="text-sm text-muted-foreground">© 2026 Dapur Nusantara. Hak cipta dilindungi undang-undang.</p>
           </div>
         </div>
       </footer>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-label="Dapur Nusantara">
+  <defs>
+    <linearGradient id="dn-grad" x1="4" y1="44" x2="44" y2="4" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#F97316"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#dn-grad)"/>
+  <!-- bowl -->
+  <path d="M13 30.5a11 11 0 0 0 22 0H13Z" fill="#fff"/>
+  <!-- steam / leaf trio -->
+  <path d="M24 26c0-4.6 2.4-8.4 6.6-10.2-.4 5-2.6 8.6-6.6 10.2Z" fill="#fff" opacity=".95"/>
+  <path d="M24 26c0-3.6-1.9-6.6-5.2-8-.1 3.9 1.6 6.8 5.2 8Z" fill="#fff" opacity=".8"/>
+  <path d="M24 26v-9.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

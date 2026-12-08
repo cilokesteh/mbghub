@@ -18,13 +18,24 @@ import type { Profile, Notification } from "@/lib/types/database"
 interface HeaderProps {
   user: Profile | null
   notifications?: Notification[]
+  trialDaysLeft?: number | null
+  plan?: string | null
 }
 
-export function Header({ user, notifications = [] }: HeaderProps) {
+export function Header({ user, notifications = [], trialDaysLeft = null, plan = null }: HeaderProps) {
   const unreadCount = notifications.filter((n) => !n.is_read).length
+  const showTrial = plan === "trial" && trialDaysLeft !== null
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background px-6">
+      {showTrial && (
+        <div className="hidden md:flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
+          <span>Uji coba gratis</span>
+          <span className="font-bold">
+            {trialDaysLeft! > 0 ? `${trialDaysLeft} hari tersisa` : "berakhir hari ini"}
+          </span>
+        </div>
+      )}
       {/* Left Panel */}
       <div className="flex-1 max-w-md">
         <div className="relative">

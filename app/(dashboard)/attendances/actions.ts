@@ -4,6 +4,35 @@ import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 import { AttendanceStatus } from "@/lib/types/database"
 
+const ATTENDANCE_BUCKET = "attendance"
+
+// Upload a base64 data URL to Supabase Storage and return its object path.
+// Returns null (and falls back to inline storage) if the upload fails.
+async function uploadAttendancePhoto(
+    supabase: Awaited<ReturnType<typeof createClient>>,
+    userId: string,
+    kind: "in" | "out",
+    photoBase64: string
+): Promise<string | null> {
+    const match = /^data:(image\/[a-z+]+);base64,(.+)$/i.exec(photoBase64 || "")
+    if (!match) return null
+
+    const [, mime, b64] = match
+    const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg"
+    const bytes = Buffer.from(b64, "base64")
+    const path = `${userId}/${new Date().toISOString().slice(0, 10)}-${kind}-${crypto.randomUUID()}.${ext}`
+
+    const { error } = await supabase.storage
+        .from(ATTENDANCE_BUCKET)
+        .upload(path, bytes, { contentType: mime, upsert: false })
+
+    if (error) {
+        console.error("Attendance photo upload failed:", error.message)
+        return null
+    }
+    return `${ATTENDANCE_BUCKET}/${path}`
+}
+
 export async function clockIn(
     photoBase64: string,
     latitude: number,
@@ -29,6 +58,9 @@ export async function clockIn(
         // Use PostGIS geometry ST_GeogFromText
         const point = `POINT(${longitude} ${latitude})`
 
+        // Store the photo in Storage (DB column holds the object path, not the base64 blob).
+        const photoPath = await uploadAttendancePhoto(supabase, user.id, "in", photoBase64)
+
         const { data, error } = await supabase
             .from("attendances")
             .insert({
@@ -36,7 +68,7 @@ export async function clockIn(
                 branch_id: branchId,
                 date: new Date().toISOString().split("T")[0],
                 check_in_location: point,
-                check_in_photo: photoBase64,
+                check_in_photo: photoPath ?? photoBase64,
                 status: "present" as AttendanceStatus,
             })
             .select()
@@ -88,12 +120,14 @@ export async function clockOut(
         // Difference in hours
         const workHours = (checkOutTime - checkInTime) / (1000 * 60 * 60)
 
+        const photoPath = await uploadAttendancePhoto(supabase, user.id, "out", photoBase64)
+
         const { data, error } = await supabase
             .from("attendances")
             .update({
                 check_out_time: new Date().toISOString(),
                 check_out_location: point,
-                check_out_photo: photoBase64,
+                check_out_photo: photoPath ?? photoBase64,
                 work_hours: workHours.toFixed(2)
             })
             .eq("id", attendanceId)

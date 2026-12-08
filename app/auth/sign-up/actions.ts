@@ -14,6 +14,16 @@ export async function signUp(formData: FormData) {
         return { error: "Kata sandi harus minimal 6 karakter" }
     }
 
+    // Rate limit signups per email (5 per hour by default).
+    const { data: allowed, error: rateError } = await supabase.rpc("check_signup_rate_limit", {
+        p_identifier: `signup:${email?.toLowerCase() ?? "unknown"}`,
+    })
+    if (rateError) {
+        console.error("Signup rate limit check failed:", rateError.message)
+    } else if (allowed === false) {
+        return { error: "Terlalu banyak percobaan pendaftaran. Coba lagi nanti." }
+    }
+
     const { error } = await supabase.auth.signUp({
         email,
         password,

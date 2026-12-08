@@ -49,16 +49,14 @@ export default function SignUpPage() {
         <div className="flex flex-col gap-6">
           {/* Logo */}
           <div className="flex flex-col items-center justify-center gap-2 mb-4">
-            <div className="flex items-center gap-2">
-              <Image src="/logo.png" alt="Agro Jabar" width={10} height={10} className="h-7 w-7 text-primary" />
-              <span className="text-2xl font-bold text-foreground">MBGHub</span>
-            </div>
+            <Image src="/logo-dn.svg" alt="Dapur Nusantara" width={48} height={48} className="h-12 w-12" />
+            <span className="text-2xl font-extrabold tracking-tight text-foreground">Dapur<span className="text-accent">Nusantara</span></span>
           </div>
 
           <Card className="border-border bg-card">
             <CardHeader className="text-center">
               <CardTitle className="text-2xl text-foreground">Membuat Akun</CardTitle>
-              <CardDescription className="text-muted-foreground">Mulai dengan MBGHub hari ini</CardDescription>
+              <CardDescription className="text-muted-foreground">Mulai dengan Dapur Nusantara hari ini</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSignUp}>
@@ -99,6 +97,12 @@ export default function SignUpPage() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="supplier">Pemasok</SelectItem>
+                        <SelectItem value="branch">Cabang (SPPG)</SelectItem>
+                        <SelectItem value="organization">Yayasan</SelectItem>
+                        <SelectItem value="school">Sekolah</SelectItem>
+                        <SelectItem value="central_supervisor">Supervisor Pusat</SelectItem>
+                        <SelectItem value="regional_supervisor">Supervisor Regional</SelectItem>
+                        <SelectItem value="admin">Admin</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

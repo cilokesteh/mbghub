@@ -1,17 +1,17 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster as SonnerToaster } from "@/components/ui/sonner"
 import { Toaster } from "@/components/ui/toaster"
 import "./globals.css"
 
-const _geist = Geist({ subsets: ["latin"] })
-const _geistMono = Geist_Mono({ subsets: ["latin"] })
+const _sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" })
+const _mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" })
 
 export const metadata: Metadata = {
-  title: "MBGHub - Supplier Management",
+  title: "Dapur Nusantara - Platform Operasional SPPG",
   description: "Platform manajemen dan rekomendasi pemasok sadar lokasi untuk grup restoran",
   generator: "v0.app",
   icons: {
@@ -46,7 +46,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
-      <body className="font-sans antialiased">
+      <body className={`${_sans.variable} ${_mono.variable} font-sans antialiased`}>
         <ThemeProvider defaultTheme="system" storageKey="supplylink-theme">
           {children}
           <Toaster />

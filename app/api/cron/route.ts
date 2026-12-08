@@ -21,7 +21,16 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: error.message }, { status: 500 });
         }
 
-        return NextResponse.json({ success: true });
+        // Retention: move attendances older than 12 months into the archive.
+        const { data: archived, error: archiveError } = await supabase.rpc("archive_old_attendances", {
+            p_retention_months: 12,
+        });
+        if (archiveError) {
+            console.error("Error archiving attendances:", archiveError);
+            return NextResponse.json({ error: archiveError.message }, { status: 500 });
+        }
+
+        return NextResponse.json({ success: true, archived_attendances: archived ?? 0 });
     } catch (err: any) {
         console.error("Unexpected error expire requests:", err);
         return NextResponse.json(

@@ -8,3 +8,6 @@
 /tsconfig.tsbuildinfo
 /supabase
 /.env.local
+.dev-vars/
+.open-next/
+.wrangler/

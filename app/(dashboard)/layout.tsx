@@ -25,6 +25,14 @@ export default async function DashboardLayout({
   // Fetch user profile
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single()
 
+  // Trial / subscription gate (admins are never gated)
+  const trialEnds = profile?.trial_ends_at ? new Date(profile.trial_ends_at) : null
+  const trialExpired = trialEnds !== null && trialEnds.getTime() < Date.now()
+  if (profile?.role !== "admin" && (profile?.plan === "suspended" || profile?.plan === "expired" || trialExpired)) {
+    redirect("/trial-expired")
+  }
+  const trialDaysLeft = trialEnds ? Math.ceil((trialEnds.getTime() - Date.now()) / 86_400_000) : null
+
   // Fetch notifications
   const { data: notifications } = await supabase
     .from("notifications")
@@ -63,7 +71,7 @@ export default async function DashboardLayout({
     <div className="min-h-screen bg-background">
       <Sidebar user={profile as Profile | null} supplierId={supplierId} branchRole={branchRole} />
       <div className="lg:pl-64">
-        <Header user={profile as Profile | null} notifications={notifications || []} />
+        <Header user={profile as Profile | null} notifications={notifications || []} trialDaysLeft={trialDaysLeft} plan={profile?.plan ?? null} />
         <main className="p-6">{children}</main>
       </div>
       <MobileAlert />

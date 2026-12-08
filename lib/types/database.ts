@@ -150,6 +150,8 @@ export interface Profile {
   avatar_url: string | null
   is_active: boolean
   is_linked: boolean
+  trial_ends_at?: string | null
+  plan?: string | null
   created_at: string
   updated_at: string
   employee_profile?: EmployeeProfile

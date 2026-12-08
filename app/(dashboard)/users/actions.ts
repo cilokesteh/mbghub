@@ -119,6 +119,28 @@ export async function deleteUser(id: string) {
 }
 
 
+export async function setUserPlan(id: string, plan: "trial" | "active" | "expired" | "suspended", extendDays?: number) {
+    const supabase = await createClient()
+
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: "Unauthorized" }
+
+    const { data: adminProfile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (adminProfile?.role !== "admin") return { error: "Permission denied" }
+
+    let trial_ends_at: string | null = null
+    if (plan === "trial") {
+        const base = extendDays && extendDays > 0 ? Date.now() : Date.now()
+        trial_ends_at = new Date(base + (extendDays ?? 14) * 86_400_000).toISOString()
+    }
+
+    const { error } = await supabase.from("profiles").update({ plan, trial_ends_at }).eq("id", id)
+    if (error) return { error: error.message }
+
+    revalidatePath("/users")
+    return { success: true }
+}
+
 export async function createUser(formData: any) {
     const supabase = await createClient()
 
