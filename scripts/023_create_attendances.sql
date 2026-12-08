@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS public.attendances (
 -- Create employee_profiles table
 CREATE TABLE IF NOT EXISTS public.employee_profiles (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  profile_id UUID PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE,
+  profile_id UUID UNIQUE REFERENCES public.profiles(id) ON DELETE CASCADE,
   daily_salary NUMERIC NOT NULL DEFAULT 0,
   account_no TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
