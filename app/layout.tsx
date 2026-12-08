@@ -11,8 +11,8 @@ const _sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta"
 const _mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" })
 
 export const metadata: Metadata = {
-  title: "Dapur Nusantara - Platform Operasional SPPG",
-  description: "Platform manajemen dan rekomendasi pemasok sadar lokasi untuk grup restoran",
+  title: "Portal SPPG - Platform Operasional Satuan Pelayanan Pemenuhan Gizi",
+  description: "Portal operasional SPPG: kelola pemasok, stok dapur, pesanan, dan absensi petugas di seluruh cabang.",
   generator: "v0.app",
   icons: {
     icon: [

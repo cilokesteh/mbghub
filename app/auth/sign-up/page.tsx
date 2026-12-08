@@ -49,14 +49,14 @@ export default function SignUpPage() {
         <div className="flex flex-col gap-6">
           {/* Logo */}
           <div className="flex flex-col items-center justify-center gap-2 mb-4">
-            <Image src="/logo-dn.svg" alt="Dapur Nusantara" width={48} height={48} className="h-12 w-12" />
-            <span className="text-2xl font-extrabold tracking-tight text-foreground">Dapur<span className="text-accent">Nusantara</span></span>
+            <Image src="/logo-sppg.svg" alt="Portal SPPG" width={48} height={48} className="h-12 w-12" />
+            <span className="text-2xl font-extrabold tracking-tight text-foreground">Portal<span className="text-primary">SPPG</span></span>
           </div>
 
           <Card className="border-border bg-card">
             <CardHeader className="text-center">
               <CardTitle className="text-2xl text-foreground">Membuat Akun</CardTitle>
-              <CardDescription className="text-muted-foreground">Mulai dengan Dapur Nusantara hari ini</CardDescription>
+              <CardDescription className="text-muted-foreground">Mulai dengan Portal SPPG hari ini</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSignUp}>

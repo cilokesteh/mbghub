@@ -154,8 +154,8 @@ export function Sidebar({ user, supplierId, branchRole }: SidebarProps) {
         <div className="flex h-16 items-center justify-between px-4 border-b border-sidebar-border">
           <Link href="#" className="flex flex-col gap-1 items-start py-2" onClick={() => setMobileOpen(false)}>
             <div className="flex items-center gap-2">
-              <Image src="/logo-dn.svg" alt="Dapur Nusantara" width={48} height={48} className="h-7 w-7" />
-              <span className={cn("text-lg font-extrabold tracking-tight text-sidebar-foreground", collapsed && "lg:hidden")}>Dapur<span className="text-accent">Nusantara</span></span>
+              <Image src="/logo-sppg.svg" alt="Portal SPPG" width={48} height={48} className="h-7 w-7" />
+              <span className={cn("text-lg font-extrabold tracking-tight text-sidebar-foreground", collapsed && "lg:hidden")}>Portal<span className="text-accent">SPPG</span></span>
             </div>
           </Link>
           <div className="flex items-center">
