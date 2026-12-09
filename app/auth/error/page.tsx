@@ -18,8 +18,8 @@ export default async function AuthErrorPage({
           {/* Logo */}
           <div className="flex flex-col items-center justify-center gap-2 mb-4">
             <div className="flex items-center gap-2">
-              <Image src="/logo.png" alt="Agro Jabar" width={10} height={10} className="h-7 w-7 text-primary" />
-              <span className="text-2xl font-bold text-foreground">MBGHub</span>
+              <Image src="/logo.png" alt="Portal SPPG" width={10} height={10} className="h-7 w-7 text-primary" />
+              <span className="text-2xl font-bold text-foreground">Portal SPPG</span>
             </div>
           </div>
 

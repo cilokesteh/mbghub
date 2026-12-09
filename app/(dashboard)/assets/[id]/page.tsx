@@ -252,7 +252,7 @@ export default function AssetDetailPage({ params }: { params: Promise<{ id: stri
                                 <span className="font-bold text-lg mb-1">{asset.name}</span>
                                 <span className="text-xs text-gray-500 mb-2">{asset.location || "Lokasi Belum Ditentukan"}</span>
                                 <Barcode value={asset.asset_number} width={1.5} height={50} displayValue={true} fontSize={14} margin={0} background="transparent" />
-                                <span className="text-[10px] text-gray-400 mt-3 pt-2 border-t w-full text-center">Properti MBGHub</span>
+                                <span className="text-[10px] text-gray-400 mt-3 pt-2 border-t w-full text-center">Properti Portal SPPG</span>
                             </div>
                             <p className="text-xs text-muted-foreground text-center mt-4 hide-on-print">Gunakan tombol print untuk mencetak stiker barcode.</p>
                         </CardContent>

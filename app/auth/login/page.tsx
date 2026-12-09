@@ -7,8 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { useState } from "react"
-import { Package, Loader2, Eye, EyeOff } from "lucide-react"
-import Image from "next/image"
+import { UtensilsCrossed, Loader2, Eye, EyeOff } from "lucide-react"
 import { login } from "./actions"
 
 export default function LoginPage() {
@@ -32,14 +31,14 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-[radial-gradient(50rem_24rem_at_50%_-10%,oklch(0.85_0.12_160/0.35),transparent)] bg-background p-6 md:p-10">
+    <div className="flex min-h-screen w-full items-center justify-center bg-[radial-gradient(50rem_24rem_at_50%_-10%,oklch(0.85_0.10_258/0.40),transparent)] bg-background p-6 md:p-10">
       <div className="w-full max-w-md">
         <div className="flex flex-col gap-6">
           {/* Logo */}
           <div className="flex flex-col items-center justify-center gap-2 mb-4">
             <div className="flex items-center gap-2">
-              <Image src="/logo.png" alt="MBGHub" width={10} height={10} className="h-7 w-7 text-primary" />
-              <span className="text-2xl font-bold text-foreground">MBGHub</span>
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground"><UtensilsCrossed className="h-6 w-6" /></span>
+              <span className="text-2xl font-bold text-foreground">Portal<span className="text-primary">SPPG</span></span>
             </div>
           </div>
 

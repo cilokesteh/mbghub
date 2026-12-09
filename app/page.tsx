@@ -5,7 +5,6 @@ import {
   Package, MapPin, BarChart3, ShieldCheck, Truck, Clock,
   UtensilsCrossed, ClipboardCheck, ArrowRight, CheckCircle2,
 } from "lucide-react"
-import Image from "next/image"
 
 const FEATURES = [
   { icon: MapPin, title: "Rekomendasi Sadar Lokasi", description: "Cocokkan cabang SPPG dengan pemasok terdekat berdasarkan lokasi, waktu tunggu, dan radius pengiriman." },
@@ -27,16 +26,16 @@ export default function LandingPage() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2.5" aria-label="MBGHub">
-            <Image src="/logo.png" alt="MBGHub" width={36} height={36} className="h-9 w-9 rounded-xl" />
-            <span className="text-xl font-bold tracking-tight">MBG<span className="text-primary">Hub</span></span>
+          <Link href="/" className="flex items-center gap-2.5" aria-label="Portal SPPG">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground"><UtensilsCrossed className="h-5 w-5" /></span>
+            <span className="text-xl font-bold tracking-tight">Portal<span className="text-primary">SPPG</span></span>
           </Link>
           <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex">
             <Link href="#fitur" className="hover:text-foreground">Fitur</Link>
             <Link href="#cara-kerja" className="hover:text-foreground">Cara Kerja</Link>
           </nav>
           <div className="flex items-center gap-2">
-            <Link href="/auth/login"><Button variant="ghost" className="cursor-pointer">Masuk</Button></Link>
+            <Link href="/auth/login" className="hidden sm:block"><Button variant="ghost" className="cursor-pointer">Masuk</Button></Link>
             <Link href="/auth/sign-up">
               <Button className="cursor-pointer">Daftar Sekarang <ArrowRight className="ml-1 h-4 w-4" /></Button>
             </Link>
@@ -45,7 +44,7 @@ export default function LandingPage() {
       </header>
 
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_30rem_at_50%_-10%,oklch(0.85_0.12_160/0.35),transparent)]" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_30rem_at_50%_-10%,oklch(0.85_0.10_258/0.40),transparent)]" aria-hidden="true" />
         <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 lg:px-8 lg:pb-24 lg:pt-24">
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
@@ -148,8 +147,8 @@ export default function LandingPage() {
         <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 md:grid-cols-3 lg:px-8">
           <div>
             <div className="flex items-center gap-2.5">
-              <Image src="/logo.png" alt="MBGHub" width={32} height={32} className="h-8 w-8 rounded-lg" />
-              <span className="font-bold">MBG<span className="text-primary">Hub</span></span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"><UtensilsCrossed className="h-4 w-4" /></span>
+              <span className="font-bold">Portal<span className="text-primary">SPPG</span></span>
             </div>
             <p className="mt-3 text-sm text-muted-foreground">Platform operasional Satuan Pelayanan Pemenuhan Gizi (SPPG).</p>
           </div>
@@ -171,7 +170,7 @@ export default function LandingPage() {
           </nav>
         </div>
         <p className="mx-auto mt-10 max-w-7xl px-4 text-sm text-muted-foreground sm:px-6 lg:px-8">
-          © 2026 MBGHub. Hak cipta dilindungi undang-undang.
+          © 2026 Portal SPPG. Hak cipta dilindungi undang-undang.
         </p>
       </footer>
     </div>

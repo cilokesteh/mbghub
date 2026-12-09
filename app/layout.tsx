@@ -9,16 +9,16 @@ import "./globals.css"
 export const metadata: Metadata = {
   metadataBase: new URL("https://mbghub.cilokesteh.workers.dev"),
   title: {
-    default: "MBGHub — Platform Operasional SPPG",
-    template: "%s | MBGHub",
+    default: "Portal SPPG — Platform Operasional SPPG",
+    template: "%s | Portal SPPG",
   },
   description: "Portal operasional SPPG: kelola pemasok, stok dapur, pesanan, pengiriman, dan absensi petugas di seluruh cabang.",
   openGraph: {
-    title: "MBGHub — Platform Operasional SPPG",
+    title: "Portal SPPG — Platform Operasional SPPG",
     description: "Kelola pemasok, stok dapur, pesanan, dan absensi petugas dalam satu portal.",
     type: "website",
     locale: "id_ID",
-    siteName: "MBGHub",
+    siteName: "Portal SPPG",
   },
   twitter: { card: "summary_large_image" },
   icons: {
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0c6b4e",
+  themeColor: "#1463d8",
   width: "device-width",
   initialScale: 1,
 }
