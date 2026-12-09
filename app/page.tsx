@@ -1,172 +1,179 @@
 import type React from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Package, MapPin, BarChart3, ShieldCheck, Truck, Clock } from "lucide-react"
+import {
+  Package, MapPin, BarChart3, ShieldCheck, Truck, Clock,
+  UtensilsCrossed, ClipboardCheck, ArrowRight, CheckCircle2,
+} from "lucide-react"
 import Image from "next/image"
-import { BackgroundSlider } from "@/components/background-slider"
+
+const FEATURES = [
+  { icon: MapPin, title: "Rekomendasi Sadar Lokasi", description: "Cocokkan cabang SPPG dengan pemasok terdekat berdasarkan lokasi, waktu tunggu, dan radius pengiriman." },
+  { icon: Package, title: "Manajemen Stok Dapur", description: "Pantau stok bahan basah dan kering, catat barang masuk-keluar, dan lakukan stok opname digital." },
+  { icon: Truck, title: "Pelacakan Pesanan & Pengiriman", description: "Status pesanan terlihat dari pembuatan hingga tiba di dapur, lengkap dengan estimasi waktu sampai." },
+  { icon: ClipboardCheck, title: "Absensi Petugas", description: "Kehadiran petugas dapur dan kurir tercatat rapi untuk laporan operasional harian." },
+  { icon: ShieldCheck, title: "Jaminan Kualitas", description: "Catat kondisi pengiriman dan pemeriksaan kualitas agar standar kesegaran bahan tetap terjaga." },
+  { icon: BarChart3, title: "Analisis Kinerja", description: "Ketepatan pengiriman, insiden kerusakan, dan keandalan pemasok terbaca dalam satu dasbor." },
+]
+
+const STEPS = [
+  { title: "Daftarkan SPPG & pemasok", description: "Buat akun, lengkapi data cabang, sekolah penerima, dan katalog pemasok." },
+  { title: "Pesan bahan terjadwal", description: "Sistem merekomendasikan pemasok terdekat dan mencatat kebutuhan bahan per menu." },
+  { title: "Pantau sampai tersaji", description: "Pengiriman, stok, absensi, dan laporan kinerja terpantau real-time dari satu portal." },
+]
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b border-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-14 items-center justify-between">
-            <div className="flex flex-col items-start">
-              <div className="flex items-center gap-2">
-                <Image src="/logo.png" alt="Agro Jabar" width={10} height={10} className="h-7 w-7 text-primary" />
-                <span className="text-xl font-bold text-foreground">MBGHub</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <Link href="/auth/login">
-                <Button className="cursor-pointer">Mulai</Button>
-              </Link>
-            </div>
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="flex items-center gap-2.5" aria-label="MBGHub">
+            <Image src="/logo.png" alt="MBGHub" width={36} height={36} className="h-9 w-9 rounded-xl" />
+            <span className="text-xl font-bold tracking-tight">MBG<span className="text-primary">Hub</span></span>
+          </Link>
+          <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex">
+            <Link href="#fitur" className="hover:text-foreground">Fitur</Link>
+            <Link href="#cara-kerja" className="hover:text-foreground">Cara Kerja</Link>
+          </nav>
+          <div className="flex items-center gap-2">
+            <Link href="/auth/login"><Button variant="ghost" className="cursor-pointer">Masuk</Button></Link>
+            <Link href="/auth/sign-up">
+              <Button className="cursor-pointer">Daftar Sekarang <ArrowRight className="ml-1 h-4 w-4" /></Button>
+            </Link>
           </div>
         </div>
       </header>
 
-      {/* Hero Section */}
-      {/* Hero Section */}
-      <section className="relative py-20 lg:py-32 overflow-hidden">
-        <BackgroundSlider />
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl text-balance">
-              Manajemen Pemasok Cerdas untuk <span className="text-primary">Operasional Multi-Cabang</span>
+      <section className="relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_30rem_at_50%_-10%,oklch(0.85_0.12_160/0.35),transparent)]" aria-hidden="true" />
+        <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 lg:px-8 lg:pb-24 lg:pt-24">
+          <div className="mx-auto max-w-3xl text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+              <UtensilsCrossed className="h-3.5 w-3.5" /> Platform Operasional SPPG
+            </span>
+            <h1 className="mt-6 text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+              Kelola operasional <span className="text-primary">SPPG</span> dalam satu portal.
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg text-primary text-pretty">
-              Rekomendasi sadar lokasi, pelacakan real-time, dan analisis kinerja. Kurangi kerusakan, pastikan pengiriman tepat waktu,
-              dan sederhanakan pengadaan di seluruh lokasi Anda.
+            <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground text-pretty">
+              Pemasok, stok dapur, pesanan, pengiriman, dan absensi petugas — rekomendasi sadar lokasi,
+              pelacakan real-time, dan laporan kinerja untuk setiap cabang.
             </p>
-            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/auth/login">
-                <Button size="lg" variant="secondary" className="h-12 px-8 cursor-pointer w-full sm:w-auto">
-                  Mulai Uji Coba Gratis
-                </Button>
+            <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link href="/auth/sign-up" className="w-full sm:w-auto">
+                <Button size="lg" className="h-12 w-full cursor-pointer px-8 sm:w-auto">Mulai Uji Coba Gratis</Button>
               </Link>
-              <Link href="#features">
-                <Button size="lg" variant="default" className="h-12 px-8 cursor-pointer w-full sm:w-auto">
-                  Pelajari Lebih Lanjut
-                </Button>
+              <Link href="#fitur" className="w-full sm:w-auto">
+                <Button size="lg" variant="outline" className="h-12 w-full cursor-pointer px-8 sm:w-auto">Pelajari Fitur</Button>
               </Link>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Grid */}
-      <section id="features" className="py-20 bg-card">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-foreground sm:text-4xl">Semua yang Anda Butuhkan untuk Mengelola Pemasok</h2>
-            <p className="mt-4 text-lg text-muted-foreground">
-              Dirancang khusus untuk grup restoran dan bisnis multi-lokasi
-            </p>
+            <p className="mt-4 text-sm text-muted-foreground">Uji coba 14 hari · Tanpa kartu kredit</p>
           </div>
 
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            <FeatureCard
-              icon={<MapPin className="h-6 w-6" />}
-              title="Rekomendasi Sadar Lokasi"
-              description="Cocokkan cabang secara otomatis dengan pemasok terdekat terbaik berdasarkan lokasi, waktu tunggu, dan radius pengiriman."
-            />
-            <FeatureCard
-              icon={<BarChart3 className="h-6 w-6" />}
-              title="Analisis Kinerja"
-              description="Lacak tingkat pengiriman tepat waktu, insiden kerusakan, dan keandalan pemasok dengan dasbor terperinci."
-            />
-            <FeatureCard
-              icon={<ShieldCheck className="h-6 w-6" />}
-              title="Jaminan Kualitas"
-              description="Catat kondisi pengiriman, pelacakan suhu, dan pemeriksaan kualitas untuk memastikan standar kesegaran."
-            />
-            <FeatureCard
-              icon={<Truck className="h-6 w-6" />}
-              title="Pelacakan Pesanan"
-              description="Visibilitas status pesanan secara real-time dari pembuatan hingga pengiriman dengan prediksi ETA."
-            />
-            <FeatureCard
-              icon={<Clock className="h-6 w-6" />}
-              title="Optimasi Waktu Tunggu"
-              description="Penjadwalan cerdas mempertimbangkan skor ketahanan dan waktu tunggu pemasok untuk mencegah kerusakan."
-            />
-            <FeatureCard
-              icon={<Package className="h-6 w-6" />}
-              title="Katalog Terpusat"
-              description="Kelola produk, harga, dan penawaran pemasok dalam satu sistem terpadu di seluruh cabang."
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 md:grid-cols-4">
-            <StatCard value="35%" label="Pengurangan Kerusakan" />
-            <StatCard value="92%" label="Tingkat Pengiriman Tepat Waktu" />
-            <StatCard value="2.5x" label="Pengadaan Lebih Cepat" />
-            <StatCard value="500+" label="Pemasok Aktif" />
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 bg-primary">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-primary-foreground sm:text-4xl">
-            Siap Mengubah Rantai Pasok Anda?
-          </h2>
-          <p className="mt-4 text-lg text-primary-foreground/80">
-            Bergabunglah dengan ratusan grup restoran yang sudah menggunakan MBGHub
-          </p>
-          <div className="mt-8">
-            <Link href="/auth/login">
-              <Button size="lg" variant="secondary" className="h-12 px-8 cursor-pointer">
-                Mulai Gratis
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-border py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-            <div className="flex flex-col items-start gap-2">
-              <div className="flex items-center gap-2">
-                <Image src="/logo.png" alt="Agro Jabar" width={10} height={10} className="h-7 w-7 text-primary" />
-                <span className="font-semibold text-foreground">MBGHub</span>
+          <div className="mx-auto mt-14 grid max-w-4xl gap-3 sm:grid-cols-3">
+            {[
+              { icon: UtensilsCrossed, title: "Dapur & Menu", desc: "Resep, item menu, kebutuhan bahan" },
+              { icon: Truck, title: "Pemasok", desc: "Katalog, harga, dan pengiriman" },
+              { icon: ClipboardCheck, title: "Petugas", desc: "Absensi, stok opname, dan laporan" },
+            ].map((c) => (
+              <div key={c.title} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <c.icon className="h-5 w-5" />
+                </span>
+                <h2 className="mt-3 font-semibold">{c.title}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{c.desc}</p>
               </div>
-            </div>
-            <p className="text-sm text-muted-foreground">© 2026 MBGHub. Hak cipta dilindungi undang-undang.</p>
+            ))}
           </div>
         </div>
+      </section>
+
+      <section id="fitur" className="border-y border-border/60 bg-card py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto mb-14 max-w-2xl text-center">
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Semua yang dibutuhkan SPPG Anda</h2>
+            <p className="mt-4 text-lg text-muted-foreground">Dirancang untuk Satuan Pelayanan Pemenuhan Gizi di seluruh Indonesia.</p>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f) => (
+              <div key={f.title} className="rounded-2xl border border-border bg-background p-6 transition-shadow hover:shadow-md">
+                <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <f.icon className="h-6 w-6" />
+                </span>
+                <h3 className="mb-2 mt-4 text-lg font-semibold">{f.title}</h3>
+                <p className="text-muted-foreground">{f.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="cara-kerja" className="py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto mb-14 max-w-2xl text-center">
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Cara kerja</h2>
+            <p className="mt-4 text-lg text-muted-foreground">Tiga langkah dari pendaftaran sampai laporan.</p>
+          </div>
+          <ol className="grid gap-5 md:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="rounded-2xl border border-border bg-card p-6">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">{i + 1}</span>
+                <h3 className="mb-2 mt-4 text-lg font-semibold">{s.title}</h3>
+                <p className="text-muted-foreground">{s.description}</p>
+              </li>
+            ))}
+          </ol>
+          <ul className="mx-auto mt-12 grid max-w-3xl gap-3 text-sm font-medium sm:grid-cols-2">
+            {["Multi-cabang: banyak SPPG, satu portal", "Berbasis peran: admin, cabang, pemasok, sekolah", "Stok & pesanan real-time", "Laporan siap untuk pengawasan"].map((t) => (
+              <li key={t} className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" /> {t}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="bg-primary py-20 text-primary-foreground">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Siap modernisasi operasional SPPG Anda?</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-primary-foreground/85">
+            Daftar hari ini dan mulai kelola dapur, pemasok, dan petugas dalam satu portal.
+          </p>
+          <Link href="/auth/sign-up" className="mt-8 inline-block">
+            <Button size="lg" variant="secondary" className="h-12 cursor-pointer px-8">Mulai Uji Coba Gratis</Button>
+          </Link>
+        </div>
+      </section>
+
+      <footer className="border-t border-border py-12">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 md:grid-cols-3 lg:px-8">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <Image src="/logo.png" alt="MBGHub" width={32} height={32} className="h-8 w-8 rounded-lg" />
+              <span className="font-bold">MBG<span className="text-primary">Hub</span></span>
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">Platform operasional Satuan Pelayanan Pemenuhan Gizi (SPPG).</p>
+          </div>
+          <nav className="text-sm" aria-label="Produk">
+            <p className="font-semibold">Produk</p>
+            <ul className="mt-3 space-y-2 text-muted-foreground">
+              <li><Link href="#fitur" className="hover:text-foreground">Fitur</Link></li>
+              <li><Link href="#cara-kerja" className="hover:text-foreground">Cara Kerja</Link></li>
+              <li><Link href="/auth/sign-up" className="hover:text-foreground">Uji Coba Gratis</Link></li>
+            </ul>
+          </nav>
+          <nav className="text-sm" aria-label="Akun">
+            <p className="font-semibold">Akun</p>
+            <ul className="mt-3 space-y-2 text-muted-foreground">
+              <li><Link href="/auth/login" className="hover:text-foreground">Masuk</Link></li>
+              <li><Link href="/auth/sign-up" className="hover:text-foreground">Daftar</Link></li>
+              <li><Link href="/auth/forgot-password" className="hover:text-foreground">Lupa Kata Sandi</Link></li>
+            </ul>
+          </nav>
+        </div>
+        <p className="mx-auto mt-10 max-w-7xl px-4 text-sm text-muted-foreground sm:px-6 lg:px-8">
+          © 2026 MBGHub. Hak cipta dilindungi undang-undang.
+        </p>
       </footer>
-    </div>
-  )
-}
-
-function FeatureCard({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
-  return (
-    <div className="rounded-lg border border-border bg-background p-6">
-      <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        {icon}
-      </div>
-      <h3 className="mb-2 text-lg font-semibold text-foreground">{title}</h3>
-      <p className="text-muted-foreground">{description}</p>
-    </div>
-  )
-}
-
-function StatCard({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="text-center">
-      <div className="text-4xl font-bold text-primary">{value}</div>
-      <div className="mt-2 text-muted-foreground">{label}</div>
     </div>
   )
 }

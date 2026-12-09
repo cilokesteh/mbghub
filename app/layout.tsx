@@ -1,19 +1,26 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
-import { Analytics } from "@vercel/analytics/next"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster as SonnerToaster } from "@/components/ui/sonner"
 import { Toaster } from "@/components/ui/toaster"
 import "./globals.css"
 
-const _geist = Geist({ subsets: ["latin"] })
-const _geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "MBGHub - Supplier Management",
-  description: "Platform manajemen dan rekomendasi pemasok sadar lokasi untuk grup restoran",
-  generator: "v0.app",
+  metadataBase: new URL("https://mbghub.cilokesteh.workers.dev"),
+  title: {
+    default: "MBGHub — Platform Operasional SPPG",
+    template: "%s | MBGHub",
+  },
+  description: "Portal operasional SPPG: kelola pemasok, stok dapur, pesanan, pengiriman, dan absensi petugas di seluruh cabang.",
+  openGraph: {
+    title: "MBGHub — Platform Operasional SPPG",
+    description: "Kelola pemasok, stok dapur, pesanan, dan absensi petugas dalam satu portal.",
+    type: "website",
+    locale: "id_ID",
+    siteName: "MBGHub",
+  },
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: [
       {
@@ -34,7 +41,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: "#0c6b4e",
   width: "device-width",
   initialScale: 1,
 }
@@ -52,7 +59,6 @@ export default function RootLayout({
           <Toaster />
           <SonnerToaster />
         </ThemeProvider>
-        <Analytics />
       </body>
     </html>
   )
